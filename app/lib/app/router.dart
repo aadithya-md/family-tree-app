@@ -18,6 +18,7 @@ import '../features/share/share_screen.dart';
 import '../features/tree/tree_screen.dart';
 import '../ui/theme.dart';
 import 'providers.dart';
+import '../features/settings/backup_screen.dart';
 
 /// Re-runs redirects when “me” appears or disappears.
 class _MeListenable extends ChangeNotifier {
@@ -110,6 +111,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/tag', builder: (_, _) => _page(const TagFacesScreen())),
       GoRoute(path: '/share', builder: (_, _) => _page(const ShareScreen())),
       GoRoute(path: '/archived', builder: (_, _) => _page(const ArchivedPeopleScreen())),
+      GoRoute(path: '/backup', builder: (_, _) => _page(const BackupScreen())),
     ],
   );
 });

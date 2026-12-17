@@ -10,6 +10,7 @@ import '../../ui/avatar.dart';
 import '../../ui/theme.dart';
 import 'tree_controller.dart';
 import 'tree_painter.dart';
+import '../../sync/sync_controller.dart';
 
 class TreeScreen extends ConsumerStatefulWidget {
   const TreeScreen({super.key});
@@ -220,6 +221,7 @@ class _TreeScreenState extends ConsumerState<TreeScreen> with SingleTickerProvid
               ),
               const SizedBox(height: 10),
               _Legend(owner: isMeFocus ? null : focusPerson?.displayName),
+              const _BackupBanner(),
             ],
           ),
         ),
@@ -317,6 +319,37 @@ class _TreeScreenState extends ConsumerState<TreeScreen> with SingleTickerProvid
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Shown when the tree has never been backed up to Drive, or not for more than a week.
+class _BackupBanner extends ConsumerWidget {
+  const _BackupBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(syncProvider);
+    if (s.phase == SyncPhase.unavailable || s.phase == SyncPhase.syncing || !s.stale && s.phase != SyncPhase.failed) {
+      return const SizedBox.shrink();
+    }
+    final text = switch (s.phase) {
+      SyncPhase.failed => 'Backup didn’t finish · Check',
+      _ when s.lastSync == null => 'Not backed up yet · Set up Google Drive',
+      _ => 'Last backed up ${DateTime.now().difference(s.lastSync!).inDays} days ago · Back up',
+    };
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: InkWell(
+        onTap: () => context.push('/backup'),
+        child: Row(
+          children: [
+            Icon(Icons.cloud_off_outlined, size: 16, color: s.phase == SyncPhase.failed ? Palette.danger : Palette.inkSoft),
+            const SizedBox(width: 6),
+            Text(text, style: TextStyle(fontSize: 12.5, color: s.phase == SyncPhase.failed ? Palette.danger : Palette.inkSoft)),
+          ],
+        ),
+      ),
     );
   }
 }

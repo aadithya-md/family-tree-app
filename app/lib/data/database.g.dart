@@ -5366,6 +5366,599 @@ class ChangeLogCompanion extends UpdateCompanion<ChangeRow> {
   }
 }
 
+class $FieldClocksTable extends FieldClocks with TableInfo<$FieldClocksTable, FieldClockRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FieldClocksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _entityMeta = const VerificationMeta('entity');
+  @override
+  late final GeneratedColumn<String> entity = GeneratedColumn<String>(
+    'entity',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rowKeyMeta = const VerificationMeta('rowKey');
+  @override
+  late final GeneratedColumn<String> rowKey = GeneratedColumn<String>(
+    'row_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fieldMeta = const VerificationMeta('field');
+  @override
+  late final GeneratedColumn<String> field = GeneratedColumn<String>(
+    'field',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hlcMeta = const VerificationMeta('hlc');
+  @override
+  late final GeneratedColumn<String> hlc = GeneratedColumn<String>(
+    'hlc',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [entity, rowKey, field, hlc];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'field_clocks';
+  @override
+  VerificationContext validateIntegrity(Insertable<FieldClockRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('entity')) {
+      context.handle(_entityMeta, entity.isAcceptableOrUnknown(data['entity']!, _entityMeta));
+    } else if (isInserting) {
+      context.missing(_entityMeta);
+    }
+    if (data.containsKey('row_key')) {
+      context.handle(_rowKeyMeta, rowKey.isAcceptableOrUnknown(data['row_key']!, _rowKeyMeta));
+    } else if (isInserting) {
+      context.missing(_rowKeyMeta);
+    }
+    if (data.containsKey('field')) {
+      context.handle(_fieldMeta, field.isAcceptableOrUnknown(data['field']!, _fieldMeta));
+    } else if (isInserting) {
+      context.missing(_fieldMeta);
+    }
+    if (data.containsKey('hlc')) {
+      context.handle(_hlcMeta, hlc.isAcceptableOrUnknown(data['hlc']!, _hlcMeta));
+    } else if (isInserting) {
+      context.missing(_hlcMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {entity, rowKey, field};
+  @override
+  FieldClockRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FieldClockRow(
+      entity: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}entity'])!,
+      rowKey: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}row_key'])!,
+      field: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}field'])!,
+      hlc: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}hlc'])!,
+    );
+  }
+
+  @override
+  $FieldClocksTable createAlias(String alias) {
+    return $FieldClocksTable(attachedDatabase, alias);
+  }
+}
+
+class FieldClockRow extends DataClass implements Insertable<FieldClockRow> {
+  final String entity;
+  final String rowKey;
+  final String field;
+  final String hlc;
+  const FieldClockRow({required this.entity, required this.rowKey, required this.field, required this.hlc});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['entity'] = Variable<String>(entity);
+    map['row_key'] = Variable<String>(rowKey);
+    map['field'] = Variable<String>(field);
+    map['hlc'] = Variable<String>(hlc);
+    return map;
+  }
+
+  FieldClocksCompanion toCompanion(bool nullToAbsent) {
+    return FieldClocksCompanion(entity: Value(entity), rowKey: Value(rowKey), field: Value(field), hlc: Value(hlc));
+  }
+
+  factory FieldClockRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FieldClockRow(
+      entity: serializer.fromJson<String>(json['entity']),
+      rowKey: serializer.fromJson<String>(json['rowKey']),
+      field: serializer.fromJson<String>(json['field']),
+      hlc: serializer.fromJson<String>(json['hlc']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'entity': serializer.toJson<String>(entity),
+      'rowKey': serializer.toJson<String>(rowKey),
+      'field': serializer.toJson<String>(field),
+      'hlc': serializer.toJson<String>(hlc),
+    };
+  }
+
+  FieldClockRow copyWith({String? entity, String? rowKey, String? field, String? hlc}) =>
+      FieldClockRow(entity: entity ?? this.entity, rowKey: rowKey ?? this.rowKey, field: field ?? this.field, hlc: hlc ?? this.hlc);
+  FieldClockRow copyWithCompanion(FieldClocksCompanion data) {
+    return FieldClockRow(
+      entity: data.entity.present ? data.entity.value : this.entity,
+      rowKey: data.rowKey.present ? data.rowKey.value : this.rowKey,
+      field: data.field.present ? data.field.value : this.field,
+      hlc: data.hlc.present ? data.hlc.value : this.hlc,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FieldClockRow(')
+          ..write('entity: $entity, ')
+          ..write('rowKey: $rowKey, ')
+          ..write('field: $field, ')
+          ..write('hlc: $hlc')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(entity, rowKey, field, hlc);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FieldClockRow &&
+          other.entity == this.entity &&
+          other.rowKey == this.rowKey &&
+          other.field == this.field &&
+          other.hlc == this.hlc);
+}
+
+class FieldClocksCompanion extends UpdateCompanion<FieldClockRow> {
+  final Value<String> entity;
+  final Value<String> rowKey;
+  final Value<String> field;
+  final Value<String> hlc;
+  final Value<int> rowid;
+  const FieldClocksCompanion({
+    this.entity = const Value.absent(),
+    this.rowKey = const Value.absent(),
+    this.field = const Value.absent(),
+    this.hlc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FieldClocksCompanion.insert({
+    required String entity,
+    required String rowKey,
+    required String field,
+    required String hlc,
+    this.rowid = const Value.absent(),
+  }) : entity = Value(entity),
+       rowKey = Value(rowKey),
+       field = Value(field),
+       hlc = Value(hlc);
+  static Insertable<FieldClockRow> custom({
+    Expression<String>? entity,
+    Expression<String>? rowKey,
+    Expression<String>? field,
+    Expression<String>? hlc,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (entity != null) 'entity': entity,
+      if (rowKey != null) 'row_key': rowKey,
+      if (field != null) 'field': field,
+      if (hlc != null) 'hlc': hlc,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FieldClocksCompanion copyWith({
+    Value<String>? entity,
+    Value<String>? rowKey,
+    Value<String>? field,
+    Value<String>? hlc,
+    Value<int>? rowid,
+  }) {
+    return FieldClocksCompanion(
+      entity: entity ?? this.entity,
+      rowKey: rowKey ?? this.rowKey,
+      field: field ?? this.field,
+      hlc: hlc ?? this.hlc,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (entity.present) {
+      map['entity'] = Variable<String>(entity.value);
+    }
+    if (rowKey.present) {
+      map['row_key'] = Variable<String>(rowKey.value);
+    }
+    if (field.present) {
+      map['field'] = Variable<String>(field.value);
+    }
+    if (hlc.present) {
+      map['hlc'] = Variable<String>(hlc.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FieldClocksCompanion(')
+          ..write('entity: $entity, ')
+          ..write('rowKey: $rowKey, ')
+          ..write('field: $field, ')
+          ..write('hlc: $hlc, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TombstonesTable extends Tombstones with TableInfo<$TombstonesTable, TombstoneRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TombstonesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _entityMeta = const VerificationMeta('entity');
+  @override
+  late final GeneratedColumn<String> entity = GeneratedColumn<String>(
+    'entity',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rowKeyMeta = const VerificationMeta('rowKey');
+  @override
+  late final GeneratedColumn<String> rowKey = GeneratedColumn<String>(
+    'row_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hlcMeta = const VerificationMeta('hlc');
+  @override
+  late final GeneratedColumn<String> hlc = GeneratedColumn<String>(
+    'hlc',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [entity, rowKey, hlc];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tombstones';
+  @override
+  VerificationContext validateIntegrity(Insertable<TombstoneRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('entity')) {
+      context.handle(_entityMeta, entity.isAcceptableOrUnknown(data['entity']!, _entityMeta));
+    } else if (isInserting) {
+      context.missing(_entityMeta);
+    }
+    if (data.containsKey('row_key')) {
+      context.handle(_rowKeyMeta, rowKey.isAcceptableOrUnknown(data['row_key']!, _rowKeyMeta));
+    } else if (isInserting) {
+      context.missing(_rowKeyMeta);
+    }
+    if (data.containsKey('hlc')) {
+      context.handle(_hlcMeta, hlc.isAcceptableOrUnknown(data['hlc']!, _hlcMeta));
+    } else if (isInserting) {
+      context.missing(_hlcMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {entity, rowKey};
+  @override
+  TombstoneRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TombstoneRow(
+      entity: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}entity'])!,
+      rowKey: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}row_key'])!,
+      hlc: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}hlc'])!,
+    );
+  }
+
+  @override
+  $TombstonesTable createAlias(String alias) {
+    return $TombstonesTable(attachedDatabase, alias);
+  }
+}
+
+class TombstoneRow extends DataClass implements Insertable<TombstoneRow> {
+  final String entity;
+  final String rowKey;
+  final String hlc;
+  const TombstoneRow({required this.entity, required this.rowKey, required this.hlc});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['entity'] = Variable<String>(entity);
+    map['row_key'] = Variable<String>(rowKey);
+    map['hlc'] = Variable<String>(hlc);
+    return map;
+  }
+
+  TombstonesCompanion toCompanion(bool nullToAbsent) {
+    return TombstonesCompanion(entity: Value(entity), rowKey: Value(rowKey), hlc: Value(hlc));
+  }
+
+  factory TombstoneRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TombstoneRow(
+      entity: serializer.fromJson<String>(json['entity']),
+      rowKey: serializer.fromJson<String>(json['rowKey']),
+      hlc: serializer.fromJson<String>(json['hlc']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'entity': serializer.toJson<String>(entity),
+      'rowKey': serializer.toJson<String>(rowKey),
+      'hlc': serializer.toJson<String>(hlc),
+    };
+  }
+
+  TombstoneRow copyWith({String? entity, String? rowKey, String? hlc}) =>
+      TombstoneRow(entity: entity ?? this.entity, rowKey: rowKey ?? this.rowKey, hlc: hlc ?? this.hlc);
+  TombstoneRow copyWithCompanion(TombstonesCompanion data) {
+    return TombstoneRow(
+      entity: data.entity.present ? data.entity.value : this.entity,
+      rowKey: data.rowKey.present ? data.rowKey.value : this.rowKey,
+      hlc: data.hlc.present ? data.hlc.value : this.hlc,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TombstoneRow(')
+          ..write('entity: $entity, ')
+          ..write('rowKey: $rowKey, ')
+          ..write('hlc: $hlc')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(entity, rowKey, hlc);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TombstoneRow && other.entity == this.entity && other.rowKey == this.rowKey && other.hlc == this.hlc);
+}
+
+class TombstonesCompanion extends UpdateCompanion<TombstoneRow> {
+  final Value<String> entity;
+  final Value<String> rowKey;
+  final Value<String> hlc;
+  final Value<int> rowid;
+  const TombstonesCompanion({
+    this.entity = const Value.absent(),
+    this.rowKey = const Value.absent(),
+    this.hlc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TombstonesCompanion.insert({required String entity, required String rowKey, required String hlc, this.rowid = const Value.absent()})
+    : entity = Value(entity),
+      rowKey = Value(rowKey),
+      hlc = Value(hlc);
+  static Insertable<TombstoneRow> custom({
+    Expression<String>? entity,
+    Expression<String>? rowKey,
+    Expression<String>? hlc,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (entity != null) 'entity': entity,
+      if (rowKey != null) 'row_key': rowKey,
+      if (hlc != null) 'hlc': hlc,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TombstonesCompanion copyWith({Value<String>? entity, Value<String>? rowKey, Value<String>? hlc, Value<int>? rowid}) {
+    return TombstonesCompanion(
+      entity: entity ?? this.entity,
+      rowKey: rowKey ?? this.rowKey,
+      hlc: hlc ?? this.hlc,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (entity.present) {
+      map['entity'] = Variable<String>(entity.value);
+    }
+    if (rowKey.present) {
+      map['row_key'] = Variable<String>(rowKey.value);
+    }
+    if (hlc.present) {
+      map['hlc'] = Variable<String>(hlc.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TombstonesCompanion(')
+          ..write('entity: $entity, ')
+          ..write('rowKey: $rowKey, ')
+          ..write('hlc: $hlc, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AppliedFilesTable extends AppliedFiles with TableInfo<$AppliedFilesTable, AppliedFileRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AppliedFilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [name];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'applied_files';
+  @override
+  VerificationContext validateIntegrity(Insertable<AppliedFileRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('name')) {
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {name};
+  @override
+  AppliedFileRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AppliedFileRow(name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!);
+  }
+
+  @override
+  $AppliedFilesTable createAlias(String alias) {
+    return $AppliedFilesTable(attachedDatabase, alias);
+  }
+}
+
+class AppliedFileRow extends DataClass implements Insertable<AppliedFileRow> {
+  final String name;
+  const AppliedFileRow({required this.name});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['name'] = Variable<String>(name);
+    return map;
+  }
+
+  AppliedFilesCompanion toCompanion(bool nullToAbsent) {
+    return AppliedFilesCompanion(name: Value(name));
+  }
+
+  factory AppliedFileRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AppliedFileRow(name: serializer.fromJson<String>(json['name']));
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{'name': serializer.toJson<String>(name)};
+  }
+
+  AppliedFileRow copyWith({String? name}) => AppliedFileRow(name: name ?? this.name);
+  AppliedFileRow copyWithCompanion(AppliedFilesCompanion data) {
+    return AppliedFileRow(name: data.name.present ? data.name.value : this.name);
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppliedFileRow(')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => name.hashCode;
+  @override
+  bool operator ==(Object other) => identical(this, other) || (other is AppliedFileRow && other.name == this.name);
+}
+
+class AppliedFilesCompanion extends UpdateCompanion<AppliedFileRow> {
+  final Value<String> name;
+  final Value<int> rowid;
+  const AppliedFilesCompanion({this.name = const Value.absent(), this.rowid = const Value.absent()});
+  AppliedFilesCompanion.insert({required String name, this.rowid = const Value.absent()}) : name = Value(name);
+  static Insertable<AppliedFileRow> custom({Expression<String>? name, Expression<int>? rowid}) {
+    return RawValuesInsertable({if (name != null) 'name': name, if (rowid != null) 'rowid': rowid});
+  }
+
+  AppliedFilesCompanion copyWith({Value<String>? name, Value<int>? rowid}) {
+    return AppliedFilesCompanion(name: name ?? this.name, rowid: rowid ?? this.rowid);
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppliedFilesCompanion(')
+          ..write('name: $name, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   late final $PeopleTable people = $PeopleTable(this);
@@ -5380,6 +5973,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $RelationOverridesTable relationOverrides = $RelationOverridesTable(this);
   late final $AppMetaTable appMeta = $AppMetaTable(this);
   late final $ChangeLogTable changeLog = $ChangeLogTable(this);
+  late final $FieldClocksTable fieldClocks = $FieldClocksTable(this);
+  late final $TombstonesTable tombstones = $TombstonesTable(this);
+  late final $AppliedFilesTable appliedFiles = $AppliedFilesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
@@ -5396,5 +5992,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     relationOverrides,
     appMeta,
     changeLog,
+    fieldClocks,
+    tombstones,
+    appliedFiles,
   ];
 }
