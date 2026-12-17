@@ -19,6 +19,7 @@ import '../features/tree/tree_screen.dart';
 import '../ui/theme.dart';
 import 'providers.dart';
 import '../features/settings/backup_screen.dart';
+import '../features/people/who_am_i_screen.dart';
 
 /// Re-runs redirects when “me” appears or disappears.
 class _MeListenable extends ChangeNotifier {
@@ -97,6 +98,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             anchorId: s.uri.queryParameters['anchor']!,
             preset: s.uri.queryParameters['kind'],
             existingId: s.uri.queryParameters['existing'],
+            becomeMe: s.uri.queryParameters['becomeMe'] == '1',
           ),
         ),
       ),
@@ -111,6 +113,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/tag', builder: (_, _) => _page(const TagFacesScreen())),
       GoRoute(path: '/share', builder: (_, _) => _page(const ShareScreen())),
       GoRoute(path: '/archived', builder: (_, _) => _page(const ArchivedPeopleScreen())),
+      GoRoute(path: '/who-am-i', builder: (_, _) => _page(const WhoAmIScreen())),
       GoRoute(path: '/backup', builder: (_, _) => _page(const BackupScreen())),
     ],
   );

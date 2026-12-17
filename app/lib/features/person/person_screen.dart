@@ -111,6 +111,30 @@ class PersonScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         actions: [
+          if (!isMe)
+            PopupMenuButton<String>(
+              onSelected: (v) async {
+                if (v != 'me') return;
+                final ok = await showDialog<bool>(
+                  context: context,
+                  builder: (c) => AlertDialog(
+                    title: Text('Use the tree as ${person.displayName}?'),
+                    content: const Text(
+                      'Relation names are worked out from the person using this phone. Change it if this tree came from a relative.',
+                    ),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+                      TextButton(onPressed: () => Navigator.pop(c, true), child: Text('I’m ${person.displayName}')),
+                    ],
+                  ),
+                );
+                if (ok != true) return;
+                await ref.read(familyRepositoryProvider).setMe(personId);
+                ref.read(treeViewProvider.notifier).focusOn(null);
+                if (context.mounted) context.go('/tree');
+              },
+              itemBuilder: (_) => const [PopupMenuItem(value: 'me', child: Text('This is me'))],
+            ),
           IconButton(
             tooltip: 'Edit details',
             onPressed: () => context.push('/person/$personId/edit'),

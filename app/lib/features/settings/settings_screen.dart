@@ -88,7 +88,7 @@ Future<void> restoreBackupFile(BuildContext context, WidgetRef ref) async {
     await service.importReplacing(File(path));
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Tree restored')));
-      context.go('/tree');
+      context.go('/who-am-i');
     }
   } catch (e) {
     if (context.mounted) showError(context, e);
