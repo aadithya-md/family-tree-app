@@ -11,6 +11,7 @@ class LayoutConfig {
     this.avatarSize = 56,
     this.partnerGap = 4,
     this.unitGap = 24,
+    this.familyGap = 36,
     this.layerHeight = 160,
     this.sweeps = 3,
   });
@@ -20,6 +21,9 @@ class LayoutConfig {
   final double avatarSize;
   final double partnerGap;
   final double unitGap;
+
+  /// Extra space between different families' children in a row.
+  final double familyGap;
   final double layerHeight;
   final int sweeps;
 }
@@ -84,6 +88,7 @@ class _Unit {
   late int generation;
   double x = 0;
   int order = 0;
+  String group = '';
   late String primary;
 }
 
@@ -96,6 +101,10 @@ class TreeLayoutEngine {
 
   final FamilyGraph graph;
   final LayoutConfig config;
+
+  /// Blood-first visit order from the focus; lower means closer.
+  Map<String, int> _visit = const {};
+  Set<String> _focusAncestors = const {};
 
   TreeLayout layout(String focusId, {Set<String> collapsed = const {}, bool Function(String personId)? include}) {
     if (graph[focusId] == null) return TreeLayout.empty;
@@ -125,6 +134,8 @@ class TreeLayoutEngine {
     }
 
     final (gen, visitIndex) = _generations(focusId, visible);
+    _visit = visitIndex;
+    _focusAncestors = graph.ancestorsOf(focusId);
     final units = _buildUnits(visible, gen, visitIndex);
     final unitOf = <String, _Unit>{
       for (final u in units)
@@ -145,13 +156,60 @@ class TreeLayoutEngine {
     final birthRank = _birthRanks(visible);
     for (var s = 0; s < config.sweeps; s++) {
       for (final g in gens.reversed.skip(1)) {
-        _orderLayer(layers[g]!, (u) => _childBary(u, unitOf, visible), birthRank, unitOf, visible);
+        _orderLayer(layers[g]!, (u) => _childBary(u, unitOf, visible) ?? _parentBary(u, unitOf, visible), birthRank, unitOf, visible);
       }
       for (final g in gens.skip(1)) {
-        _orderLayer(layers[g]!, (u) => _parentBary(u, unitOf, visible), birthRank, unitOf, visible);
+        _orderLayer(layers[g]!, (u) => _parentBary(u, unitOf, visible) ?? _childBary(u, unitOf, visible), birthRank, unitOf, visible);
       }
     }
 
+    // Father’s side goes on the left. The sweeps can settle on a mirror image of that; if so,
+    // reverse every row before the final pass, which restores birth order within families.
+    final focusParents = graph.parentEdges(focusId).where((e) => visible.contains(e.parentId)).map((e) => graph[e.parentId]!).toList();
+    final father = focusParents.where((p) => p.gender == Gender.male).firstOrNull;
+    final mother = focusParents.where((p) => p.gender == Gender.female).firstOrNull;
+    if (father != null && mother != null) {
+      double px(String id) => unitOf[id]!.x + _memberOffset(unitOf[id]!, id);
+      // Compare the grandparents when both sides have them; their order drives everything below.
+      double side(Person parent) {
+        final gp = graph.parentsOf(parent.id).where(visible.contains).toList();
+        return gp.isEmpty ? px(parent.id) : gp.map(px).reduce((a, b) => a + b) / gp.length;
+      }
+
+      final bothSides = graph.parentsOf(father.id).any(visible.contains) && graph.parentsOf(mother.id).any(visible.contains);
+      if (bothSides ? side(father) > side(mother) : px(father.id) > px(mother.id)) {
+        for (final g in gens) {
+          final rev = layers[g]!.reversed.toList();
+          layers[g]!
+            ..clear()
+            ..addAll(rev);
+          for (final u in rev) {
+            u.members.setAll(0, u.members.reversed.toList());
+          }
+          _assignProvisionalX(layers[g]!);
+        }
+      }
+    }
+
+    // Once families are settled, move in-law parents beside their child's new family and let the
+    // rows below follow them.
+    for (final g in gens.skip(1)) {
+      _orderLayer(layers[g]!, (u) => _parentBary(u, unitOf, visible) ?? _childBary(u, unitOf, visible), birthRank, unitOf, visible);
+    }
+    for (final g in gens) {
+      _placeInLawsBesideFamily(layers[g]!, unitOf, visible);
+      _assignProvisionalX(layers[g]!);
+    }
+    for (final g in gens.skip(1)) {
+      _orderLayer(
+        layers[g]!,
+        (u) => _parentBary(u, unitOf, visible) ?? _childBary(u, unitOf, visible),
+        birthRank,
+        unitOf,
+        visible,
+        inLaws: true,
+      );
+    }
     _orderCouplesByParents(units, unitOf, visible);
     _place(gens, layers, gen[focusId]!, unitOf, visible);
 
@@ -377,52 +435,127 @@ class TreeLayoutEngine {
     }
   }
 
+  /// Where the unit's parents are, averaged over members who have parents here; a couple whose
+  /// two sides both have parents in the tree sits between the two families.
   double? _parentBary(_Unit u, Map<String, _Unit> unitOf, Set<String> visible) {
-    final xs = <double>[];
-    for (final p in graph.parentsOf(u.primary)) {
-      final pu = unitOf[p];
-      if (pu == null || !visible.contains(p)) continue;
-      xs.add(pu.x + _memberOffset(pu, p));
+    final centres = <double>[];
+    for (final m in u.members) {
+      final xs = <double>[];
+      for (final p in graph.parentsOf(m)) {
+        final pu = unitOf[p];
+        if (pu == null || !visible.contains(p)) continue;
+        xs.add(pu.x + _memberOffset(pu, p));
+      }
+      if (xs.isEmpty) continue;
+      centres.add(xs.reduce((a, b) => a + b) / xs.length - _memberOffset(u, m));
     }
-    if (xs.isEmpty) return null;
-    return xs.reduce((a, b) => a + b) / xs.length - _memberOffset(u, u.primary);
+    if (centres.isEmpty) return null;
+    return centres.reduce((a, b) => a + b) / centres.length;
   }
 
+  /// Where the unit's children are. In-law parents (no parents of their own here) anchor on the
+  /// child who married into the tree, so they sit beside that couple rather than across cousins.
   double? _childBary(_Unit u, Map<String, _Unit> unitOf, Set<String> visible) {
     final xs = <double>[];
+    final married = <double>[];
     for (final m in u.members) {
       for (final c in graph.childrenOf(m)) {
         final cu = unitOf[c];
         if (cu == null || !visible.contains(c) || cu.generation != u.generation + 1) continue;
-        xs.add(cu.x + _memberOffset(cu, c) - _memberOffset(u, m));
+        final x = cu.x + _memberOffset(cu, c) - _memberOffset(u, m);
+        xs.add(x);
+        if (cu.members.length > 1 && cu.members.any((o) => o != c && graph.parentsOf(o).any(visible.contains))) married.add(x);
       }
     }
     if (xs.isEmpty) return null;
-    return xs.reduce((a, b) => a + b) / xs.length;
+    final hasParents = u.members.any((m) => graph.parentsOf(m).any(visible.contains));
+    final use = !hasParents && married.isNotEmpty ? married : xs;
+    return use.reduce((a, b) => a + b) / use.length;
   }
 
+  /// Groups units into families (children of the same parents), orders families by where their
+  /// parents are, and keeps each family in birth order. A couple with parents on both sides is a
+  /// family of its own between the two, so each side's other children stay next to their parents.
   void _orderLayer(
     List<_Unit> layer,
     double? Function(_Unit) bary,
     Map<String, int> birthRank,
     Map<String, _Unit> unitOf,
-    Set<String> visible,
-  ) {
-    final keys = <_Unit, double>{for (final u in layer) u: bary(u) ?? u.x};
-    String parentKey(_Unit u) {
-      final ps = graph.parentsOf(u.primary).where(visible.contains).toList()..sort();
-      return ps.join(',');
+    Set<String> visible, {
+    bool inLaws = false,
+  }) {
+    for (final u in layer) {
+      final keys = <String>{};
+      for (final m in u.members) {
+        final ps = graph.parentsOf(m).where(visible.contains).toList()..sort();
+        if (ps.isNotEmpty) keys.add(ps.join(','));
+      }
+      u.group = keys.length == 1 ? keys.first : 'unit:${u.primary}';
     }
-
-    layer.sort((a, b) {
-      final pa = parentKey(a), pb = parentKey(b);
-      if (pa.isNotEmpty && pa == pb) return birthRank[a.primary]!.compareTo(birthRank[b.primary]!);
-      final c = keys[a]!.compareTo(keys[b]!);
-      if (c != 0) return c;
-      return a.order.compareTo(b.order);
-    });
+    final groups = <String, List<_Unit>>{};
+    for (final u in layer) {
+      groups.putIfAbsent(u.group, () => []).add(u);
+    }
+    final pos = <String, double>{};
+    final first = <String, int>{};
+    for (final e in groups.entries) {
+      final xs = e.value.map((u) => bary(u) ?? u.x).toList();
+      pos[e.key] = xs.reduce((a, b) => a + b) / xs.length;
+      first[e.key] = e.value.map((u) => u.order).reduce((a, b) => a < b ? a : b);
+    }
+    final order = groups.keys.toList()
+      ..sort((a, b) {
+        final c = pos[a]!.compareTo(pos[b]!);
+        return c != 0 ? c : first[a]!.compareTo(first[b]!);
+      });
+    layer
+      ..clear()
+      ..addAll([for (final g in order) ...(groups[g]!..sort((a, b) => birthRank[a.primary]!.compareTo(birthRank[b.primary]!)))]);
+    if (inLaws) _placeInLawsBesideFamily(layer, unitOf, visible);
     _assignProvisionalX(layer);
   }
+
+  /// In-law parents (no parents of their own here) stand right next to the parents of the person
+  /// their child married, on that child's side of the couple, so their line to the couple stays
+  /// short and never crosses a cousin's family.
+  void _placeInLawsBesideFamily(List<_Unit> layer, Map<String, _Unit> unitOf, Set<String> visible) {
+    final inLaws = layer.where((u) => !u.members.any((m) => graph.parentsOf(m).any(visible.contains))).toList();
+    for (final u in inLaws) {
+      // The focus's own ancestors keep the father-left, mother-right order.
+      if (u.members.any(_focusAncestors.contains)) continue;
+      _Unit? target;
+      var after = true;
+      for (final m in u.members) {
+        for (final c in graph.childrenOf(m)) {
+          final cu = unitOf[c];
+          if (cu == null || !visible.contains(c) || cu.generation != u.generation + 1) continue;
+          for (final o in cu.members.where((o) => o != c)) {
+            final op = graph.parentsOf(o).where(visible.contains).toList();
+            if (op.isEmpty) continue;
+            final t = unitOf[op.first];
+            // Only the family further from the focus moves; the nearer one keeps its place.
+            if (t == null || t == u || t.generation != u.generation || (_visit[t.primary] ?? 0) > (_visit[u.primary] ?? 0)) continue;
+            target = t;
+            // The elder sibling's in-laws go on the left, the younger's on the right, matching
+            // birth order; with no siblings, follow the couple's own order.
+            final sibs = graph.siblingsOf(o).keys.where(visible.contains).map((id) => graph[id]!).toList();
+            if (sibs.isEmpty) {
+              after = cu.members.indexOf(c) > cu.members.indexOf(o);
+            } else {
+              final younger = sibs.where((sib) => isOlder(graph[o]!, sib) == true).length;
+              after = younger * 2 < sibs.length;
+            }
+          }
+        }
+      }
+      if (target == null) continue;
+      layer.remove(u);
+      final i = layer.indexOf(target);
+      layer.insert(after ? i + 1 : i, u);
+    }
+  }
+
+  double _gapBefore(List<_Unit> layer, int i) => config.unitGap + (i > 0 && layer[i].group != layer[i - 1].group ? config.familyGap : 0);
 
   void _assignProvisionalX(List<_Unit> layer) {
     var x = 0.0;
@@ -431,7 +564,7 @@ class TreeLayoutEngine {
       final w = _unitWidth(u);
       u.order = i;
       u.x = x + w / 2;
-      x += w + config.unitGap;
+      x += w + (i + 1 < layer.length ? _gapBefore(layer, i + 1) : config.unitGap);
     }
   }
 
@@ -464,7 +597,7 @@ class TreeLayoutEngine {
     final n = layer.length;
     final offset = List<double>.filled(n, 0);
     for (var i = 1; i < n; i++) {
-      offset[i] = offset[i - 1] + _unitWidth(layer[i - 1]) / 2 + config.unitGap + _unitWidth(layer[i]) / 2;
+      offset[i] = offset[i - 1] + _unitWidth(layer[i - 1]) / 2 + _gapBefore(layer, i) + _unitWidth(layer[i]) / 2;
     }
     final target = List<double>.filled(n, 0);
     final weight = List<double>.filled(n, 1);

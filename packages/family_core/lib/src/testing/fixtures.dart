@@ -119,3 +119,48 @@ FamilyBuilder designFamily() {
   }
   return (f, me ?? f.people.first.id);
 }
+
+/// 22 people: two grandparent couples, in-law parents
+/// on both sides of two marriages, cousins and a great-grandchild generation.
+FamilyBuilder twoSidedFamily22() {
+  final f = FamilyBuilder();
+  f.person('pgf', Gender.male, born: 1930, died: 2000);
+  f.person('pgm', Gender.female, born: 1935);
+  f.person('mgf', Gender.male, born: 1932);
+  f.person('mgm', Gender.female, born: 1936);
+  f.person('father', Gender.male, born: 1955);
+  f.person('mother', Gender.female, born: 1960);
+  f.person('fatherSister', Gender.female, born: 1962);
+  f.person('fatherSisterHusband', Gender.male, born: 1958);
+  f.person('motherBrother', Gender.male, born: 1964, died: 2015);
+  f.person('motherBrotherWife', Gender.female, born: 1966);
+  f.person('wifeFather', Gender.male, born: 1960);
+  f.person('wifeMother', Gender.female, born: 1964);
+  f.person('brotherWifeFather', Gender.male, born: 1955);
+  f.person('brother', Gender.male, born: 1984);
+  f.person('brotherWife', Gender.female, born: 1986);
+  f.person('me', Gender.male, born: 1988);
+  f.person('wife', Gender.female, born: 1990);
+  f.person('wifeSister', Gender.female, born: 1994);
+  f.person('cousinOne', Gender.male, born: 1990);
+  f.person('cousinTwo', Gender.male, born: 1993);
+  f.person('cousinThree', Gender.female, born: 1995);
+  f.person('nephew', Gender.male, born: 2015);
+  f.marry('pgf', 'pgm');
+  f.marry('mgf', 'mgm');
+  f.children(['pgf', 'pgm'], ['father', 'fatherSister']);
+  f.children(['mgf', 'mgm'], ['mother', 'motherBrother']);
+  f.marry('father', 'mother');
+  f.marry('fatherSisterHusband', 'fatherSister');
+  f.marry('motherBrother', 'motherBrotherWife');
+  f.marry('wifeFather', 'wifeMother');
+  f.children(['father', 'mother'], ['brother', 'me']);
+  f.children(['fatherSisterHusband', 'fatherSister'], ['cousinOne', 'cousinTwo']);
+  f.children(['motherBrother', 'motherBrotherWife'], ['cousinThree']);
+  f.children(['wifeFather', 'wifeMother'], ['wife', 'wifeSister']);
+  f.child('brotherWifeFather', 'brotherWife');
+  f.marry('brother', 'brotherWife');
+  f.marry('me', 'wife');
+  f.children(['brother', 'brotherWife'], ['nephew']);
+  return f;
+}
