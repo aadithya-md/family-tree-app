@@ -9,6 +9,8 @@ import '../../ui/avatar.dart';
 import '../../ui/logo.dart';
 import '../../ui/theme.dart';
 import '../settings/settings_screen.dart' show pickTreeFile;
+import '../../sync/drive_store.dart' show driveConfigured;
+import '../settings/backup_screen.dart' show connectDrive;
 
 class WelcomeScreen extends ConsumerWidget {
   const WelcomeScreen({super.key});
@@ -94,7 +96,14 @@ class WelcomeScreen extends ConsumerWidget {
                     const Spacer(),
                     FilledButton(onPressed: () => context.push('/welcome/you'), child: const Text('Start with me')),
                     const SizedBox(height: 12),
-                    OutlinedButton(onPressed: () => _restore(context, ref), child: const Text('Restore from a backup file')),
+                    if (driveConfigured) ...[
+                      OutlinedButton(
+                        onPressed: () => connectDrive(context, ref, fromWelcome: true),
+                        child: const Text('Restore from Google Drive'),
+                      ),
+                      TextButton(onPressed: () => _restore(context, ref), child: const Text('Restore from a backup file')),
+                    ] else
+                      OutlinedButton(onPressed: () => _restore(context, ref), child: const Text('Restore from a backup file')),
                     const SizedBox(height: 16),
                     Text(
                       'Everything stays on this phone. You can save a backup file at any time.',

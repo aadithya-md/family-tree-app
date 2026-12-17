@@ -155,6 +155,38 @@ class RelationOverrides extends Table with SyncColumns {
   Set<Column> get primaryKey => {personId, language};
 }
 
+/// Sync bookkeeping: the newest clock seen per field, so the newest write wins field by field.
+@DataClassName('FieldClockRow')
+class FieldClocks extends Table {
+  TextColumn get entity => text()();
+  TextColumn get rowKey => text()();
+  TextColumn get field => text()();
+  TextColumn get hlc => text()();
+
+  @override
+  Set<Column> get primaryKey => {entity, rowKey, field};
+}
+
+/// A delete wins over edits made before it; an edit made after it brings the row back.
+@DataClassName('TombstoneRow')
+class Tombstones extends Table {
+  TextColumn get entity => text()();
+  TextColumn get rowKey => text()();
+  TextColumn get hlc => text()();
+
+  @override
+  Set<Column> get primaryKey => {entity, rowKey};
+}
+
+/// Change files from other devices already merged here.
+@DataClassName('AppliedFileRow')
+class AppliedFiles extends Table {
+  TextColumn get name => text()();
+
+  @override
+  Set<Column> get primaryKey => {name};
+}
+
 @DataClassName('MetaRow')
 class AppMeta extends Table {
   TextColumn get key => text()();
@@ -191,6 +223,9 @@ class ChangeLog extends Table {
     RelationOverrides,
     AppMeta,
     ChangeLog,
+    FieldClocks,
+    Tombstones,
+    AppliedFiles,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -201,7 +236,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(driftDatabase(name: fileName));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -214,6 +249,11 @@ class AppDatabase extends _$AppDatabase {
     },
     onUpgrade: (m, from, to) async {
       if (from < 3) await m.createTable(friendships);
+      if (from < 4) {
+        await m.createTable(fieldClocks);
+        await m.createTable(tombstones);
+        await m.createTable(appliedFiles);
+      }
       if (from < 2) {
         await m.addColumn(people, people.middleName);
         // v1 left an empty box behind when a manual tag was removed.

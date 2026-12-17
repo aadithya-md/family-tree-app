@@ -9,6 +9,7 @@ import 'data/database.dart';
 import 'data/family_repository.dart';
 import 'platform/photo_storage.dart';
 import 'ui/theme.dart';
+import 'sync/sync_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -37,10 +38,14 @@ class FamilyTreeApp extends ConsumerWidget {
   const FamilyTreeApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
-    title: 'Family Tree',
-    debugShowCheckedModeBanner: false,
-    theme: buildTheme(),
-    routerConfig: ref.watch(routerProvider),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Starts background sync as soon as the app opens.
+    ref.watch(syncProvider);
+    return MaterialApp.router(
+      title: 'Family Tree',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(),
+      routerConfig: ref.watch(routerProvider),
+    );
+  }
 }

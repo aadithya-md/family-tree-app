@@ -29,6 +29,9 @@ class ChangeRecorder {
 
   String tick() => _clock.now().toString();
 
+  /// Moves the clock past a value received from another device.
+  void observe(String hlc) => _clock.receive(Hlc.parse(hlc));
+
   Future<void> record(String entity, String rowKey, String op, Map<String, Object?> fields, String hlc) async {
     await db
         .into(db.changeLog)

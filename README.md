@@ -56,7 +56,13 @@ After any schema change, bump `schemaVersion` and run `dart run drift_dev make-m
 - Photos: system picker import, hash-named storage with dedupe, thumbnails, EXIF dates, albums, on-device face detection, tag-a-face with same-day, same-album and co-tag suggestions, profile photos from face crops.
 - Backup file: Settings › Save a backup file writes a `.familytree` zip (everyone, with photos) and opens the share sheet; restore replaces the tree after a 7-day safety snapshot. Share the tree sends a copy with living people’s details hidden by default.
 
-Drive sync, image and PDF export, GEDCOM, app lock and delete-all-data are v2.
+## v2 so far
+
+- Export: tree picture (PNG), PDF chart and GEDCOM 7 or 5.5.1 from the Share screen, with living people's details hidden by default.
+- Sync and backup through a hidden Google Drive folder (`drive.appdata`): each device pushes its change log as gzip files, pulls the others' and merges field by field with hybrid logical clocks. Deletes are tombstones, broken rules go to a Needs review list, and snapshots in the same folder are the backup (last 5 kept). A new phone restores the latest snapshot, then replays newer changes. Sync runs on open, on resume and two minutes after edits. Backups are not encrypted yet.
+- Drive needs a Google Cloud project: build with `--dart-define=GOOGLE_SERVER_CLIENT_ID=<web client id>`, with an Android OAuth client for `com.aadithya.familytree` and the signing key's SHA-1 in the same project. Without it the Backup screen says Drive is off and offers backup files.
+
+Still to do in v2: background sync when the app is closed (WorkManager), app lock and delete all data.
 
 ## Licence
 

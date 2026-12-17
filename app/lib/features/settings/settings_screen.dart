@@ -13,6 +13,8 @@ import '../../app/providers.dart';
 import '../../data/tree_file.dart';
 import '../../ui/avatar.dart';
 import '../../ui/theme.dart';
+import '../../sync/sync_controller.dart';
+import 'backup_screen.dart' show formatWhen;
 
 final lastBackupProvider = Provider<DateTime?>((ref) {
   final s = ref.watch(preferencesProvider).getString('last_backup_file_at');
@@ -93,6 +95,14 @@ Future<void> restoreBackupFile(BuildContext context, WidgetRef ref) async {
   }
 }
 
+String syncSubtitle(BuildContext context, SyncState s) => switch (s.phase) {
+  SyncPhase.unavailable => 'Not switched on in this build yet',
+  SyncPhase.notConnected || SyncPhase.connecting => 'Not set up',
+  SyncPhase.syncing => 'Backing up…',
+  SyncPhase.failed => s.error ?? 'Backup didn’t finish',
+  SyncPhase.idle => s.lastSync == null ? 'Connected' : 'Backed up ${formatWhen(context, s.lastSync!)}',
+};
+
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -145,11 +155,12 @@ class SettingsScreen extends ConsumerWidget {
                 onTap: () => context.push('/share'),
               ),
               const Divider(indent: 16, endIndent: 16),
-              const ListTile(
-                enabled: false,
-                leading: Icon(Icons.cloud_sync_outlined),
-                title: Text('Backup & sync with Google Drive'),
-                subtitle: Text('Coming in the next update'),
+              ListTile(
+                leading: const Icon(Icons.cloud_sync_outlined),
+                title: const Text('Backup & sync with Google Drive'),
+                subtitle: Text(syncSubtitle(context, ref.watch(syncProvider))),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/backup'),
               ),
             ]),
             const SectionTitle('Display'),
