@@ -9,8 +9,11 @@ import 'remote_store.dart';
 
 /// Web client ID from the Google Cloud project that also holds the Android (and later Apple)
 /// OAuth clients; all of them must share one project, because the hidden folder is per project.
-/// Pass with --dart-define=GOOGLE_SERVER_CLIENT_ID=… or set the default here.
-const googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
+/// A client ID is a public identifier, not a secret; override with --dart-define=GOOGLE_SERVER_CLIENT_ID=….
+const googleServerClientId = String.fromEnvironment(
+  'GOOGLE_SERVER_CLIENT_ID',
+  defaultValue: '620125153531-mlcv61qmqo7fjekn39ngulilfbgkbbrb.apps.googleusercontent.com',
+);
 
 bool get driveConfigured => googleServerClientId.isNotEmpty;
 
