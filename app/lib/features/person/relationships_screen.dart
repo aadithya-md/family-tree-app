@@ -21,7 +21,11 @@ class RelationshipsScreen extends ConsumerWidget {
         content: Text(text),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-          FilledButton(style: FilledButton.styleFrom(backgroundColor: Palette.danger, minimumSize: const Size(80, 40)), onPressed: () => Navigator.pop(c, true), child: const Text('Remove')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Palette.danger, minimumSize: const Size(80, 40)),
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Remove'),
+          ),
         ],
       ),
     );
@@ -80,8 +84,11 @@ class RelationshipsScreen extends ConsumerWidget {
                 tooltip: 'Change or remove',
                 onSelected: (v) {
                   if (v == 'remove') {
-                    _confirmRemove(context, '${g[e.parentId]!.displayName} will no longer show as ${person.displayName}’s parent.',
-                        () => repo.removeParent(e.parentId, personId));
+                    _confirmRemove(
+                      context,
+                      '${g[e.parentId]!.displayName} will no longer show as ${person.displayName}’s parent.',
+                      () => repo.removeParent(e.parentId, personId),
+                    );
                   } else {
                     repo.setParentType(e.parentId, personId, ParentType.values.byName(v));
                   }
@@ -90,7 +97,10 @@ class RelationshipsScreen extends ConsumerWidget {
                   for (final t in ParentType.values)
                     CheckedPopupMenuItem(value: t.name, checked: e.type == t, child: Text(_parentTypeLabel(t))),
                   const PopupMenuDivider(),
-                  const PopupMenuItem(value: 'remove', child: Text('Remove link', style: TextStyle(color: Palette.danger))),
+                  const PopupMenuItem(
+                    value: 'remove',
+                    child: Text('Remove link', style: TextStyle(color: Palette.danger)),
+                  ),
                 ],
               ),
             ),
@@ -112,7 +122,10 @@ class RelationshipsScreen extends ConsumerWidget {
                   for (final s in PartnershipStatus.values)
                     CheckedPopupMenuItem(value: s.name, checked: p.status == s, child: Text(_statusLabel(s))),
                   const PopupMenuDivider(),
-                  const PopupMenuItem(value: 'remove', child: Text('Remove link', style: TextStyle(color: Palette.danger))),
+                  const PopupMenuItem(
+                    value: 'remove',
+                    child: Text('Remove link', style: TextStyle(color: Palette.danger)),
+                  ),
                 ],
               ),
             ),
@@ -120,8 +133,10 @@ class RelationshipsScreen extends ConsumerWidget {
             const SectionTitle('Siblings, eldest first'),
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text('Drag to set who is older when birth dates can’t tell. Malayalam names depend on it.',
-                  style: TextStyle(fontSize: 13, color: Palette.inkSoft)),
+              child: Text(
+                'Drag to set who is older when birth dates can’t tell. Malayalam names depend on it.',
+                style: TextStyle(fontSize: 13, color: Palette.inkSoft),
+              ),
             ),
             ReorderableListView(
               shrinkWrap: true,
@@ -141,16 +156,22 @@ class RelationshipsScreen extends ConsumerWidget {
                     leading: PersonAvatar(person: siblings[i], side: kin.side(siblings[i].id), isMe: siblings[i].id == kin.viewerId),
                     title: Text(siblings[i].id == personId ? '${siblings[i].displayName} (this person)' : siblings[i].fullName),
                     subtitle: Text(siblings[i].birth?.format() ?? 'No birth date'),
-                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                      if (g.siblingLinks(personId).any((l) => l.other(personId) == siblings[i].id))
-                        IconButton(
-                          tooltip: 'Remove link',
-                          icon: const Icon(Icons.link_off),
-                          onPressed: () => _confirmRemove(context, 'They will no longer show as siblings.',
-                              () => repo.removeSibling(personId, siblings[i].id)),
-                        ),
-                      ReorderableDragStartListener(index: i, child: const Icon(Icons.drag_handle)),
-                    ]),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (g.siblingLinks(personId).any((l) => l.other(personId) == siblings[i].id))
+                          IconButton(
+                            tooltip: 'Remove link',
+                            icon: const Icon(Icons.link_off),
+                            onPressed: () => _confirmRemove(
+                              context,
+                              'They will no longer show as siblings.',
+                              () => repo.removeSibling(personId, siblings[i].id),
+                            ),
+                          ),
+                        ReorderableDragStartListener(index: i, child: const Icon(Icons.drag_handle)),
+                      ],
+                    ),
                   ),
               ],
             ),
@@ -162,8 +183,11 @@ class RelationshipsScreen extends ConsumerWidget {
               trailing: IconButton(
                 tooltip: 'Remove link',
                 icon: const Icon(Icons.link_off),
-                onPressed: () => _confirmRemove(context, '${g[e.childId]!.displayName} will no longer show as ${person.displayName}’s child.',
-                    () => repo.removeParent(personId, e.childId)),
+                onPressed: () => _confirmRemove(
+                  context,
+                  '${g[e.childId]!.displayName} will no longer show as ${person.displayName}’s child.',
+                  () => repo.removeParent(personId, e.childId),
+                ),
               ),
             ),
           const SizedBox(height: 16),
@@ -186,16 +210,16 @@ class RelationshipsScreen extends ConsumerWidget {
 }
 
 String _parentTypeLabel(ParentType t) => switch (t) {
-      ParentType.biological => 'Birth parent',
-      ParentType.adopted => 'Adoptive parent',
-      ParentType.step => 'Step-parent',
-      ParentType.foster => 'Foster parent',
-      ParentType.guardian => 'Guardian',
-    };
+  ParentType.biological => 'Birth parent',
+  ParentType.adopted => 'Adoptive parent',
+  ParentType.step => 'Step-parent',
+  ParentType.foster => 'Foster parent',
+  ParentType.guardian => 'Guardian',
+};
 
 String _statusLabel(PartnershipStatus s) => switch (s) {
-      PartnershipStatus.married => 'Married',
-      PartnershipStatus.separated => 'Separated',
-      PartnershipStatus.divorced => 'Divorced',
-      PartnershipStatus.widowed => 'Widowed',
-    };
+  PartnershipStatus.married => 'Married',
+  PartnershipStatus.separated => 'Separated',
+  PartnershipStatus.divorced => 'Divorced',
+  PartnershipStatus.widowed => 'Widowed',
+};

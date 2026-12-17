@@ -32,6 +32,7 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
   String? _existingId;
   String _search = '';
   final _first = TextEditingController();
+  final _middle = TextEditingController();
   final _last = TextEditingController();
   Gender _gender = Gender.unknown;
   FuzzyDate? _birth;
@@ -71,53 +72,56 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
   @override
   void dispose() {
     _first.dispose();
+    _middle.dispose();
     _last.dispose();
     super.dispose();
   }
 
   void _setKind(RelateKind k) => setState(() {
-        _kind = k;
-        _error = null;
-        _subtype = switch (k) {
-          RelateKind.parent || RelateKind.child => 'biological',
-          RelateKind.spouse => 'married',
-          RelateKind.sibling => 'full',
-        };
-      });
+    _kind = k;
+    _error = null;
+    _subtype = switch (k) {
+      RelateKind.parent || RelateKind.child => 'biological',
+      RelateKind.spouse => 'married',
+      RelateKind.sibling => 'full',
+    };
+  });
 
   List<(String, String, String)> get _subtypes => switch (_kind) {
-        RelateKind.parent => const [
-            ('biological', 'Birth parent', ''),
-            ('step', 'Step-parent', 'Married to a parent'),
-            ('adopted', 'Adoptive parent', ''),
-            ('guardian', 'Guardian', ''),
-          ],
-        RelateKind.child => const [
-            ('biological', 'Birth child', ''),
-            ('adopted', 'Adopted child', ''),
-            ('step', 'Stepchild', 'A partner’s child'),
-          ],
-        RelateKind.spouse => const [
-            ('married', 'Married', ''),
-            ('divorced', 'Former spouse', 'Divorced or separated'),
-            ('widowed', 'Widowed', ''),
-          ],
-        RelateKind.sibling => const [
-            ('full', 'Same parents', ''),
-            ('half', 'Half-sibling', 'One parent shared'),
-            ('step', 'Step-sibling', 'Through a parent’s marriage'),
-          ],
-      };
+    RelateKind.parent => const [
+      ('biological', 'Birth parent', ''),
+      ('step', 'Step-parent', 'Married to a parent'),
+      ('adopted', 'Adoptive parent', ''),
+      ('guardian', 'Guardian', ''),
+    ],
+    RelateKind.child => const [
+      ('biological', 'Birth child', ''),
+      ('adopted', 'Adopted child', ''),
+      ('step', 'Stepchild', 'A partner’s child'),
+    ],
+    RelateKind.spouse => const [
+      ('married', 'Married', ''),
+      ('divorced', 'Former spouse', 'Divorced or separated'),
+      ('widowed', 'Widowed', ''),
+    ],
+    RelateKind.sibling => const [
+      ('full', 'Same parents', ''),
+      ('half', 'Half-sibling', 'One parent shared'),
+      ('step', 'Step-sibling', 'Through a parent’s marriage'),
+    ],
+  };
 
   String _question(Person anchor) => switch (_kind) {
-        RelateKind.parent => 'How is this person ${anchor.displayName}’s parent?',
-        RelateKind.child => 'How is this person ${anchor.displayName}’s child?',
-        RelateKind.spouse => 'Are they still together?',
-        RelateKind.sibling => 'Do they share both parents?',
-      };
+    RelateKind.parent => 'How is this person ${anchor.displayName}’s parent?',
+    RelateKind.child => 'How is this person ${anchor.displayName}’s child?',
+    RelateKind.spouse => 'Are they still together?',
+    RelateKind.sibling => 'Do they share both parents?',
+  };
 
   String _preview(FamilyGraph g, Person anchor) {
-    final name = _existing ? (g[_existingId ?? '']?.displayName ?? 'They') : (_first.text.trim().isEmpty ? 'This person' : _first.text.trim());
+    final name = _existing
+        ? (g[_existingId ?? '']?.displayName ?? 'They')
+        : (_first.text.trim().isEmpty ? 'This person' : _first.text.trim());
     String gw(String m, String f, String o) => _effectiveGender(g) == Gender.male ? m : (_effectiveGender(g) == Gender.female ? f : o);
     final rel = switch (_kind) {
       RelateKind.parent => gw('father', 'mother', 'parent'),
@@ -156,13 +160,9 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
         if (_existingId == null) throw RelationValidationException(const ValidationError('Choose someone from the list.'));
         targetId = _existingId!;
       } else {
-        createdId = await repo.createPerson(Person(
-          id: '',
-          givenName: _first.text,
-          familyName: _last.text,
-          gender: _gender,
-          birth: _birth,
-        ));
+        createdId = await repo.createPerson(
+          Person(id: '', givenName: _first.text, middleName: _middle.text, familyName: _last.text, gender: _gender, birth: _birth),
+        );
         targetId = createdId;
       }
       final anchor = widget.anchorId;
@@ -180,9 +180,12 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
             await repo.addParent(childId: targetId, parentId: _otherParent!, type: type == ParentType.step ? ParentType.biological : type);
           }
         case RelateKind.spouse:
-          await repo.addPartnership(anchor, targetId,
-              status: PartnershipStatus.values.byName(_subtype),
-              start: _marriedSince == null ? null : FuzzyDate(year: _marriedSince!));
+          await repo.addPartnership(
+            anchor,
+            targetId,
+            status: PartnershipStatus.values.byName(_subtype),
+            start: _marriedSince == null ? null : FuzzyDate(year: _marriedSince!),
+          );
         case RelateKind.sibling:
           await repo.addSibling(anchor, targetId, type: SiblingType.values.byName(_subtype));
       }
@@ -224,7 +227,10 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
           Card(
             child: ListTile(
               leading: PersonAvatar(person: anchor, side: kin.side(anchor.id), isMe: anchor.id == kin.viewerId),
-              title: Text(anchor.id == kin.viewerId ? '${anchor.displayName} (you)' : anchor.fullName, style: const TextStyle(fontWeight: FontWeight.w600)),
+              title: Text(
+                anchor.id == kin.viewerId ? '${anchor.displayName} (you)' : anchor.fullName,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -257,9 +263,24 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
           ),
           const SizedBox(height: 16),
           if (!_existing) ...[
-            TextField(controller: _first, decoration: const InputDecoration(labelText: 'First name'), textCapitalization: TextCapitalization.words, onChanged: (_) => setState(() {})),
+            TextField(
+              controller: _first,
+              decoration: const InputDecoration(labelText: 'First name'),
+              textCapitalization: TextCapitalization.words,
+              onChanged: (_) => setState(() {}),
+            ),
             const SizedBox(height: 12),
-            TextField(controller: _last, decoration: const InputDecoration(labelText: 'Last name'), textCapitalization: TextCapitalization.words),
+            TextField(
+              controller: _middle,
+              decoration: const InputDecoration(labelText: 'Middle name (optional)'),
+              textCapitalization: TextCapitalization.words,
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _last,
+              decoration: const InputDecoration(labelText: 'Last name or initials'),
+              textCapitalization: TextCapitalization.words,
+            ),
             const SizedBox(height: 12),
             GenderPicker(value: _gender, onChanged: (v) => setState(() => _gender = v)),
             const SizedBox(height: 12),
@@ -280,32 +301,48 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
           RadioGroup<String>(
             groupValue: _subtype,
             onChanged: (v) => setState(() => _subtype = v!),
-            child: Column(children: [
-              for (final (value, label, sub) in _subtypes)
-                RadioListTile<String>(
-                  value: value,
-                  title: Text(label),
-                  subtitle: sub.isEmpty ? null : Text(sub),
-                  contentPadding: EdgeInsets.zero,
-                ),
-            ]),
+            child: Column(
+              children: [
+                for (final (value, label, sub) in _subtypes)
+                  RadioListTile<String>(
+                    value: value,
+                    title: Text(label),
+                    subtitle: sub.isEmpty ? null : Text(sub),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+              ],
+            ),
           ),
           if (_kind == RelateKind.child && partners.isNotEmpty) ...[
             const SizedBox(height: 12),
             Text('Other parent', style: t.titleMedium),
             const SizedBox(height: 8),
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              for (final p in partners)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final p in partners)
+                  ChoiceChip(
+                    avatar: CircleAvatar(
+                      backgroundColor: Palette.greenTint,
+                      child: Text(p.initials, style: const TextStyle(fontSize: 10)),
+                    ),
+                    label: Text(p.displayName),
+                    selected: _otherParent == p.id,
+                    onSelected: (_) => setState(() => _otherParent = p.id),
+                  ),
                 ChoiceChip(
-                  avatar: CircleAvatar(backgroundColor: Palette.greenTint, child: Text(p.initials, style: const TextStyle(fontSize: 10))),
-                  label: Text(p.displayName),
-                  selected: _otherParent == p.id,
-                  onSelected: (_) => setState(() => _otherParent = p.id),
+                  label: const Text('Someone else'),
+                  selected: _otherParent == null,
+                  onSelected: (_) => setState(() => _otherParent = null),
                 ),
-              ChoiceChip(label: const Text('Someone else'), selected: _otherParent == null, onSelected: (_) => setState(() => _otherParent = null)),
-            ]),
+              ],
+            ),
           ],
-          if (_kind == RelateKind.parent && _subtype == 'biological' && otherParentsOfAnchor.length == 1 && g.partnerships(otherParentsOfAnchor.first).isEmpty)
+          if (_kind == RelateKind.parent &&
+              _subtype == 'biological' &&
+              otherParentsOfAnchor.length == 1 &&
+              g.partnerships(otherParentsOfAnchor.first).isEmpty)
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               value: _marryOtherParent,
@@ -331,18 +368,19 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(color: Palette.dangerTint, borderRadius: BorderRadius.circular(12)),
-              child: Row(children: [
-                const Icon(Icons.error_outline, color: Palette.danger),
-                const SizedBox(width: 10),
-                Expanded(child: Text(_error!, style: const TextStyle(color: Palette.danger))),
-              ]),
+              child: Row(
+                children: [
+                  const Icon(Icons.error_outline, color: Palette.danger),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(_error!, style: const TextStyle(color: Palette.danger)),
+                  ),
+                ],
+              ),
             ),
           ],
           const SizedBox(height: 20),
-          FilledButton(
-            onPressed: canSave && !_saving ? () => _save(g) : null,
-            child: const Text('Save to tree'),
-          ),
+          FilledButton(onPressed: canSave && !_saving ? () => _save(g) : null, child: const Text('Save to tree')),
         ],
       ),
     );
@@ -374,29 +412,32 @@ class _ExistingPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final q = search.trim().toLowerCase();
-    final people = graph.visiblePeople
-        .where((p) => p.id != exclude)
-        .where((p) => q.isEmpty || p.fullName.toLowerCase().contains(q) || p.nickname.toLowerCase().contains(q))
-        .toList()
-      ..sort((a, b) {
-        final ua = _unlinked(a.id) ? 0 : 1, ub = _unlinked(b.id) ? 0 : 1;
-        return ua != ub ? ua.compareTo(ub) : a.fullName.compareTo(b.fullName);
-      });
-    return Column(children: [
-      TextField(
-        decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Find someone already in the tree'),
-        onChanged: onSearch,
-      ),
-      const SizedBox(height: 8),
-      for (final p in people.take(30))
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: PersonAvatar(person: p, side: kinship.side(p.id), isMe: p.id == kinship.viewerId),
-          title: Text(p.id == kinship.viewerId ? '${p.displayName} (you)' : p.fullName),
-          subtitle: Text(_unlinked(p.id) ? 'Added from a photo tag · not linked yet' : (kinship.label(p.id)?.text ?? '')),
-          trailing: selected == p.id ? const Icon(Icons.check_circle, color: Palette.green) : null,
-          onTap: () => onPick(p.id),
+    final people =
+        graph.visiblePeople
+            .where((p) => p.id != exclude)
+            .where((p) => q.isEmpty || p.fullName.toLowerCase().contains(q) || p.nickname.toLowerCase().contains(q))
+            .toList()
+          ..sort((a, b) {
+            final ua = _unlinked(a.id) ? 0 : 1, ub = _unlinked(b.id) ? 0 : 1;
+            return ua != ub ? ua.compareTo(ub) : a.fullName.compareTo(b.fullName);
+          });
+    return Column(
+      children: [
+        TextField(
+          decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Find someone already in the tree'),
+          onChanged: onSearch,
         ),
-    ]);
+        const SizedBox(height: 8),
+        for (final p in people.take(30))
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: PersonAvatar(person: p, side: kinship.side(p.id), isMe: p.id == kinship.viewerId),
+            title: Text(p.id == kinship.viewerId ? '${p.displayName} (you)' : p.fullName),
+            subtitle: Text(_unlinked(p.id) ? 'Added from a photo tag · not linked yet' : (kinship.label(p.id)?.text ?? '')),
+            trailing: selected == p.id ? const Icon(Icons.check_circle, color: Palette.green) : null,
+            onTap: () => onPick(p.id),
+          ),
+      ],
+    );
   }
 }

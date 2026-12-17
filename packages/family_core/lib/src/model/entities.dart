@@ -16,6 +16,7 @@ class Person {
   const Person({
     required this.id,
     required this.givenName,
+    this.middleName = '',
     this.familyName = '',
     this.nickname = '',
     this.gender = Gender.unknown,
@@ -34,6 +35,7 @@ class Person {
 
   final String id;
   final String givenName;
+  final String middleName;
   final String familyName;
   final String nickname;
   final Gender gender;
@@ -49,7 +51,7 @@ class Person {
   final PersonStatus status;
   final DateTime? deletedAt;
 
-  String get fullName => [givenName, familyName].where((s) => s.isNotEmpty).join(' ');
+  String get fullName => [givenName, middleName, familyName].where((s) => s.isNotEmpty).join(' ');
 
   String get displayName => nickname.isNotEmpty ? nickname : givenName;
 
@@ -79,6 +81,7 @@ class Person {
 
   Person copyWith({
     String? givenName,
+    String? middleName,
     String? familyName,
     String? nickname,
     Gender? gender,
@@ -93,25 +96,25 @@ class Person {
     String? Function()? profileFaceId,
     PersonStatus? status,
     DateTime? Function()? deletedAt,
-  }) =>
-      Person(
-        id: id,
-        givenName: givenName ?? this.givenName,
-        familyName: familyName ?? this.familyName,
-        nickname: nickname ?? this.nickname,
-        gender: gender ?? this.gender,
-        birth: birth != null ? birth() : this.birth,
-        death: death != null ? death() : this.death,
-        birthPlace: birthPlace ?? this.birthPlace,
-        deathPlace: deathPlace ?? this.deathPlace,
-        living: living ?? this.living,
-        birthOrder: birthOrder != null ? birthOrder() : this.birthOrder,
-        phone: phone ?? this.phone,
-        notes: notes ?? this.notes,
-        profileFaceId: profileFaceId != null ? profileFaceId() : this.profileFaceId,
-        status: status ?? this.status,
-        deletedAt: deletedAt != null ? deletedAt() : this.deletedAt,
-      );
+  }) => Person(
+    id: id,
+    givenName: givenName ?? this.givenName,
+    middleName: middleName ?? this.middleName,
+    familyName: familyName ?? this.familyName,
+    nickname: nickname ?? this.nickname,
+    gender: gender ?? this.gender,
+    birth: birth != null ? birth() : this.birth,
+    death: death != null ? death() : this.death,
+    birthPlace: birthPlace ?? this.birthPlace,
+    deathPlace: deathPlace ?? this.deathPlace,
+    living: living ?? this.living,
+    birthOrder: birthOrder != null ? birthOrder() : this.birthOrder,
+    phone: phone ?? this.phone,
+    notes: notes ?? this.notes,
+    profileFaceId: profileFaceId != null ? profileFaceId() : this.profileFaceId,
+    status: status ?? this.status,
+    deletedAt: deletedAt != null ? deletedAt() : this.deletedAt,
+  );
 }
 
 class ParentChild {

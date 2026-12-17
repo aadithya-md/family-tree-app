@@ -27,12 +27,8 @@ class NodeIndex {
   final Offset origin;
   final _grid = <(int, int), List<LayoutNode>>{};
 
-  Rect rectOf(LayoutNode n) => Rect.fromLTWH(
-        origin.dx + n.x - config.nodeWidth / 2,
-        origin.dy + n.y - config.avatarSize / 2,
-        config.nodeWidth,
-        config.nodeHeight,
-      );
+  Rect rectOf(LayoutNode n) =>
+      Rect.fromLTWH(origin.dx + n.x - config.nodeWidth / 2, origin.dy + n.y - config.avatarSize / 2, config.nodeWidth, config.nodeHeight);
 
   LayoutNode? hit(Offset p) {
     final cell = _grid[((p.dx / _cell).floor(), (p.dy / _cell).floor())];
@@ -137,16 +133,26 @@ class TreePainter extends CustomPainter {
     if (img != null) {
       canvas.save();
       canvas.clipPath(Path()..addOval(Rect.fromCircle(center: c, radius: r)));
-      paintImage(canvas: canvas, rect: Rect.fromCircle(center: c, radius: r), image: img, fit: BoxFit.cover, filterQuality: FilterQuality.medium);
+      paintImage(
+        canvas: canvas,
+        rect: Rect.fromCircle(center: c, radius: r),
+        image: img,
+        fit: BoxFit.cover,
+        filterQuality: FilterQuality.medium,
+      );
       canvas.restore();
     } else {
       final t = _text(person.initials, TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: colors.text), config.avatarSize);
       t.paint(canvas, c - Offset(t.width / 2, t.height / 2));
     }
-    canvas.drawCircle(c, r - ringWidth / 2, Paint()
-      ..color = colors.border
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = ringWidth);
+    canvas.drawCircle(
+      c,
+      r - ringWidth / 2,
+      Paint()
+        ..color = colors.border
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = ringWidth,
+    );
 
     if (n.hiddenCount > 0) {
       final badge = _text('+${n.hiddenCount}', const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white), 60);
@@ -160,13 +166,17 @@ class TreePainter extends CustomPainter {
     }
 
     if (!detailed) return;
-    final name = _text(person.displayName, const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Palette.ink), config.nodeWidth + 8);
+    final name = _text(
+      person.displayName,
+      const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Palette.ink),
+      config.nodeWidth + 8,
+    );
     name.paint(canvas, Offset(c.dx - name.width / 2, c.dy + r + 3));
     final sub = isMe
         ? 'You'
         : person.isDeceased
-            ? (person.lifeSpan ?? kinship.shortLabel(n.personId))
-            : kinship.shortLabel(n.personId);
+        ? (person.lifeSpan ?? kinship.shortLabel(n.personId))
+        : kinship.shortLabel(n.personId);
     final subStyle = isMe
         ? const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Palette.green)
         : const TextStyle(fontSize: 12, color: Palette.inkSoft);
@@ -188,20 +198,22 @@ class TreePainter extends CustomPainter {
 
   @override
   SemanticsBuilderCallback get semanticsBuilder => (size) {
-        final out = <CustomPainterSemantics>[];
-        for (final n in layout.nodes) {
-          final c = origin + Offset(n.x, n.y);
-          if (!viewport.inflate(40).contains(c)) continue;
-          final p = kinship.graph[n.personId];
-          if (p == null) continue;
-          final label = n.personId == meId ? 'You' : kinship.englishLabel(n.personId);
-          out.add(CustomPainterSemantics(
-            rect: Rect.fromLTWH(c.dx - config.nodeWidth / 2, c.dy - config.avatarSize / 2, config.nodeWidth, config.nodeHeight),
-            properties: SemanticsProperties(label: '${p.fullName}, $label', button: true, textDirection: TextDirection.ltr),
-          ));
-        }
-        return out;
-      };
+    final out = <CustomPainterSemantics>[];
+    for (final n in layout.nodes) {
+      final c = origin + Offset(n.x, n.y);
+      if (!viewport.inflate(40).contains(c)) continue;
+      final p = kinship.graph[n.personId];
+      if (p == null) continue;
+      final label = n.personId == meId ? 'You' : kinship.englishLabel(n.personId);
+      out.add(
+        CustomPainterSemantics(
+          rect: Rect.fromLTWH(c.dx - config.nodeWidth / 2, c.dy - config.avatarSize / 2, config.nodeWidth, config.nodeHeight),
+          properties: SemanticsProperties(label: '${p.fullName}, $label', button: true, textDirection: TextDirection.ltr),
+        ),
+      );
+    }
+    return out;
+  };
 
   @override
   bool shouldRepaint(TreePainter oldDelegate) =>

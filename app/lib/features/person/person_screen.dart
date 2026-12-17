@@ -20,22 +20,28 @@ List<(String, String)> directLinks(FamilyGraph g, String id) {
   for (final e in g.parentEdges(id)) {
     final p = g[e.parentId]!;
     final base = word(p.gender, 'Father', 'Mother', 'Parent');
-    out.add((p.id, switch (e.type) {
-      ParentType.biological => base,
-      ParentType.adopted => 'Adoptive ${base.toLowerCase()}',
-      ParentType.step => 'Step${base.toLowerCase()}',
-      ParentType.foster => 'Foster ${base.toLowerCase()}',
-      ParentType.guardian => 'Guardian',
-    }));
+    out.add((
+      p.id,
+      switch (e.type) {
+        ParentType.biological => base,
+        ParentType.adopted => 'Adoptive ${base.toLowerCase()}',
+        ParentType.step => 'Step${base.toLowerCase()}',
+        ParentType.foster => 'Foster ${base.toLowerCase()}',
+        ParentType.guardian => 'Guardian',
+      },
+    ));
   }
   for (final p in g.partnerships(id)) {
     final o = g[p.other(id)]!;
     final base = word(o.gender, 'Husband', 'Wife', 'Partner');
-    out.add((o.id, switch (p.status) {
-      PartnershipStatus.married => base,
-      PartnershipStatus.widowed => base,
-      _ => 'Former ${base.toLowerCase()}',
-    }));
+    out.add((
+      o.id,
+      switch (p.status) {
+        PartnershipStatus.married => base,
+        PartnershipStatus.widowed => base,
+        _ => 'Former ${base.toLowerCase()}',
+      },
+    ));
   }
   final me = g[id]!;
   for (final e in g.siblingsOf(id).entries) {
@@ -54,13 +60,16 @@ List<(String, String)> directLinks(FamilyGraph g, String id) {
   for (final e in g.childEdges(id)) {
     final c = g[e.childId]!;
     final base = word(c.gender, 'Son', 'Daughter', 'Child');
-    out.add((c.id, switch (e.type) {
-      ParentType.adopted => 'Adopted ${base.toLowerCase()}',
-      ParentType.step => 'Step${base.toLowerCase()}',
-      ParentType.foster => 'Foster ${base.toLowerCase()}',
-      ParentType.guardian => 'Ward',
-      _ => base,
-    }));
+    out.add((
+      c.id,
+      switch (e.type) {
+        ParentType.adopted => 'Adopted ${base.toLowerCase()}',
+        ParentType.step => 'Step${base.toLowerCase()}',
+        ParentType.foster => 'Foster ${base.toLowerCase()}',
+        ParentType.guardian => 'Ward',
+        _ => base,
+      },
+    ));
   }
   return out;
 }
@@ -84,7 +93,10 @@ class PersonScreen extends ConsumerWidget {
     final person = kin?.graph[personId];
     if (kin == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
     if (person == null) {
-      return Scaffold(appBar: AppBar(), body: const Center(child: Text('This person is no longer in the tree.')));
+      return Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: Text('This person is no longer in the tree.')),
+      );
     }
     final isMe = personId == kin.viewerId;
     final label = kin.label(personId);
@@ -102,25 +114,39 @@ class PersonScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         actions: [
-          IconButton(tooltip: 'Edit details', onPressed: () => context.push('/person/$personId/edit'), icon: const Icon(Icons.edit_outlined)),
+          IconButton(
+            tooltip: 'Edit details',
+            onPressed: () => context.push('/person/$personId/edit'),
+            icon: const Icon(Icons.edit_outlined),
+          ),
         ],
       ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 32),
         children: [
-          Center(child: PersonAvatar(person: person, size: 112, side: kin.side(personId), isMe: isMe)),
+          Center(
+            child: PersonAvatar(person: person, size: 112, side: kin.side(personId), isMe: isMe),
+          ),
           const SizedBox(height: 12),
-          Center(child: Text(person.fullName, style: t.headlineSmall, textAlign: TextAlign.center)),
-          if (person.nickname.isNotEmpty) Center(child: Text('“${person.nickname}”', style: t.bodyMedium?.copyWith(color: Palette.inkSoft))),
+          Center(
+            child: Text(person.fullName, style: t.headlineSmall, textAlign: TextAlign.center),
+          ),
+          if (person.nickname.isNotEmpty)
+            Center(
+              child: Text('“${person.nickname}”', style: t.bodyMedium?.copyWith(color: Palette.inkSoft)),
+            ),
           const SizedBox(height: 4),
           Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Text(facts.join(' · '), style: t.bodyMedium?.copyWith(color: Palette.inkSoft), textAlign: TextAlign.center),
+              child: Text(
+                facts.join(' · '),
+                style: t.bodyMedium?.copyWith(color: Palette.inkSoft),
+                textAlign: TextAlign.center,
+              ),
             ),
           ),
-          if (label?.sub != null && !isMe)
-            Center(child: Text(label!.sub!, style: t.bodySmall)),
+          if (label?.sub != null && !isMe) Center(child: Text(label!.sub!, style: t.bodySmall)),
           if (label?.needsAgeHint == true)
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
@@ -137,23 +163,25 @@ class PersonScreen extends ConsumerWidget {
           const SizedBox(height: 20),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(children: [
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: () => context.push('/relate?anchor=$personId'),
-                  icon: const Icon(Icons.person_add_alt_1, size: 20),
-                  label: const Text('Add relative'),
+            child: Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: () => context.push('/relate?anchor=$personId'),
+                    icon: const Icon(Icons.person_add_alt_1, size: 20),
+                    label: const Text('Add relative'),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _addPhoto(context, ref),
-                  icon: const Icon(Icons.add_photo_alternate_outlined, size: 20),
-                  label: const Text('Add photo'),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _addPhoto(context, ref),
+                    icon: const Icon(Icons.add_photo_alternate_outlined, size: 20),
+                    label: const Text('Add photo'),
+                  ),
                 ),
-              ),
-            ]),
+              ],
+            ),
           ),
           const SizedBox(height: 8),
           Padding(
@@ -175,7 +203,10 @@ class PersonScreen extends ConsumerWidget {
             ),
           ),
           if (links.isEmpty)
-            const Padding(padding: EdgeInsets.symmetric(horizontal: 20), child: Text('No direct links yet.', style: TextStyle(color: Palette.inkSoft))),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20),
+              child: Text('No direct links yet.', style: TextStyle(color: Palette.inkSoft)),
+            ),
           for (final (id, rel) in links.take(6))
             ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 20),
@@ -187,7 +218,10 @@ class PersonScreen extends ConsumerWidget {
             ),
           SectionTitle('Photos with ${person.displayName}', trailing: Text('${photos.length} photos  ', style: t.bodySmall)),
           if (photos.isEmpty)
-            const Padding(padding: EdgeInsets.symmetric(horizontal: 20), child: Text('Tag faces in photos to see them here.', style: TextStyle(color: Palette.inkSoft))),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20),
+              child: Text('Tag faces in photos to see them here.', style: TextStyle(color: Palette.inkSoft)),
+            ),
           if (photos.isNotEmpty)
             SizedBox(
               height: 110,
@@ -200,7 +234,13 @@ class PersonScreen extends ConsumerWidget {
                   onTap: () => context.push('/photo/${photos[i].id}'),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.file(File(storage.thumbPath(photos[i].sha256)), width: 110, height: 110, fit: BoxFit.cover, cacheWidth: 330),
+                    child: Image.file(
+                      File(storage.thumbPath(photos[i].sha256)),
+                      width: 110,
+                      height: 110,
+                      fit: BoxFit.cover,
+                      cacheWidth: 330,
+                    ),
                   ),
                 ),
               ),

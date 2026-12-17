@@ -16,6 +16,7 @@ import '../features/relate/relate_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/share/share_screen.dart';
 import '../features/tree/tree_screen.dart';
+import '../ui/theme.dart';
 import 'providers.dart';
 
 /// Re-runs redirects when “me” appears or disappears.
@@ -44,40 +45,81 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(path: '/loading', builder: (_, _) => const Scaffold(body: Center(child: CircularProgressIndicator()))),
-      GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen(), routes: [
-        GoRoute(path: 'you', builder: (_, _) => const AboutYouScreen()),
-      ]),
+      GoRoute(
+        path: '/loading',
+        builder: (_, _) => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      ),
+      GoRoute(
+        path: '/welcome',
+        builder: (_, _) => _page(const WelcomeScreen()),
+        routes: [GoRoute(path: 'you', builder: (_, _) => _page(const AboutYouScreen()))],
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => _Shell(shell: shell),
         branches: [
-          StatefulShellBranch(routes: [GoRoute(path: '/tree', builder: (_, _) => const TreeScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/photos', builder: (_, _) => const GalleryScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/people', builder: (_, _) => const PeopleScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen())]),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/tree', builder: (_, _) => const TreeScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/photos', builder: (_, _) => const GalleryScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/people', builder: (_, _) => const PeopleScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen())],
+          ),
         ],
       ),
-      GoRoute(path: '/person/:id', builder: (_, s) => PersonScreen(personId: s.pathParameters['id']!), routes: [
-        GoRoute(path: 'edit', builder: (_, s) => EditPersonScreen(personId: s.pathParameters['id']!)),
-        GoRoute(path: 'relationships', builder: (_, s) => RelationshipsScreen(personId: s.pathParameters['id']!)),
-        GoRoute(path: 'delete', builder: (_, s) => DeletePersonScreen(personId: s.pathParameters['id']!)),
-      ]),
+      GoRoute(
+        path: '/person/:id',
+        builder: (_, s) => _page(PersonScreen(personId: s.pathParameters['id']!)),
+        routes: [
+          GoRoute(
+            path: 'edit',
+            builder: (_, s) => _page(EditPersonScreen(personId: s.pathParameters['id']!)),
+          ),
+          GoRoute(
+            path: 'relationships',
+            builder: (_, s) => _page(RelationshipsScreen(personId: s.pathParameters['id']!)),
+          ),
+          GoRoute(
+            path: 'delete',
+            builder: (_, s) => _page(DeletePersonScreen(personId: s.pathParameters['id']!)),
+          ),
+        ],
+      ),
       GoRoute(
         path: '/relate',
-        builder: (_, s) => RelateScreen(
-          anchorId: s.uri.queryParameters['anchor']!,
-          preset: s.uri.queryParameters['kind'],
-          existingId: s.uri.queryParameters['existing'],
+        builder: (_, s) => _page(
+          RelateScreen(
+            anchorId: s.uri.queryParameters['anchor']!,
+            preset: s.uri.queryParameters['kind'],
+            existingId: s.uri.queryParameters['existing'],
+          ),
         ),
       ),
-      GoRoute(path: '/photo/:id', builder: (_, s) => PhotoScreen(photoId: s.pathParameters['id']!, tagFor: s.uri.queryParameters['tagFor'])),
-      GoRoute(path: '/album/:id', builder: (_, s) => AlbumScreen(albumId: s.pathParameters['id']!)),
-      GoRoute(path: '/tag', builder: (_, _) => const TagFacesScreen()),
-      GoRoute(path: '/share', builder: (_, _) => const ShareScreen()),
-      GoRoute(path: '/archived', builder: (_, _) => const ArchivedPeopleScreen()),
+      GoRoute(
+        path: '/photo/:id',
+        builder: (_, s) => _page(PhotoScreen(photoId: s.pathParameters['id']!, tagFor: s.uri.queryParameters['tagFor'])),
+      ),
+      GoRoute(
+        path: '/album/:id',
+        builder: (_, s) => _page(AlbumScreen(albumId: s.pathParameters['id']!)),
+      ),
+      GoRoute(path: '/tag', builder: (_, _) => _page(const TagFacesScreen())),
+      GoRoute(path: '/share', builder: (_, _) => _page(const ShareScreen())),
+      GoRoute(path: '/archived', builder: (_, _) => _page(const ArchivedPeopleScreen())),
     ],
   );
 });
+
+/// Targeting Android 16 draws the app edge to edge; pushed screens keep their content above the
+/// system navigation bar, with the page colour showing behind it.
+Widget _page(Widget child) => ColoredBox(
+  color: Palette.ground,
+  child: SafeArea(top: false, left: false, right: false, child: child),
+);
 
 class _Shell extends StatelessWidget {
   const _Shell({required this.shell});
@@ -85,16 +127,16 @@ class _Shell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: shell,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: shell.currentIndex,
-          onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.account_tree_outlined), selectedIcon: Icon(Icons.account_tree), label: 'Tree'),
-            NavigationDestination(icon: Icon(Icons.photo_library_outlined), selectedIcon: Icon(Icons.photo_library), label: 'Photos'),
-            NavigationDestination(icon: Icon(Icons.people_outline), selectedIcon: Icon(Icons.people), label: 'People'),
-            NavigationDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings), label: 'Settings'),
-          ],
-        ),
-      );
+    body: shell,
+    bottomNavigationBar: NavigationBar(
+      selectedIndex: shell.currentIndex,
+      onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
+      destinations: const [
+        NavigationDestination(icon: Icon(Icons.account_tree_outlined), selectedIcon: Icon(Icons.account_tree), label: 'Tree'),
+        NavigationDestination(icon: Icon(Icons.photo_library_outlined), selectedIcon: Icon(Icons.photo_library), label: 'Photos'),
+        NavigationDestination(icon: Icon(Icons.people_outline), selectedIcon: Icon(Icons.people), label: 'People'),
+        NavigationDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings), label: 'Settings'),
+      ],
+    ),
+  );
 }

@@ -19,7 +19,7 @@ FaceDetector createFaceDetector() {
 /// Vision for macOS in v3; this stays the Android and iOS implementation behind the same interface.
 class MlKitFaceDetector implements FaceDetector {
   final _detector = mlkit.FaceDetector(
-    options: mlkit.FaceDetectorOptions(performanceMode: mlkit.FaceDetectorMode.accurate, minFaceSize: 0.05),
+    options: mlkit.FaceDetectorOptions(performanceMode: mlkit.FaceDetectorMode.accurate, minFaceSize: 0.05, enableLandmarks: true),
   );
 
   @override
@@ -29,8 +29,16 @@ class MlKitFaceDetector implements FaceDetector {
   Future<List<Rect>> detect(String imagePath, {required int width, required int height}) async {
     final faces = await _detector.processImage(mlkit.InputImage.fromFilePath(imagePath));
     if (width <= 0 || height <= 0) return const [];
+    // Accurate mode still returns the odd box on foliage or railings; a real face shows both eyes
+    // and isn't tiny next to the photo.
+    final minSide = 0.03 * (width < height ? width : height);
+    bool plausible(mlkit.Face f) =>
+        f.landmarks[mlkit.FaceLandmarkType.leftEye] != null &&
+        f.landmarks[mlkit.FaceLandmarkType.rightEye] != null &&
+        f.boundingBox.width >= minSide &&
+        f.boundingBox.height >= minSide;
     return [
-      for (final f in faces)
+      for (final f in faces.where(plausible))
         Rect.fromLTWH(
           (f.boundingBox.left / width).clamp(0, 1),
           (f.boundingBox.top / height).clamp(0, 1),

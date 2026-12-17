@@ -24,6 +24,7 @@ class EditPersonScreen extends ConsumerStatefulWidget {
 class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
   Person? _p;
   final _first = TextEditingController();
+  final _middle = TextEditingController();
   final _last = TextEditingController();
   final _nick = TextEditingController();
   final _birthPlace = TextEditingController();
@@ -35,7 +36,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
 
   @override
   void dispose() {
-    for (final c in [_first, _last, _nick, _birthPlace, _deathPlace, _phone, _notes, _override]) {
+    for (final c in [_first, _middle, _last, _nick, _birthPlace, _deathPlace, _phone, _notes, _override]) {
       c.dispose();
     }
     super.dispose();
@@ -44,6 +45,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
   void _init(Person p, String? override) {
     _p = p;
     _first.text = p.givenName;
+    _middle.text = p.middleName;
     _last.text = p.familyName;
     _nick.text = p.nickname;
     _birthPlace.text = p.birthPlace;
@@ -59,6 +61,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
     if (_first.text.trim().isEmpty) return;
     final updated = p.copyWith(
       givenName: _first.text.trim(),
+      middleName: _middle.text.trim(),
       familyName: _last.text.trim(),
       nickname: _nick.text.trim(),
       birthPlace: _birthPlace.text.trim(),
@@ -78,22 +81,36 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
   Future<void> _pickFace(List<FaceBox> faces) async {
     final storage = ref.read(photoStorageProvider);
     final picked = await showModalBottomSheet<String>(
+      useSafeArea: true,
       context: context,
       builder: (c) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Pick a face from a tagged photo', style: Theme.of(c).textTheme.titleMedium),
-            const SizedBox(height: 12),
-            if (faces.isEmpty) const Text('Tag this person in a photo first.'),
-            Wrap(spacing: 10, runSpacing: 10, children: [
-              for (final f in faces)
-                InkWell(
-                  onTap: () => Navigator.pop(c, f.row.id),
-                  child: FaceCrop(file: File(storage.thumbPath(f.photo.sha256)), box: f.box, size: 72, aspect: (f.photo.width ?? 1) / (f.photo.height ?? 1)),
-                ),
-            ]),
-          ]),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Pick a face from a tagged photo', style: Theme.of(c).textTheme.titleMedium),
+              const SizedBox(height: 12),
+              if (faces.isEmpty) const Text('Tag this person in a photo first.'),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  for (final f in faces)
+                    InkWell(
+                      onTap: () => Navigator.pop(c, f.row.id),
+                      child: FaceCrop(
+                        file: File(storage.thumbPath(f.photo.sha256)),
+                        box: f.box,
+                        size: 72,
+                        aspect: (f.photo.width ?? 1) / (f.photo.height ?? 1),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -109,7 +126,11 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
     final p = _p!.copyWith(profileFaceId: () => current.profileFaceId);
     final faces = ref.watch(taggedFacesProvider(widget.personId)).value ?? const [];
     final isMl = kin.settings.language == RelationLanguage.malayalam;
-    final links = kin.graph.parentEdges(p.id).length + kin.graph.childEdges(p.id).length + kin.graph.partnerships(p.id).length + kin.graph.siblingsOf(p.id).length;
+    final links =
+        kin.graph.parentEdges(p.id).length +
+        kin.graph.childEdges(p.id).length +
+        kin.graph.partnerships(p.id).length +
+        kin.graph.siblingsOf(p.id).length;
 
     return Scaffold(
       appBar: AppBar(
@@ -119,28 +140,60 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
         children: [
-          Row(children: [
-            PersonAvatar(person: p, size: 72, side: kin.side(p.id), isMe: p.id == kin.viewerId),
-            const SizedBox(width: 16),
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => _pickFace(faces),
-                child: Text(faces.isEmpty ? 'Tag them in a photo first' : 'Pick a face from a tagged photo'),
+          Row(
+            children: [
+              PersonAvatar(person: p, size: 72, side: kin.side(p.id), isMe: p.id == kin.viewerId),
+              const SizedBox(width: 16),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => _pickFace(faces),
+                  child: Text(faces.isEmpty ? 'Tag them in a photo first' : 'Pick a face from a tagged photo'),
+                ),
               ),
-            ),
-          ]),
+            ],
+          ),
           const SectionHeader('Name'),
-          TextField(controller: _first, decoration: const InputDecoration(labelText: 'First name'), textCapitalization: TextCapitalization.words, onChanged: (_) => setState(() {})),
+          TextField(
+            controller: _first,
+            decoration: const InputDecoration(labelText: 'First name'),
+            textCapitalization: TextCapitalization.words,
+            onChanged: (_) => setState(() {}),
+          ),
           const SizedBox(height: 12),
-          TextField(controller: _last, decoration: const InputDecoration(labelText: 'Last name'), textCapitalization: TextCapitalization.words),
+          TextField(
+            controller: _middle,
+            decoration: const InputDecoration(labelText: 'Middle name (optional)'),
+            textCapitalization: TextCapitalization.words,
+          ),
           const SizedBox(height: 12),
-          TextField(controller: _nick, decoration: const InputDecoration(labelText: 'Nickname in the family'), textCapitalization: TextCapitalization.words),
+          TextField(
+            controller: _last,
+            decoration: const InputDecoration(labelText: 'Last name or initials'),
+            textCapitalization: TextCapitalization.words,
+          ),
           const SizedBox(height: 12),
-          GenderPicker(value: p.gender, onChanged: (g) => setState(() => _p = _p!.copyWith(gender: g))),
+          TextField(
+            controller: _nick,
+            decoration: const InputDecoration(labelText: 'Nickname in the family'),
+            textCapitalization: TextCapitalization.words,
+          ),
+          const SizedBox(height: 12),
+          GenderPicker(
+            value: p.gender,
+            onChanged: (g) => setState(() => _p = _p!.copyWith(gender: g)),
+          ),
           const SectionHeader('Life'),
-          FuzzyDateField(label: 'Date of birth', value: p.birth, onChanged: (d) => setState(() => _p = _p!.copyWith(birth: () => d))),
+          FuzzyDateField(
+            label: 'Date of birth',
+            value: p.birth,
+            onChanged: (d) => setState(() => _p = _p!.copyWith(birth: () => d)),
+          ),
           const SizedBox(height: 12),
-          TextField(controller: _birthPlace, decoration: const InputDecoration(labelText: 'Birthplace'), textCapitalization: TextCapitalization.words),
+          TextField(
+            controller: _birthPlace,
+            decoration: const InputDecoration(labelText: 'Birthplace'),
+            textCapitalization: TextCapitalization.words,
+          ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Living'),
@@ -149,14 +202,31 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
             onChanged: (v) => setState(() => _p = _p!.copyWith(living: v ? Living.yes : Living.no, death: v ? () => null : null)),
           ),
           if (p.isDeceased) ...[
-            FuzzyDateField(label: 'Date of death', value: p.death, onChanged: (d) => setState(() => _p = _p!.copyWith(death: () => d))),
+            FuzzyDateField(
+              label: 'Date of death',
+              value: p.death,
+              onChanged: (d) => setState(() => _p = _p!.copyWith(death: () => d)),
+            ),
             const SizedBox(height: 12),
-            TextField(controller: _deathPlace, decoration: const InputDecoration(labelText: 'Place'), textCapitalization: TextCapitalization.words),
+            TextField(
+              controller: _deathPlace,
+              decoration: const InputDecoration(labelText: 'Place'),
+              textCapitalization: TextCapitalization.words,
+            ),
           ],
           const SectionHeader('Contact and notes'),
-          TextField(controller: _phone, decoration: const InputDecoration(labelText: 'Phone'), keyboardType: TextInputType.phone),
+          TextField(
+            controller: _phone,
+            decoration: const InputDecoration(labelText: 'Phone'),
+            keyboardType: TextInputType.phone,
+          ),
           const SizedBox(height: 12),
-          TextField(controller: _notes, decoration: const InputDecoration(labelText: 'Story or notes'), maxLines: 4, minLines: 2),
+          TextField(
+            controller: _notes,
+            decoration: const InputDecoration(labelText: 'Story or notes'),
+            maxLines: 4,
+            minLines: 2,
+          ),
           if (p.id != kin.viewerId) ...[
             const SectionHeader('What you call them'),
             TextField(
@@ -177,7 +247,10 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
           if (p.id != kin.viewerId) ...[
             const SizedBox(height: 12),
             OutlinedButton(
-              style: OutlinedButton.styleFrom(foregroundColor: Palette.danger, side: const BorderSide(color: Palette.danger)),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Palette.danger,
+                side: const BorderSide(color: Palette.danger),
+              ),
               onPressed: () => context.push('/person/${p.id}/delete'),
               child: Text('Delete ${p.displayName} from the tree'),
             ),
@@ -193,9 +266,9 @@ class SectionHeader extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 24, bottom: 10),
-        child: Text(text, style: Theme.of(context).textTheme.titleMedium),
-      );
+    padding: const EdgeInsets.only(top: 24, bottom: 10),
+    child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+  );
 }
 
 /// Shows the face box of a thumbnail, scaled to fill a circle.

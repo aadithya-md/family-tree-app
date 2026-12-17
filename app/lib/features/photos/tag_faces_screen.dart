@@ -37,13 +37,16 @@ class _TagFacesScreenState extends ConsumerState<TagFacesScreen> {
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.check_circle_outline, size: 56, color: Palette.green),
-              const SizedBox(height: 12),
-              Text('All faces have a name', style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 20),
-              FilledButton(onPressed: () => context.pop(), child: const Text('Done')),
-            ]),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.check_circle_outline, size: 56, color: Palette.green),
+                const SizedBox(height: 12),
+                Text('All faces have a name', style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 20),
+                FilledButton(onPressed: () => context.pop(), child: const Text('Done')),
+              ],
+            ),
           ),
         ),
       );
@@ -61,24 +64,26 @@ class _TagFacesScreenState extends ConsumerState<TagFacesScreen> {
         children: [
           Text('Face ${_done + 1} of $total', style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 12),
-          Row(children: [
-            FaceCrop(
-              file: File(storage.thumbPath(face.photo.sha256)),
-              box: face.box,
-              size: 120,
-              aspect: (face.photo.width ?? 1) / (face.photo.height ?? 1),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: InkWell(
-                onTap: () => context.push('/photo/${face.photo.id}'),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.file(File(storage.thumbPath(face.photo.sha256)), height: 120, fit: BoxFit.cover, cacheWidth: 400),
+          Row(
+            children: [
+              FaceCrop(
+                file: File(storage.thumbPath(face.photo.sha256)),
+                box: face.box,
+                size: 120,
+                aspect: (face.photo.width ?? 1) / (face.photo.height ?? 1),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: InkWell(
+                  onTap: () => context.push('/photo/${face.photo.id}'),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.file(File(storage.thumbPath(face.photo.sha256)), height: 120, fit: BoxFit.cover, cacheWidth: 400),
+                  ),
                 ),
               ),
-            ),
-          ]),
+            ],
+          ),
           const SizedBox(height: 20),
           PersonPicker(
             suggestions: suggestions,

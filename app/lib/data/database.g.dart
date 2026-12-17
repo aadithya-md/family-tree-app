@@ -8,9 +8,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $PeopleTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
     'updated_at',
@@ -19,9 +17,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _updatedByMeta = const VerificationMeta(
-    'updatedBy',
-  );
+  static const VerificationMeta _updatedByMeta = const VerificationMeta('updatedBy');
   @override
   late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
     'updated_by',
@@ -39,9 +35,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _givenNameMeta = const VerificationMeta(
-    'givenName',
-  );
+  static const VerificationMeta _givenNameMeta = const VerificationMeta('givenName');
   @override
   late final GeneratedColumn<String> givenName = GeneratedColumn<String>(
     'given_name',
@@ -50,9 +44,17 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _familyNameMeta = const VerificationMeta(
-    'familyName',
+  static const VerificationMeta _middleNameMeta = const VerificationMeta('middleName');
+  @override
+  late final GeneratedColumn<String> middleName = GeneratedColumn<String>(
+    'middle_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
   );
+  static const VerificationMeta _familyNameMeta = const VerificationMeta('familyName');
   @override
   late final GeneratedColumn<String> familyName = GeneratedColumn<String>(
     'family_name',
@@ -62,9 +64,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _nicknameMeta = const VerificationMeta(
-    'nickname',
-  );
+  static const VerificationMeta _nicknameMeta = const VerificationMeta('nickname');
   @override
   late final GeneratedColumn<String> nickname = GeneratedColumn<String>(
     'nickname',
@@ -84,9 +84,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant('unknown'),
   );
-  static const VerificationMeta _birthYearMeta = const VerificationMeta(
-    'birthYear',
-  );
+  static const VerificationMeta _birthYearMeta = const VerificationMeta('birthYear');
   @override
   late final GeneratedColumn<int> birthYear = GeneratedColumn<int>(
     'birth_year',
@@ -95,9 +93,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _birthMonthMeta = const VerificationMeta(
-    'birthMonth',
-  );
+  static const VerificationMeta _birthMonthMeta = const VerificationMeta('birthMonth');
   @override
   late final GeneratedColumn<int> birthMonth = GeneratedColumn<int>(
     'birth_month',
@@ -106,9 +102,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _birthDayMeta = const VerificationMeta(
-    'birthDay',
-  );
+  static const VerificationMeta _birthDayMeta = const VerificationMeta('birthDay');
   @override
   late final GeneratedColumn<int> birthDay = GeneratedColumn<int>(
     'birth_day',
@@ -117,9 +111,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _birthQualifierMeta = const VerificationMeta(
-    'birthQualifier',
-  );
+  static const VerificationMeta _birthQualifierMeta = const VerificationMeta('birthQualifier');
   @override
   late final GeneratedColumn<String> birthQualifier = GeneratedColumn<String>(
     'birth_qualifier',
@@ -128,9 +120,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _birthYear2Meta = const VerificationMeta(
-    'birthYear2',
-  );
+  static const VerificationMeta _birthYear2Meta = const VerificationMeta('birthYear2');
   @override
   late final GeneratedColumn<int> birthYear2 = GeneratedColumn<int>(
     'birth_year2',
@@ -139,9 +129,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _birthSortMeta = const VerificationMeta(
-    'birthSort',
-  );
+  static const VerificationMeta _birthSortMeta = const VerificationMeta('birthSort');
   @override
   late final GeneratedColumn<int> birthSort = GeneratedColumn<int>(
     'birth_sort',
@@ -150,9 +138,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _deathYearMeta = const VerificationMeta(
-    'deathYear',
-  );
+  static const VerificationMeta _deathYearMeta = const VerificationMeta('deathYear');
   @override
   late final GeneratedColumn<int> deathYear = GeneratedColumn<int>(
     'death_year',
@@ -161,9 +147,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _deathMonthMeta = const VerificationMeta(
-    'deathMonth',
-  );
+  static const VerificationMeta _deathMonthMeta = const VerificationMeta('deathMonth');
   @override
   late final GeneratedColumn<int> deathMonth = GeneratedColumn<int>(
     'death_month',
@@ -172,9 +156,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _deathDayMeta = const VerificationMeta(
-    'deathDay',
-  );
+  static const VerificationMeta _deathDayMeta = const VerificationMeta('deathDay');
   @override
   late final GeneratedColumn<int> deathDay = GeneratedColumn<int>(
     'death_day',
@@ -183,9 +165,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _deathQualifierMeta = const VerificationMeta(
-    'deathQualifier',
-  );
+  static const VerificationMeta _deathQualifierMeta = const VerificationMeta('deathQualifier');
   @override
   late final GeneratedColumn<String> deathQualifier = GeneratedColumn<String>(
     'death_qualifier',
@@ -194,9 +174,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _deathYear2Meta = const VerificationMeta(
-    'deathYear2',
-  );
+  static const VerificationMeta _deathYear2Meta = const VerificationMeta('deathYear2');
   @override
   late final GeneratedColumn<int> deathYear2 = GeneratedColumn<int>(
     'death_year2',
@@ -205,9 +183,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _deathSortMeta = const VerificationMeta(
-    'deathSort',
-  );
+  static const VerificationMeta _deathSortMeta = const VerificationMeta('deathSort');
   @override
   late final GeneratedColumn<int> deathSort = GeneratedColumn<int>(
     'death_sort',
@@ -216,9 +192,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _birthPlaceMeta = const VerificationMeta(
-    'birthPlace',
-  );
+  static const VerificationMeta _birthPlaceMeta = const VerificationMeta('birthPlace');
   @override
   late final GeneratedColumn<String> birthPlace = GeneratedColumn<String>(
     'birth_place',
@@ -228,9 +202,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _deathPlaceMeta = const VerificationMeta(
-    'deathPlace',
-  );
+  static const VerificationMeta _deathPlaceMeta = const VerificationMeta('deathPlace');
   @override
   late final GeneratedColumn<String> deathPlace = GeneratedColumn<String>(
     'death_place',
@@ -250,9 +222,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant('unknown'),
   );
-  static const VerificationMeta _birthOrderMeta = const VerificationMeta(
-    'birthOrder',
-  );
+  static const VerificationMeta _birthOrderMeta = const VerificationMeta('birthOrder');
   @override
   late final GeneratedColumn<int> birthOrder = GeneratedColumn<int>(
     'birth_order',
@@ -281,9 +251,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _profileFaceIdMeta = const VerificationMeta(
-    'profileFaceId',
-  );
+  static const VerificationMeta _profileFaceIdMeta = const VerificationMeta('profileFaceId');
   @override
   late final GeneratedColumn<String> profileFaceId = GeneratedColumn<String>(
     'profile_face_id',
@@ -302,9 +270,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant('active'),
   );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta('deletedAt');
   @override
   late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
     'deleted_at',
@@ -313,9 +279,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -330,6 +294,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     updatedBy,
     id,
     givenName,
+    middleName,
     familyName,
     nickname,
     gender,
@@ -362,25 +327,16 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
   String get actualTableName => $name;
   static const String $name = 'people';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<PersonRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<PersonRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
     if (data.containsKey('updated_by')) {
-      context.handle(
-        _updatedByMeta,
-        updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta),
-      );
+      context.handle(_updatedByMeta, updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta));
     } else if (isInserting) {
       context.missing(_updatedByMeta);
     }
@@ -390,171 +346,87 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
       context.missing(_idMeta);
     }
     if (data.containsKey('given_name')) {
-      context.handle(
-        _givenNameMeta,
-        givenName.isAcceptableOrUnknown(data['given_name']!, _givenNameMeta),
-      );
+      context.handle(_givenNameMeta, givenName.isAcceptableOrUnknown(data['given_name']!, _givenNameMeta));
     } else if (isInserting) {
       context.missing(_givenNameMeta);
     }
+    if (data.containsKey('middle_name')) {
+      context.handle(_middleNameMeta, middleName.isAcceptableOrUnknown(data['middle_name']!, _middleNameMeta));
+    }
     if (data.containsKey('family_name')) {
-      context.handle(
-        _familyNameMeta,
-        familyName.isAcceptableOrUnknown(data['family_name']!, _familyNameMeta),
-      );
+      context.handle(_familyNameMeta, familyName.isAcceptableOrUnknown(data['family_name']!, _familyNameMeta));
     }
     if (data.containsKey('nickname')) {
-      context.handle(
-        _nicknameMeta,
-        nickname.isAcceptableOrUnknown(data['nickname']!, _nicknameMeta),
-      );
+      context.handle(_nicknameMeta, nickname.isAcceptableOrUnknown(data['nickname']!, _nicknameMeta));
     }
     if (data.containsKey('gender')) {
-      context.handle(
-        _genderMeta,
-        gender.isAcceptableOrUnknown(data['gender']!, _genderMeta),
-      );
+      context.handle(_genderMeta, gender.isAcceptableOrUnknown(data['gender']!, _genderMeta));
     }
     if (data.containsKey('birth_year')) {
-      context.handle(
-        _birthYearMeta,
-        birthYear.isAcceptableOrUnknown(data['birth_year']!, _birthYearMeta),
-      );
+      context.handle(_birthYearMeta, birthYear.isAcceptableOrUnknown(data['birth_year']!, _birthYearMeta));
     }
     if (data.containsKey('birth_month')) {
-      context.handle(
-        _birthMonthMeta,
-        birthMonth.isAcceptableOrUnknown(data['birth_month']!, _birthMonthMeta),
-      );
+      context.handle(_birthMonthMeta, birthMonth.isAcceptableOrUnknown(data['birth_month']!, _birthMonthMeta));
     }
     if (data.containsKey('birth_day')) {
-      context.handle(
-        _birthDayMeta,
-        birthDay.isAcceptableOrUnknown(data['birth_day']!, _birthDayMeta),
-      );
+      context.handle(_birthDayMeta, birthDay.isAcceptableOrUnknown(data['birth_day']!, _birthDayMeta));
     }
     if (data.containsKey('birth_qualifier')) {
-      context.handle(
-        _birthQualifierMeta,
-        birthQualifier.isAcceptableOrUnknown(
-          data['birth_qualifier']!,
-          _birthQualifierMeta,
-        ),
-      );
+      context.handle(_birthQualifierMeta, birthQualifier.isAcceptableOrUnknown(data['birth_qualifier']!, _birthQualifierMeta));
     }
     if (data.containsKey('birth_year2')) {
-      context.handle(
-        _birthYear2Meta,
-        birthYear2.isAcceptableOrUnknown(data['birth_year2']!, _birthYear2Meta),
-      );
+      context.handle(_birthYear2Meta, birthYear2.isAcceptableOrUnknown(data['birth_year2']!, _birthYear2Meta));
     }
     if (data.containsKey('birth_sort')) {
-      context.handle(
-        _birthSortMeta,
-        birthSort.isAcceptableOrUnknown(data['birth_sort']!, _birthSortMeta),
-      );
+      context.handle(_birthSortMeta, birthSort.isAcceptableOrUnknown(data['birth_sort']!, _birthSortMeta));
     }
     if (data.containsKey('death_year')) {
-      context.handle(
-        _deathYearMeta,
-        deathYear.isAcceptableOrUnknown(data['death_year']!, _deathYearMeta),
-      );
+      context.handle(_deathYearMeta, deathYear.isAcceptableOrUnknown(data['death_year']!, _deathYearMeta));
     }
     if (data.containsKey('death_month')) {
-      context.handle(
-        _deathMonthMeta,
-        deathMonth.isAcceptableOrUnknown(data['death_month']!, _deathMonthMeta),
-      );
+      context.handle(_deathMonthMeta, deathMonth.isAcceptableOrUnknown(data['death_month']!, _deathMonthMeta));
     }
     if (data.containsKey('death_day')) {
-      context.handle(
-        _deathDayMeta,
-        deathDay.isAcceptableOrUnknown(data['death_day']!, _deathDayMeta),
-      );
+      context.handle(_deathDayMeta, deathDay.isAcceptableOrUnknown(data['death_day']!, _deathDayMeta));
     }
     if (data.containsKey('death_qualifier')) {
-      context.handle(
-        _deathQualifierMeta,
-        deathQualifier.isAcceptableOrUnknown(
-          data['death_qualifier']!,
-          _deathQualifierMeta,
-        ),
-      );
+      context.handle(_deathQualifierMeta, deathQualifier.isAcceptableOrUnknown(data['death_qualifier']!, _deathQualifierMeta));
     }
     if (data.containsKey('death_year2')) {
-      context.handle(
-        _deathYear2Meta,
-        deathYear2.isAcceptableOrUnknown(data['death_year2']!, _deathYear2Meta),
-      );
+      context.handle(_deathYear2Meta, deathYear2.isAcceptableOrUnknown(data['death_year2']!, _deathYear2Meta));
     }
     if (data.containsKey('death_sort')) {
-      context.handle(
-        _deathSortMeta,
-        deathSort.isAcceptableOrUnknown(data['death_sort']!, _deathSortMeta),
-      );
+      context.handle(_deathSortMeta, deathSort.isAcceptableOrUnknown(data['death_sort']!, _deathSortMeta));
     }
     if (data.containsKey('birth_place')) {
-      context.handle(
-        _birthPlaceMeta,
-        birthPlace.isAcceptableOrUnknown(data['birth_place']!, _birthPlaceMeta),
-      );
+      context.handle(_birthPlaceMeta, birthPlace.isAcceptableOrUnknown(data['birth_place']!, _birthPlaceMeta));
     }
     if (data.containsKey('death_place')) {
-      context.handle(
-        _deathPlaceMeta,
-        deathPlace.isAcceptableOrUnknown(data['death_place']!, _deathPlaceMeta),
-      );
+      context.handle(_deathPlaceMeta, deathPlace.isAcceptableOrUnknown(data['death_place']!, _deathPlaceMeta));
     }
     if (data.containsKey('living')) {
-      context.handle(
-        _livingMeta,
-        living.isAcceptableOrUnknown(data['living']!, _livingMeta),
-      );
+      context.handle(_livingMeta, living.isAcceptableOrUnknown(data['living']!, _livingMeta));
     }
     if (data.containsKey('birth_order')) {
-      context.handle(
-        _birthOrderMeta,
-        birthOrder.isAcceptableOrUnknown(data['birth_order']!, _birthOrderMeta),
-      );
+      context.handle(_birthOrderMeta, birthOrder.isAcceptableOrUnknown(data['birth_order']!, _birthOrderMeta));
     }
     if (data.containsKey('phone')) {
-      context.handle(
-        _phoneMeta,
-        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
-      );
+      context.handle(_phoneMeta, phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta));
     }
     if (data.containsKey('notes')) {
-      context.handle(
-        _notesMeta,
-        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
-      );
+      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
     }
     if (data.containsKey('profile_face_id')) {
-      context.handle(
-        _profileFaceIdMeta,
-        profileFaceId.isAcceptableOrUnknown(
-          data['profile_face_id']!,
-          _profileFaceIdMeta,
-        ),
-      );
+      context.handle(_profileFaceIdMeta, profileFaceId.isAcceptableOrUnknown(data['profile_face_id']!, _profileFaceIdMeta));
     }
     if (data.containsKey('status')) {
-      context.handle(
-        _statusMeta,
-        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
-      );
+      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
     }
     if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
+      context.handle(_deletedAtMeta, deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
@@ -567,122 +439,36 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
   PersonRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return PersonRow(
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      updatedBy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updated_by'],
-      )!,
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      givenName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}given_name'],
-      )!,
-      familyName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}family_name'],
-      )!,
-      nickname: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}nickname'],
-      )!,
-      gender: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}gender'],
-      )!,
-      birthYear: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}birth_year'],
-      ),
-      birthMonth: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}birth_month'],
-      ),
-      birthDay: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}birth_day'],
-      ),
-      birthQualifier: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}birth_qualifier'],
-      ),
-      birthYear2: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}birth_year2'],
-      ),
-      birthSort: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}birth_sort'],
-      ),
-      deathYear: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}death_year'],
-      ),
-      deathMonth: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}death_month'],
-      ),
-      deathDay: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}death_day'],
-      ),
-      deathQualifier: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}death_qualifier'],
-      ),
-      deathYear2: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}death_year2'],
-      ),
-      deathSort: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}death_sort'],
-      ),
-      birthPlace: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}birth_place'],
-      )!,
-      deathPlace: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}death_place'],
-      )!,
-      living: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}living'],
-      )!,
-      birthOrder: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}birth_order'],
-      ),
-      phone: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}phone'],
-      )!,
-      notes: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}notes'],
-      )!,
-      profileFaceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}profile_face_id'],
-      ),
-      status: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}status'],
-      )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}deleted_at'],
-      ),
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updated_at'])!,
+      updatedBy: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updated_by'])!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      givenName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}given_name'])!,
+      middleName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}middle_name'])!,
+      familyName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}family_name'])!,
+      nickname: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}nickname'])!,
+      gender: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}gender'])!,
+      birthYear: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}birth_year']),
+      birthMonth: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}birth_month']),
+      birthDay: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}birth_day']),
+      birthQualifier: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}birth_qualifier']),
+      birthYear2: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}birth_year2']),
+      birthSort: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}birth_sort']),
+      deathYear: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}death_year']),
+      deathMonth: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}death_month']),
+      deathDay: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}death_day']),
+      deathQualifier: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}death_qualifier']),
+      deathYear2: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}death_year2']),
+      deathSort: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}death_sort']),
+      birthPlace: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}birth_place'])!,
+      deathPlace: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}death_place'])!,
+      living: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}living'])!,
+      birthOrder: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}birth_order']),
+      phone: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}phone'])!,
+      notes: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}notes'])!,
+      profileFaceId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}profile_face_id']),
+      status: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      deletedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
     );
   }
 
@@ -697,6 +483,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
   final String updatedBy;
   final String id;
   final String givenName;
+  final String middleName;
   final String familyName;
   final String nickname;
   final String gender;
@@ -727,6 +514,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     required this.updatedBy,
     required this.id,
     required this.givenName,
+    required this.middleName,
     required this.familyName,
     required this.nickname,
     required this.gender,
@@ -760,6 +548,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     map['updated_by'] = Variable<String>(updatedBy);
     map['id'] = Variable<String>(id);
     map['given_name'] = Variable<String>(givenName);
+    map['middle_name'] = Variable<String>(middleName);
     map['family_name'] = Variable<String>(familyName);
     map['nickname'] = Variable<String>(nickname);
     map['gender'] = Variable<String>(gender);
@@ -824,74 +613,43 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       updatedBy: Value(updatedBy),
       id: Value(id),
       givenName: Value(givenName),
+      middleName: Value(middleName),
       familyName: Value(familyName),
       nickname: Value(nickname),
       gender: Value(gender),
-      birthYear: birthYear == null && nullToAbsent
-          ? const Value.absent()
-          : Value(birthYear),
-      birthMonth: birthMonth == null && nullToAbsent
-          ? const Value.absent()
-          : Value(birthMonth),
-      birthDay: birthDay == null && nullToAbsent
-          ? const Value.absent()
-          : Value(birthDay),
-      birthQualifier: birthQualifier == null && nullToAbsent
-          ? const Value.absent()
-          : Value(birthQualifier),
-      birthYear2: birthYear2 == null && nullToAbsent
-          ? const Value.absent()
-          : Value(birthYear2),
-      birthSort: birthSort == null && nullToAbsent
-          ? const Value.absent()
-          : Value(birthSort),
-      deathYear: deathYear == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deathYear),
-      deathMonth: deathMonth == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deathMonth),
-      deathDay: deathDay == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deathDay),
-      deathQualifier: deathQualifier == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deathQualifier),
-      deathYear2: deathYear2 == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deathYear2),
-      deathSort: deathSort == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deathSort),
+      birthYear: birthYear == null && nullToAbsent ? const Value.absent() : Value(birthYear),
+      birthMonth: birthMonth == null && nullToAbsent ? const Value.absent() : Value(birthMonth),
+      birthDay: birthDay == null && nullToAbsent ? const Value.absent() : Value(birthDay),
+      birthQualifier: birthQualifier == null && nullToAbsent ? const Value.absent() : Value(birthQualifier),
+      birthYear2: birthYear2 == null && nullToAbsent ? const Value.absent() : Value(birthYear2),
+      birthSort: birthSort == null && nullToAbsent ? const Value.absent() : Value(birthSort),
+      deathYear: deathYear == null && nullToAbsent ? const Value.absent() : Value(deathYear),
+      deathMonth: deathMonth == null && nullToAbsent ? const Value.absent() : Value(deathMonth),
+      deathDay: deathDay == null && nullToAbsent ? const Value.absent() : Value(deathDay),
+      deathQualifier: deathQualifier == null && nullToAbsent ? const Value.absent() : Value(deathQualifier),
+      deathYear2: deathYear2 == null && nullToAbsent ? const Value.absent() : Value(deathYear2),
+      deathSort: deathSort == null && nullToAbsent ? const Value.absent() : Value(deathSort),
       birthPlace: Value(birthPlace),
       deathPlace: Value(deathPlace),
       living: Value(living),
-      birthOrder: birthOrder == null && nullToAbsent
-          ? const Value.absent()
-          : Value(birthOrder),
+      birthOrder: birthOrder == null && nullToAbsent ? const Value.absent() : Value(birthOrder),
       phone: Value(phone),
       notes: Value(notes),
-      profileFaceId: profileFaceId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(profileFaceId),
+      profileFaceId: profileFaceId == null && nullToAbsent ? const Value.absent() : Value(profileFaceId),
       status: Value(status),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
+      deletedAt: deletedAt == null && nullToAbsent ? const Value.absent() : Value(deletedAt),
       createdAt: Value(createdAt),
     );
   }
 
-  factory PersonRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory PersonRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PersonRow(
       updatedAt: serializer.fromJson<String>(json['updatedAt']),
       updatedBy: serializer.fromJson<String>(json['updatedBy']),
       id: serializer.fromJson<String>(json['id']),
       givenName: serializer.fromJson<String>(json['givenName']),
+      middleName: serializer.fromJson<String>(json['middleName']),
       familyName: serializer.fromJson<String>(json['familyName']),
       nickname: serializer.fromJson<String>(json['nickname']),
       gender: serializer.fromJson<String>(json['gender']),
@@ -927,6 +685,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       'updatedBy': serializer.toJson<String>(updatedBy),
       'id': serializer.toJson<String>(id),
       'givenName': serializer.toJson<String>(givenName),
+      'middleName': serializer.toJson<String>(middleName),
       'familyName': serializer.toJson<String>(familyName),
       'nickname': serializer.toJson<String>(nickname),
       'gender': serializer.toJson<String>(gender),
@@ -960,6 +719,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     String? updatedBy,
     String? id,
     String? givenName,
+    String? middleName,
     String? familyName,
     String? nickname,
     String? gender,
@@ -990,23 +750,20 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     updatedBy: updatedBy ?? this.updatedBy,
     id: id ?? this.id,
     givenName: givenName ?? this.givenName,
+    middleName: middleName ?? this.middleName,
     familyName: familyName ?? this.familyName,
     nickname: nickname ?? this.nickname,
     gender: gender ?? this.gender,
     birthYear: birthYear.present ? birthYear.value : this.birthYear,
     birthMonth: birthMonth.present ? birthMonth.value : this.birthMonth,
     birthDay: birthDay.present ? birthDay.value : this.birthDay,
-    birthQualifier: birthQualifier.present
-        ? birthQualifier.value
-        : this.birthQualifier,
+    birthQualifier: birthQualifier.present ? birthQualifier.value : this.birthQualifier,
     birthYear2: birthYear2.present ? birthYear2.value : this.birthYear2,
     birthSort: birthSort.present ? birthSort.value : this.birthSort,
     deathYear: deathYear.present ? deathYear.value : this.deathYear,
     deathMonth: deathMonth.present ? deathMonth.value : this.deathMonth,
     deathDay: deathDay.present ? deathDay.value : this.deathDay,
-    deathQualifier: deathQualifier.present
-        ? deathQualifier.value
-        : this.deathQualifier,
+    deathQualifier: deathQualifier.present ? deathQualifier.value : this.deathQualifier,
     deathYear2: deathYear2.present ? deathYear2.value : this.deathYear2,
     deathSort: deathSort.present ? deathSort.value : this.deathSort,
     birthPlace: birthPlace ?? this.birthPlace,
@@ -1015,9 +772,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     birthOrder: birthOrder.present ? birthOrder.value : this.birthOrder,
     phone: phone ?? this.phone,
     notes: notes ?? this.notes,
-    profileFaceId: profileFaceId.present
-        ? profileFaceId.value
-        : this.profileFaceId,
+    profileFaceId: profileFaceId.present ? profileFaceId.value : this.profileFaceId,
     status: status ?? this.status,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     createdAt: createdAt ?? this.createdAt,
@@ -1028,50 +783,29 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       updatedBy: data.updatedBy.present ? data.updatedBy.value : this.updatedBy,
       id: data.id.present ? data.id.value : this.id,
       givenName: data.givenName.present ? data.givenName.value : this.givenName,
-      familyName: data.familyName.present
-          ? data.familyName.value
-          : this.familyName,
+      middleName: data.middleName.present ? data.middleName.value : this.middleName,
+      familyName: data.familyName.present ? data.familyName.value : this.familyName,
       nickname: data.nickname.present ? data.nickname.value : this.nickname,
       gender: data.gender.present ? data.gender.value : this.gender,
       birthYear: data.birthYear.present ? data.birthYear.value : this.birthYear,
-      birthMonth: data.birthMonth.present
-          ? data.birthMonth.value
-          : this.birthMonth,
+      birthMonth: data.birthMonth.present ? data.birthMonth.value : this.birthMonth,
       birthDay: data.birthDay.present ? data.birthDay.value : this.birthDay,
-      birthQualifier: data.birthQualifier.present
-          ? data.birthQualifier.value
-          : this.birthQualifier,
-      birthYear2: data.birthYear2.present
-          ? data.birthYear2.value
-          : this.birthYear2,
+      birthQualifier: data.birthQualifier.present ? data.birthQualifier.value : this.birthQualifier,
+      birthYear2: data.birthYear2.present ? data.birthYear2.value : this.birthYear2,
       birthSort: data.birthSort.present ? data.birthSort.value : this.birthSort,
       deathYear: data.deathYear.present ? data.deathYear.value : this.deathYear,
-      deathMonth: data.deathMonth.present
-          ? data.deathMonth.value
-          : this.deathMonth,
+      deathMonth: data.deathMonth.present ? data.deathMonth.value : this.deathMonth,
       deathDay: data.deathDay.present ? data.deathDay.value : this.deathDay,
-      deathQualifier: data.deathQualifier.present
-          ? data.deathQualifier.value
-          : this.deathQualifier,
-      deathYear2: data.deathYear2.present
-          ? data.deathYear2.value
-          : this.deathYear2,
+      deathQualifier: data.deathQualifier.present ? data.deathQualifier.value : this.deathQualifier,
+      deathYear2: data.deathYear2.present ? data.deathYear2.value : this.deathYear2,
       deathSort: data.deathSort.present ? data.deathSort.value : this.deathSort,
-      birthPlace: data.birthPlace.present
-          ? data.birthPlace.value
-          : this.birthPlace,
-      deathPlace: data.deathPlace.present
-          ? data.deathPlace.value
-          : this.deathPlace,
+      birthPlace: data.birthPlace.present ? data.birthPlace.value : this.birthPlace,
+      deathPlace: data.deathPlace.present ? data.deathPlace.value : this.deathPlace,
       living: data.living.present ? data.living.value : this.living,
-      birthOrder: data.birthOrder.present
-          ? data.birthOrder.value
-          : this.birthOrder,
+      birthOrder: data.birthOrder.present ? data.birthOrder.value : this.birthOrder,
       phone: data.phone.present ? data.phone.value : this.phone,
       notes: data.notes.present ? data.notes.value : this.notes,
-      profileFaceId: data.profileFaceId.present
-          ? data.profileFaceId.value
-          : this.profileFaceId,
+      profileFaceId: data.profileFaceId.present ? data.profileFaceId.value : this.profileFaceId,
       status: data.status.present ? data.status.value : this.status,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
@@ -1085,6 +819,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
           ..write('updatedBy: $updatedBy, ')
           ..write('id: $id, ')
           ..write('givenName: $givenName, ')
+          ..write('middleName: $middleName, ')
           ..write('familyName: $familyName, ')
           ..write('nickname: $nickname, ')
           ..write('gender: $gender, ')
@@ -1120,6 +855,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     updatedBy,
     id,
     givenName,
+    middleName,
     familyName,
     nickname,
     gender,
@@ -1154,6 +890,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
           other.updatedBy == this.updatedBy &&
           other.id == this.id &&
           other.givenName == this.givenName &&
+          other.middleName == this.middleName &&
           other.familyName == this.familyName &&
           other.nickname == this.nickname &&
           other.gender == this.gender &&
@@ -1186,6 +923,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
   final Value<String> updatedBy;
   final Value<String> id;
   final Value<String> givenName;
+  final Value<String> middleName;
   final Value<String> familyName;
   final Value<String> nickname;
   final Value<String> gender;
@@ -1217,6 +955,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
     this.updatedBy = const Value.absent(),
     this.id = const Value.absent(),
     this.givenName = const Value.absent(),
+    this.middleName = const Value.absent(),
     this.familyName = const Value.absent(),
     this.nickname = const Value.absent(),
     this.gender = const Value.absent(),
@@ -1249,6 +988,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
     required String updatedBy,
     required String id,
     required String givenName,
+    this.middleName = const Value.absent(),
     this.familyName = const Value.absent(),
     this.nickname = const Value.absent(),
     this.gender = const Value.absent(),
@@ -1285,6 +1025,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
     Expression<String>? updatedBy,
     Expression<String>? id,
     Expression<String>? givenName,
+    Expression<String>? middleName,
     Expression<String>? familyName,
     Expression<String>? nickname,
     Expression<String>? gender,
@@ -1317,6 +1058,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
       if (updatedBy != null) 'updated_by': updatedBy,
       if (id != null) 'id': id,
       if (givenName != null) 'given_name': givenName,
+      if (middleName != null) 'middle_name': middleName,
       if (familyName != null) 'family_name': familyName,
       if (nickname != null) 'nickname': nickname,
       if (gender != null) 'gender': gender,
@@ -1351,6 +1093,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
     Value<String>? updatedBy,
     Value<String>? id,
     Value<String>? givenName,
+    Value<String>? middleName,
     Value<String>? familyName,
     Value<String>? nickname,
     Value<String>? gender,
@@ -1383,6 +1126,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
       updatedBy: updatedBy ?? this.updatedBy,
       id: id ?? this.id,
       givenName: givenName ?? this.givenName,
+      middleName: middleName ?? this.middleName,
       familyName: familyName ?? this.familyName,
       nickname: nickname ?? this.nickname,
       gender: gender ?? this.gender,
@@ -1426,6 +1170,9 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
     }
     if (givenName.present) {
       map['given_name'] = Variable<String>(givenName.value);
+    }
+    if (middleName.present) {
+      map['middle_name'] = Variable<String>(middleName.value);
     }
     if (familyName.present) {
       map['family_name'] = Variable<String>(familyName.value);
@@ -1515,6 +1262,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
           ..write('updatedBy: $updatedBy, ')
           ..write('id: $id, ')
           ..write('givenName: $givenName, ')
+          ..write('middleName: $middleName, ')
           ..write('familyName: $familyName, ')
           ..write('nickname: $nickname, ')
           ..write('gender: $gender, ')
@@ -1546,15 +1294,12 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
   }
 }
 
-class $ParentChildrenTable extends ParentChildren
-    with TableInfo<$ParentChildrenTable, ParentChildRow> {
+class $ParentChildrenTable extends ParentChildren with TableInfo<$ParentChildrenTable, ParentChildRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $ParentChildrenTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
     'updated_at',
@@ -1563,9 +1308,7 @@ class $ParentChildrenTable extends ParentChildren
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _updatedByMeta = const VerificationMeta(
-    'updatedBy',
-  );
+  static const VerificationMeta _updatedByMeta = const VerificationMeta('updatedBy');
   @override
   late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
     'updated_by',
@@ -1574,9 +1317,7 @@ class $ParentChildrenTable extends ParentChildren
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _parentIdMeta = const VerificationMeta(
-    'parentId',
-  );
+  static const VerificationMeta _parentIdMeta = const VerificationMeta('parentId');
   @override
   late final GeneratedColumn<String> parentId = GeneratedColumn<String>(
     'parent_id',
@@ -1584,13 +1325,9 @@ class $ParentChildrenTable extends ParentChildren
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES people (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES people (id)'),
   );
-  static const VerificationMeta _childIdMeta = const VerificationMeta(
-    'childId',
-  );
+  static const VerificationMeta _childIdMeta = const VerificationMeta('childId');
   @override
   late final GeneratedColumn<String> childId = GeneratedColumn<String>(
     'child_id',
@@ -1598,9 +1335,7 @@ class $ParentChildrenTable extends ParentChildren
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES people (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES people (id)'),
   );
   static const VerificationMeta _typeMeta = const VerificationMeta('type');
   @override
@@ -1613,62 +1348,38 @@ class $ParentChildrenTable extends ParentChildren
     defaultValue: const Constant('biological'),
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    updatedAt,
-    updatedBy,
-    parentId,
-    childId,
-    type,
-  ];
+  List<GeneratedColumn> get $columns => [updatedAt, updatedBy, parentId, childId, type];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'parent_children';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<ParentChildRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<ParentChildRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
     if (data.containsKey('updated_by')) {
-      context.handle(
-        _updatedByMeta,
-        updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta),
-      );
+      context.handle(_updatedByMeta, updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta));
     } else if (isInserting) {
       context.missing(_updatedByMeta);
     }
     if (data.containsKey('parent_id')) {
-      context.handle(
-        _parentIdMeta,
-        parentId.isAcceptableOrUnknown(data['parent_id']!, _parentIdMeta),
-      );
+      context.handle(_parentIdMeta, parentId.isAcceptableOrUnknown(data['parent_id']!, _parentIdMeta));
     } else if (isInserting) {
       context.missing(_parentIdMeta);
     }
     if (data.containsKey('child_id')) {
-      context.handle(
-        _childIdMeta,
-        childId.isAcceptableOrUnknown(data['child_id']!, _childIdMeta),
-      );
+      context.handle(_childIdMeta, childId.isAcceptableOrUnknown(data['child_id']!, _childIdMeta));
     } else if (isInserting) {
       context.missing(_childIdMeta);
     }
     if (data.containsKey('type')) {
-      context.handle(
-        _typeMeta,
-        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
-      );
+      context.handle(_typeMeta, type.isAcceptableOrUnknown(data['type']!, _typeMeta));
     }
     return context;
   }
@@ -1679,26 +1390,11 @@ class $ParentChildrenTable extends ParentChildren
   ParentChildRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return ParentChildRow(
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      updatedBy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updated_by'],
-      )!,
-      parentId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}parent_id'],
-      )!,
-      childId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}child_id'],
-      )!,
-      type: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}type'],
-      )!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updated_at'])!,
+      updatedBy: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updated_by'])!,
+      parentId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}parent_id'])!,
+      childId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}child_id'])!,
+      type: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}type'])!,
     );
   }
 
@@ -1742,10 +1438,7 @@ class ParentChildRow extends DataClass implements Insertable<ParentChildRow> {
     );
   }
 
-  factory ParentChildRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory ParentChildRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ParentChildRow(
       updatedAt: serializer.fromJson<String>(json['updatedAt']),
@@ -1767,13 +1460,7 @@ class ParentChildRow extends DataClass implements Insertable<ParentChildRow> {
     };
   }
 
-  ParentChildRow copyWith({
-    String? updatedAt,
-    String? updatedBy,
-    String? parentId,
-    String? childId,
-    String? type,
-  }) => ParentChildRow(
+  ParentChildRow copyWith({String? updatedAt, String? updatedBy, String? parentId, String? childId, String? type}) => ParentChildRow(
     updatedAt: updatedAt ?? this.updatedAt,
     updatedBy: updatedBy ?? this.updatedBy,
     parentId: parentId ?? this.parentId,
@@ -1803,8 +1490,7 @@ class ParentChildRow extends DataClass implements Insertable<ParentChildRow> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(updatedAt, updatedBy, parentId, childId, type);
+  int get hashCode => Object.hash(updatedAt, updatedBy, parentId, childId, type);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1916,15 +1602,12 @@ class ParentChildrenCompanion extends UpdateCompanion<ParentChildRow> {
   }
 }
 
-class $PartnershipsTable extends Partnerships
-    with TableInfo<$PartnershipsTable, PartnershipRow> {
+class $PartnershipsTable extends Partnerships with TableInfo<$PartnershipsTable, PartnershipRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $PartnershipsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
     'updated_at',
@@ -1933,9 +1616,7 @@ class $PartnershipsTable extends Partnerships
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _updatedByMeta = const VerificationMeta(
-    'updatedBy',
-  );
+  static const VerificationMeta _updatedByMeta = const VerificationMeta('updatedBy');
   @override
   late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
     'updated_by',
@@ -1953,9 +1634,7 @@ class $PartnershipsTable extends Partnerships
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _personAMeta = const VerificationMeta(
-    'personA',
-  );
+  static const VerificationMeta _personAMeta = const VerificationMeta('personA');
   @override
   late final GeneratedColumn<String> personA = GeneratedColumn<String>(
     'person_a',
@@ -1963,13 +1642,9 @@ class $PartnershipsTable extends Partnerships
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES people (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES people (id)'),
   );
-  static const VerificationMeta _personBMeta = const VerificationMeta(
-    'personB',
-  );
+  static const VerificationMeta _personBMeta = const VerificationMeta('personB');
   @override
   late final GeneratedColumn<String> personB = GeneratedColumn<String>(
     'person_b',
@@ -1977,9 +1652,7 @@ class $PartnershipsTable extends Partnerships
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES people (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES people (id)'),
   );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
@@ -1991,9 +1664,7 @@ class $PartnershipsTable extends Partnerships
     requiredDuringInsert: false,
     defaultValue: const Constant('married'),
   );
-  static const VerificationMeta _startYearMeta = const VerificationMeta(
-    'startYear',
-  );
+  static const VerificationMeta _startYearMeta = const VerificationMeta('startYear');
   @override
   late final GeneratedColumn<int> startYear = GeneratedColumn<int>(
     'start_year',
@@ -2002,9 +1673,7 @@ class $PartnershipsTable extends Partnerships
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _startMonthMeta = const VerificationMeta(
-    'startMonth',
-  );
+  static const VerificationMeta _startMonthMeta = const VerificationMeta('startMonth');
   @override
   late final GeneratedColumn<int> startMonth = GeneratedColumn<int>(
     'start_month',
@@ -2013,9 +1682,7 @@ class $PartnershipsTable extends Partnerships
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _startDayMeta = const VerificationMeta(
-    'startDay',
-  );
+  static const VerificationMeta _startDayMeta = const VerificationMeta('startDay');
   @override
   late final GeneratedColumn<int> startDay = GeneratedColumn<int>(
     'start_day',
@@ -2024,9 +1691,7 @@ class $PartnershipsTable extends Partnerships
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _endYearMeta = const VerificationMeta(
-    'endYear',
-  );
+  static const VerificationMeta _endYearMeta = const VerificationMeta('endYear');
   @override
   late final GeneratedColumn<int> endYear = GeneratedColumn<int>(
     'end_year',
@@ -2035,9 +1700,7 @@ class $PartnershipsTable extends Partnerships
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
-    'sortOrder',
-  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta('sortOrder');
   @override
   late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
     'sort_order',
@@ -2067,25 +1730,16 @@ class $PartnershipsTable extends Partnerships
   String get actualTableName => $name;
   static const String $name = 'partnerships';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<PartnershipRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<PartnershipRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
     if (data.containsKey('updated_by')) {
-      context.handle(
-        _updatedByMeta,
-        updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta),
-      );
+      context.handle(_updatedByMeta, updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta));
     } else if (isInserting) {
       context.missing(_updatedByMeta);
     }
@@ -2095,56 +1749,32 @@ class $PartnershipsTable extends Partnerships
       context.missing(_idMeta);
     }
     if (data.containsKey('person_a')) {
-      context.handle(
-        _personAMeta,
-        personA.isAcceptableOrUnknown(data['person_a']!, _personAMeta),
-      );
+      context.handle(_personAMeta, personA.isAcceptableOrUnknown(data['person_a']!, _personAMeta));
     } else if (isInserting) {
       context.missing(_personAMeta);
     }
     if (data.containsKey('person_b')) {
-      context.handle(
-        _personBMeta,
-        personB.isAcceptableOrUnknown(data['person_b']!, _personBMeta),
-      );
+      context.handle(_personBMeta, personB.isAcceptableOrUnknown(data['person_b']!, _personBMeta));
     } else if (isInserting) {
       context.missing(_personBMeta);
     }
     if (data.containsKey('status')) {
-      context.handle(
-        _statusMeta,
-        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
-      );
+      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
     }
     if (data.containsKey('start_year')) {
-      context.handle(
-        _startYearMeta,
-        startYear.isAcceptableOrUnknown(data['start_year']!, _startYearMeta),
-      );
+      context.handle(_startYearMeta, startYear.isAcceptableOrUnknown(data['start_year']!, _startYearMeta));
     }
     if (data.containsKey('start_month')) {
-      context.handle(
-        _startMonthMeta,
-        startMonth.isAcceptableOrUnknown(data['start_month']!, _startMonthMeta),
-      );
+      context.handle(_startMonthMeta, startMonth.isAcceptableOrUnknown(data['start_month']!, _startMonthMeta));
     }
     if (data.containsKey('start_day')) {
-      context.handle(
-        _startDayMeta,
-        startDay.isAcceptableOrUnknown(data['start_day']!, _startDayMeta),
-      );
+      context.handle(_startDayMeta, startDay.isAcceptableOrUnknown(data['start_day']!, _startDayMeta));
     }
     if (data.containsKey('end_year')) {
-      context.handle(
-        _endYearMeta,
-        endYear.isAcceptableOrUnknown(data['end_year']!, _endYearMeta),
-      );
+      context.handle(_endYearMeta, endYear.isAcceptableOrUnknown(data['end_year']!, _endYearMeta));
     }
     if (data.containsKey('sort_order')) {
-      context.handle(
-        _sortOrderMeta,
-        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
-      );
+      context.handle(_sortOrderMeta, sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta));
     }
     return context;
   }
@@ -2155,50 +1785,17 @@ class $PartnershipsTable extends Partnerships
   PartnershipRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return PartnershipRow(
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      updatedBy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updated_by'],
-      )!,
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      personA: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}person_a'],
-      )!,
-      personB: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}person_b'],
-      )!,
-      status: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}status'],
-      )!,
-      startYear: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}start_year'],
-      ),
-      startMonth: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}start_month'],
-      ),
-      startDay: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}start_day'],
-      ),
-      endYear: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}end_year'],
-      ),
-      sortOrder: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}sort_order'],
-      )!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updated_at'])!,
+      updatedBy: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updated_by'])!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      personA: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}person_a'])!,
+      personB: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}person_b'])!,
+      status: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      startYear: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}start_year']),
+      startMonth: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}start_month']),
+      startDay: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}start_day']),
+      endYear: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}end_year']),
+      sortOrder: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}sort_order'])!,
     );
   }
 
@@ -2266,26 +1863,15 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
       personA: Value(personA),
       personB: Value(personB),
       status: Value(status),
-      startYear: startYear == null && nullToAbsent
-          ? const Value.absent()
-          : Value(startYear),
-      startMonth: startMonth == null && nullToAbsent
-          ? const Value.absent()
-          : Value(startMonth),
-      startDay: startDay == null && nullToAbsent
-          ? const Value.absent()
-          : Value(startDay),
-      endYear: endYear == null && nullToAbsent
-          ? const Value.absent()
-          : Value(endYear),
+      startYear: startYear == null && nullToAbsent ? const Value.absent() : Value(startYear),
+      startMonth: startMonth == null && nullToAbsent ? const Value.absent() : Value(startMonth),
+      startDay: startDay == null && nullToAbsent ? const Value.absent() : Value(startDay),
+      endYear: endYear == null && nullToAbsent ? const Value.absent() : Value(endYear),
       sortOrder: Value(sortOrder),
     );
   }
 
-  factory PartnershipRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory PartnershipRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PartnershipRow(
       updatedAt: serializer.fromJson<String>(json['updatedAt']),
@@ -2353,9 +1939,7 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
       personB: data.personB.present ? data.personB.value : this.personB,
       status: data.status.present ? data.status.value : this.status,
       startYear: data.startYear.present ? data.startYear.value : this.startYear,
-      startMonth: data.startMonth.present
-          ? data.startMonth.value
-          : this.startMonth,
+      startMonth: data.startMonth.present ? data.startMonth.value : this.startMonth,
       startDay: data.startDay.present ? data.startDay.value : this.startDay,
       endYear: data.endYear.present ? data.endYear.value : this.endYear,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
@@ -2381,19 +1965,7 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    updatedAt,
-    updatedBy,
-    id,
-    personA,
-    personB,
-    status,
-    startYear,
-    startMonth,
-    startDay,
-    endYear,
-    sortOrder,
-  );
+  int get hashCode => Object.hash(updatedAt, updatedBy, id, personA, personB, status, startYear, startMonth, startDay, endYear, sortOrder);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2578,15 +2150,12 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
   }
 }
 
-class $SiblingLinksTable extends SiblingLinks
-    with TableInfo<$SiblingLinksTable, SiblingRow> {
+class $SiblingLinksTable extends SiblingLinks with TableInfo<$SiblingLinksTable, SiblingRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $SiblingLinksTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
     'updated_at',
@@ -2595,9 +2164,7 @@ class $SiblingLinksTable extends SiblingLinks
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _updatedByMeta = const VerificationMeta(
-    'updatedBy',
-  );
+  static const VerificationMeta _updatedByMeta = const VerificationMeta('updatedBy');
   @override
   late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
     'updated_by',
@@ -2606,9 +2173,7 @@ class $SiblingLinksTable extends SiblingLinks
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _personAMeta = const VerificationMeta(
-    'personA',
-  );
+  static const VerificationMeta _personAMeta = const VerificationMeta('personA');
   @override
   late final GeneratedColumn<String> personA = GeneratedColumn<String>(
     'person_a',
@@ -2616,13 +2181,9 @@ class $SiblingLinksTable extends SiblingLinks
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES people (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES people (id)'),
   );
-  static const VerificationMeta _personBMeta = const VerificationMeta(
-    'personB',
-  );
+  static const VerificationMeta _personBMeta = const VerificationMeta('personB');
   @override
   late final GeneratedColumn<String> personB = GeneratedColumn<String>(
     'person_b',
@@ -2630,9 +2191,7 @@ class $SiblingLinksTable extends SiblingLinks
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES people (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES people (id)'),
   );
   static const VerificationMeta _typeMeta = const VerificationMeta('type');
   @override
@@ -2645,62 +2204,38 @@ class $SiblingLinksTable extends SiblingLinks
     defaultValue: const Constant('full'),
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    updatedAt,
-    updatedBy,
-    personA,
-    personB,
-    type,
-  ];
+  List<GeneratedColumn> get $columns => [updatedAt, updatedBy, personA, personB, type];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'sibling_links';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<SiblingRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<SiblingRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
     if (data.containsKey('updated_by')) {
-      context.handle(
-        _updatedByMeta,
-        updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta),
-      );
+      context.handle(_updatedByMeta, updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta));
     } else if (isInserting) {
       context.missing(_updatedByMeta);
     }
     if (data.containsKey('person_a')) {
-      context.handle(
-        _personAMeta,
-        personA.isAcceptableOrUnknown(data['person_a']!, _personAMeta),
-      );
+      context.handle(_personAMeta, personA.isAcceptableOrUnknown(data['person_a']!, _personAMeta));
     } else if (isInserting) {
       context.missing(_personAMeta);
     }
     if (data.containsKey('person_b')) {
-      context.handle(
-        _personBMeta,
-        personB.isAcceptableOrUnknown(data['person_b']!, _personBMeta),
-      );
+      context.handle(_personBMeta, personB.isAcceptableOrUnknown(data['person_b']!, _personBMeta));
     } else if (isInserting) {
       context.missing(_personBMeta);
     }
     if (data.containsKey('type')) {
-      context.handle(
-        _typeMeta,
-        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
-      );
+      context.handle(_typeMeta, type.isAcceptableOrUnknown(data['type']!, _typeMeta));
     }
     return context;
   }
@@ -2711,26 +2246,11 @@ class $SiblingLinksTable extends SiblingLinks
   SiblingRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return SiblingRow(
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      updatedBy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updated_by'],
-      )!,
-      personA: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}person_a'],
-      )!,
-      personB: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}person_b'],
-      )!,
-      type: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}type'],
-      )!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updated_at'])!,
+      updatedBy: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updated_by'])!,
+      personA: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}person_a'])!,
+      personB: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}person_b'])!,
+      type: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}type'])!,
     );
   }
 
@@ -2746,13 +2266,7 @@ class SiblingRow extends DataClass implements Insertable<SiblingRow> {
   final String personA;
   final String personB;
   final String type;
-  const SiblingRow({
-    required this.updatedAt,
-    required this.updatedBy,
-    required this.personA,
-    required this.personB,
-    required this.type,
-  });
+  const SiblingRow({required this.updatedAt, required this.updatedBy, required this.personA, required this.personB, required this.type});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -2774,10 +2288,7 @@ class SiblingRow extends DataClass implements Insertable<SiblingRow> {
     );
   }
 
-  factory SiblingRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory SiblingRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return SiblingRow(
       updatedAt: serializer.fromJson<String>(json['updatedAt']),
@@ -2799,13 +2310,7 @@ class SiblingRow extends DataClass implements Insertable<SiblingRow> {
     };
   }
 
-  SiblingRow copyWith({
-    String? updatedAt,
-    String? updatedBy,
-    String? personA,
-    String? personB,
-    String? type,
-  }) => SiblingRow(
+  SiblingRow copyWith({String? updatedAt, String? updatedBy, String? personA, String? personB, String? type}) => SiblingRow(
     updatedAt: updatedAt ?? this.updatedAt,
     updatedBy: updatedBy ?? this.updatedBy,
     personA: personA ?? this.personA,
@@ -2952,9 +2457,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $PhotosTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
     'updated_at',
@@ -2963,9 +2466,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _updatedByMeta = const VerificationMeta(
-    'updatedBy',
-  );
+  static const VerificationMeta _updatedByMeta = const VerificationMeta('updatedBy');
   @override
   late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
     'updated_by',
@@ -2993,9 +2494,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
-  static const VerificationMeta _fileNameMeta = const VerificationMeta(
-    'fileName',
-  );
+  static const VerificationMeta _fileNameMeta = const VerificationMeta('fileName');
   @override
   late final GeneratedColumn<String> fileName = GeneratedColumn<String>(
     'file_name',
@@ -3004,9 +2503,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _takenAtMeta = const VerificationMeta(
-    'takenAt',
-  );
+  static const VerificationMeta _takenAtMeta = const VerificationMeta('takenAt');
   @override
   late final GeneratedColumn<DateTime> takenAt = GeneratedColumn<DateTime>(
     'taken_at',
@@ -3033,9 +2530,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _importedAtMeta = const VerificationMeta(
-    'importedAt',
-  );
+  static const VerificationMeta _importedAtMeta = const VerificationMeta('importedAt');
   @override
   late final GeneratedColumn<DateTime> importedAt = GeneratedColumn<DateTime>(
     'imported_at',
@@ -3054,9 +2549,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _driveFileIdMeta = const VerificationMeta(
-    'driveFileId',
-  );
+  static const VerificationMeta _driveFileIdMeta = const VerificationMeta('driveFileId');
   @override
   late final GeneratedColumn<String> driveFileId = GeneratedColumn<String>(
     'drive_file_id',
@@ -3065,9 +2558,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _facesScannedMeta = const VerificationMeta(
-    'facesScanned',
-  );
+  static const VerificationMeta _facesScannedMeta = const VerificationMeta('facesScanned');
   @override
   late final GeneratedColumn<bool> facesScanned = GeneratedColumn<bool>(
     'faces_scanned',
@@ -3075,9 +2566,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("faces_scanned" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("faces_scanned" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   @override
@@ -3101,25 +2590,16 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
   String get actualTableName => $name;
   static const String $name = 'photos';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<PhotoRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<PhotoRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
     if (data.containsKey('updated_by')) {
-      context.handle(
-        _updatedByMeta,
-        updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta),
-      );
+      context.handle(_updatedByMeta, updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta));
     } else if (isInserting) {
       context.missing(_updatedByMeta);
     }
@@ -3129,70 +2609,37 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
       context.missing(_idMeta);
     }
     if (data.containsKey('sha256')) {
-      context.handle(
-        _sha256Meta,
-        sha256.isAcceptableOrUnknown(data['sha256']!, _sha256Meta),
-      );
+      context.handle(_sha256Meta, sha256.isAcceptableOrUnknown(data['sha256']!, _sha256Meta));
     } else if (isInserting) {
       context.missing(_sha256Meta);
     }
     if (data.containsKey('file_name')) {
-      context.handle(
-        _fileNameMeta,
-        fileName.isAcceptableOrUnknown(data['file_name']!, _fileNameMeta),
-      );
+      context.handle(_fileNameMeta, fileName.isAcceptableOrUnknown(data['file_name']!, _fileNameMeta));
     } else if (isInserting) {
       context.missing(_fileNameMeta);
     }
     if (data.containsKey('taken_at')) {
-      context.handle(
-        _takenAtMeta,
-        takenAt.isAcceptableOrUnknown(data['taken_at']!, _takenAtMeta),
-      );
+      context.handle(_takenAtMeta, takenAt.isAcceptableOrUnknown(data['taken_at']!, _takenAtMeta));
     }
     if (data.containsKey('width')) {
-      context.handle(
-        _widthMeta,
-        width.isAcceptableOrUnknown(data['width']!, _widthMeta),
-      );
+      context.handle(_widthMeta, width.isAcceptableOrUnknown(data['width']!, _widthMeta));
     }
     if (data.containsKey('height')) {
-      context.handle(
-        _heightMeta,
-        height.isAcceptableOrUnknown(data['height']!, _heightMeta),
-      );
+      context.handle(_heightMeta, height.isAcceptableOrUnknown(data['height']!, _heightMeta));
     }
     if (data.containsKey('imported_at')) {
-      context.handle(
-        _importedAtMeta,
-        importedAt.isAcceptableOrUnknown(data['imported_at']!, _importedAtMeta),
-      );
+      context.handle(_importedAtMeta, importedAt.isAcceptableOrUnknown(data['imported_at']!, _importedAtMeta));
     } else if (isInserting) {
       context.missing(_importedAtMeta);
     }
     if (data.containsKey('title')) {
-      context.handle(
-        _titleMeta,
-        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
-      );
+      context.handle(_titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
     }
     if (data.containsKey('drive_file_id')) {
-      context.handle(
-        _driveFileIdMeta,
-        driveFileId.isAcceptableOrUnknown(
-          data['drive_file_id']!,
-          _driveFileIdMeta,
-        ),
-      );
+      context.handle(_driveFileIdMeta, driveFileId.isAcceptableOrUnknown(data['drive_file_id']!, _driveFileIdMeta));
     }
     if (data.containsKey('faces_scanned')) {
-      context.handle(
-        _facesScannedMeta,
-        facesScanned.isAcceptableOrUnknown(
-          data['faces_scanned']!,
-          _facesScannedMeta,
-        ),
-      );
+      context.handle(_facesScannedMeta, facesScanned.isAcceptableOrUnknown(data['faces_scanned']!, _facesScannedMeta));
     }
     return context;
   }
@@ -3203,54 +2650,18 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
   PhotoRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return PhotoRow(
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      updatedBy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updated_by'],
-      )!,
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      sha256: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}sha256'],
-      )!,
-      fileName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}file_name'],
-      )!,
-      takenAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}taken_at'],
-      ),
-      width: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}width'],
-      ),
-      height: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}height'],
-      ),
-      importedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}imported_at'],
-      )!,
-      title: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}title'],
-      )!,
-      driveFileId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}drive_file_id'],
-      ),
-      facesScanned: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}faces_scanned'],
-      )!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updated_at'])!,
+      updatedBy: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updated_by'])!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      sha256: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}sha256'])!,
+      fileName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}file_name'])!,
+      takenAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}taken_at']),
+      width: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}width']),
+      height: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}height']),
+      importedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}imported_at'])!,
+      title: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      driveFileId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}drive_file_id']),
+      facesScanned: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}faces_scanned'])!,
     );
   }
 
@@ -3320,28 +2731,17 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
       id: Value(id),
       sha256: Value(sha256),
       fileName: Value(fileName),
-      takenAt: takenAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(takenAt),
-      width: width == null && nullToAbsent
-          ? const Value.absent()
-          : Value(width),
-      height: height == null && nullToAbsent
-          ? const Value.absent()
-          : Value(height),
+      takenAt: takenAt == null && nullToAbsent ? const Value.absent() : Value(takenAt),
+      width: width == null && nullToAbsent ? const Value.absent() : Value(width),
+      height: height == null && nullToAbsent ? const Value.absent() : Value(height),
       importedAt: Value(importedAt),
       title: Value(title),
-      driveFileId: driveFileId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(driveFileId),
+      driveFileId: driveFileId == null && nullToAbsent ? const Value.absent() : Value(driveFileId),
       facesScanned: Value(facesScanned),
     );
   }
 
-  factory PhotoRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory PhotoRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PhotoRow(
       updatedAt: serializer.fromJson<String>(json['updatedAt']),
@@ -3414,16 +2814,10 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
       takenAt: data.takenAt.present ? data.takenAt.value : this.takenAt,
       width: data.width.present ? data.width.value : this.width,
       height: data.height.present ? data.height.value : this.height,
-      importedAt: data.importedAt.present
-          ? data.importedAt.value
-          : this.importedAt,
+      importedAt: data.importedAt.present ? data.importedAt.value : this.importedAt,
       title: data.title.present ? data.title.value : this.title,
-      driveFileId: data.driveFileId.present
-          ? data.driveFileId.value
-          : this.driveFileId,
-      facesScanned: data.facesScanned.present
-          ? data.facesScanned.value
-          : this.facesScanned,
+      driveFileId: data.driveFileId.present ? data.driveFileId.value : this.driveFileId,
+      facesScanned: data.facesScanned.present ? data.facesScanned.value : this.facesScanned,
     );
   }
 
@@ -3447,20 +2841,8 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    updatedAt,
-    updatedBy,
-    id,
-    sha256,
-    fileName,
-    takenAt,
-    width,
-    height,
-    importedAt,
-    title,
-    driveFileId,
-    facesScanned,
-  );
+  int get hashCode =>
+      Object.hash(updatedAt, updatedBy, id, sha256, fileName, takenAt, width, height, importedAt, title, driveFileId, facesScanned);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3663,9 +3045,7 @@ class $AlbumsTable extends Albums with TableInfo<$AlbumsTable, AlbumRow> {
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $AlbumsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
     'updated_at',
@@ -3674,9 +3054,7 @@ class $AlbumsTable extends Albums with TableInfo<$AlbumsTable, AlbumRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _updatedByMeta = const VerificationMeta(
-    'updatedBy',
-  );
+  static const VerificationMeta _updatedByMeta = const VerificationMeta('updatedBy');
   @override
   late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
     'updated_by',
@@ -3703,9 +3081,7 @@ class $AlbumsTable extends Albums with TableInfo<$AlbumsTable, AlbumRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -3715,38 +3091,23 @@ class $AlbumsTable extends Albums with TableInfo<$AlbumsTable, AlbumRow> {
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    updatedAt,
-    updatedBy,
-    id,
-    name,
-    createdAt,
-  ];
+  List<GeneratedColumn> get $columns => [updatedAt, updatedBy, id, name, createdAt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'albums';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<AlbumRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<AlbumRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
     if (data.containsKey('updated_by')) {
-      context.handle(
-        _updatedByMeta,
-        updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta),
-      );
+      context.handle(_updatedByMeta, updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta));
     } else if (isInserting) {
       context.missing(_updatedByMeta);
     }
@@ -3756,18 +3117,12 @@ class $AlbumsTable extends Albums with TableInfo<$AlbumsTable, AlbumRow> {
       context.missing(_idMeta);
     }
     if (data.containsKey('name')) {
-      context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
-      );
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
@@ -3780,26 +3135,11 @@ class $AlbumsTable extends Albums with TableInfo<$AlbumsTable, AlbumRow> {
   AlbumRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return AlbumRow(
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      updatedBy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updated_by'],
-      )!,
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      name: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}name'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updated_at'])!,
+      updatedBy: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updated_by'])!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
     );
   }
 
@@ -3815,13 +3155,7 @@ class AlbumRow extends DataClass implements Insertable<AlbumRow> {
   final String id;
   final String name;
   final DateTime createdAt;
-  const AlbumRow({
-    required this.updatedAt,
-    required this.updatedBy,
-    required this.id,
-    required this.name,
-    required this.createdAt,
-  });
+  const AlbumRow({required this.updatedAt, required this.updatedBy, required this.id, required this.name, required this.createdAt});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -3843,10 +3177,7 @@ class AlbumRow extends DataClass implements Insertable<AlbumRow> {
     );
   }
 
-  factory AlbumRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory AlbumRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return AlbumRow(
       updatedAt: serializer.fromJson<String>(json['updatedAt']),
@@ -3868,13 +3199,7 @@ class AlbumRow extends DataClass implements Insertable<AlbumRow> {
     };
   }
 
-  AlbumRow copyWith({
-    String? updatedAt,
-    String? updatedBy,
-    String? id,
-    String? name,
-    DateTime? createdAt,
-  }) => AlbumRow(
+  AlbumRow copyWith({String? updatedAt, String? updatedBy, String? id, String? name, DateTime? createdAt}) => AlbumRow(
     updatedAt: updatedAt ?? this.updatedAt,
     updatedBy: updatedBy ?? this.updatedBy,
     id: id ?? this.id,
@@ -4017,15 +3342,12 @@ class AlbumsCompanion extends UpdateCompanion<AlbumRow> {
   }
 }
 
-class $AlbumPhotosTable extends AlbumPhotos
-    with TableInfo<$AlbumPhotosTable, AlbumPhotoRow> {
+class $AlbumPhotosTable extends AlbumPhotos with TableInfo<$AlbumPhotosTable, AlbumPhotoRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $AlbumPhotosTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
     'updated_at',
@@ -4034,9 +3356,7 @@ class $AlbumPhotosTable extends AlbumPhotos
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _updatedByMeta = const VerificationMeta(
-    'updatedBy',
-  );
+  static const VerificationMeta _updatedByMeta = const VerificationMeta('updatedBy');
   @override
   late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
     'updated_by',
@@ -4045,9 +3365,7 @@ class $AlbumPhotosTable extends AlbumPhotos
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _albumIdMeta = const VerificationMeta(
-    'albumId',
-  );
+  static const VerificationMeta _albumIdMeta = const VerificationMeta('albumId');
   @override
   late final GeneratedColumn<String> albumId = GeneratedColumn<String>(
     'album_id',
@@ -4055,13 +3373,9 @@ class $AlbumPhotosTable extends AlbumPhotos
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES albums (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES albums (id)'),
   );
-  static const VerificationMeta _photoIdMeta = const VerificationMeta(
-    'photoId',
-  );
+  static const VerificationMeta _photoIdMeta = const VerificationMeta('photoId');
   @override
   late final GeneratedColumn<String> photoId = GeneratedColumn<String>(
     'photo_id',
@@ -4069,58 +3383,36 @@ class $AlbumPhotosTable extends AlbumPhotos
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES photos (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES photos (id)'),
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    updatedAt,
-    updatedBy,
-    albumId,
-    photoId,
-  ];
+  List<GeneratedColumn> get $columns => [updatedAt, updatedBy, albumId, photoId];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'album_photos';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<AlbumPhotoRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<AlbumPhotoRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
     if (data.containsKey('updated_by')) {
-      context.handle(
-        _updatedByMeta,
-        updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta),
-      );
+      context.handle(_updatedByMeta, updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta));
     } else if (isInserting) {
       context.missing(_updatedByMeta);
     }
     if (data.containsKey('album_id')) {
-      context.handle(
-        _albumIdMeta,
-        albumId.isAcceptableOrUnknown(data['album_id']!, _albumIdMeta),
-      );
+      context.handle(_albumIdMeta, albumId.isAcceptableOrUnknown(data['album_id']!, _albumIdMeta));
     } else if (isInserting) {
       context.missing(_albumIdMeta);
     }
     if (data.containsKey('photo_id')) {
-      context.handle(
-        _photoIdMeta,
-        photoId.isAcceptableOrUnknown(data['photo_id']!, _photoIdMeta),
-      );
+      context.handle(_photoIdMeta, photoId.isAcceptableOrUnknown(data['photo_id']!, _photoIdMeta));
     } else if (isInserting) {
       context.missing(_photoIdMeta);
     }
@@ -4133,22 +3425,10 @@ class $AlbumPhotosTable extends AlbumPhotos
   AlbumPhotoRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return AlbumPhotoRow(
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      updatedBy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updated_by'],
-      )!,
-      albumId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}album_id'],
-      )!,
-      photoId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}photo_id'],
-      )!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updated_at'])!,
+      updatedBy: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updated_by'])!,
+      albumId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}album_id'])!,
+      photoId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}photo_id'])!,
     );
   }
 
@@ -4163,12 +3443,7 @@ class AlbumPhotoRow extends DataClass implements Insertable<AlbumPhotoRow> {
   final String updatedBy;
   final String albumId;
   final String photoId;
-  const AlbumPhotoRow({
-    required this.updatedAt,
-    required this.updatedBy,
-    required this.albumId,
-    required this.photoId,
-  });
+  const AlbumPhotoRow({required this.updatedAt, required this.updatedBy, required this.albumId, required this.photoId});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -4180,18 +3455,10 @@ class AlbumPhotoRow extends DataClass implements Insertable<AlbumPhotoRow> {
   }
 
   AlbumPhotosCompanion toCompanion(bool nullToAbsent) {
-    return AlbumPhotosCompanion(
-      updatedAt: Value(updatedAt),
-      updatedBy: Value(updatedBy),
-      albumId: Value(albumId),
-      photoId: Value(photoId),
-    );
+    return AlbumPhotosCompanion(updatedAt: Value(updatedAt), updatedBy: Value(updatedBy), albumId: Value(albumId), photoId: Value(photoId));
   }
 
-  factory AlbumPhotoRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory AlbumPhotoRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return AlbumPhotoRow(
       updatedAt: serializer.fromJson<String>(json['updatedAt']),
@@ -4211,12 +3478,7 @@ class AlbumPhotoRow extends DataClass implements Insertable<AlbumPhotoRow> {
     };
   }
 
-  AlbumPhotoRow copyWith({
-    String? updatedAt,
-    String? updatedBy,
-    String? albumId,
-    String? photoId,
-  }) => AlbumPhotoRow(
+  AlbumPhotoRow copyWith({String? updatedAt, String? updatedBy, String? albumId, String? photoId}) => AlbumPhotoRow(
     updatedAt: updatedAt ?? this.updatedAt,
     updatedBy: updatedBy ?? this.updatedBy,
     albumId: albumId ?? this.albumId,
@@ -4348,9 +3610,7 @@ class $FacesTable extends Faces with TableInfo<$FacesTable, FaceRow> {
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $FacesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
     'updated_at',
@@ -4359,9 +3619,7 @@ class $FacesTable extends Faces with TableInfo<$FacesTable, FaceRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _updatedByMeta = const VerificationMeta(
-    'updatedBy',
-  );
+  static const VerificationMeta _updatedByMeta = const VerificationMeta('updatedBy');
   @override
   late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
     'updated_by',
@@ -4379,9 +3637,7 @@ class $FacesTable extends Faces with TableInfo<$FacesTable, FaceRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _photoIdMeta = const VerificationMeta(
-    'photoId',
-  );
+  static const VerificationMeta _photoIdMeta = const VerificationMeta('photoId');
   @override
   late final GeneratedColumn<String> photoId = GeneratedColumn<String>(
     'photo_id',
@@ -4389,9 +3645,7 @@ class $FacesTable extends Faces with TableInfo<$FacesTable, FaceRow> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES photos (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES photos (id)'),
   );
   static const VerificationMeta _boxXMeta = const VerificationMeta('boxX');
   @override
@@ -4429,9 +3683,7 @@ class $FacesTable extends Faces with TableInfo<$FacesTable, FaceRow> {
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _personIdMeta = const VerificationMeta(
-    'personId',
-  );
+  static const VerificationMeta _personIdMeta = const VerificationMeta('personId');
   @override
   late final GeneratedColumn<String> personId = GeneratedColumn<String>(
     'person_id',
@@ -4439,9 +3691,7 @@ class $FacesTable extends Faces with TableInfo<$FacesTable, FaceRow> {
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES people (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES people (id)'),
   );
   static const VerificationMeta _stateMeta = const VerificationMeta('state');
   @override
@@ -4464,44 +3714,23 @@ class $FacesTable extends Faces with TableInfo<$FacesTable, FaceRow> {
     defaultValue: const Constant('mlkit'),
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    updatedAt,
-    updatedBy,
-    id,
-    photoId,
-    boxX,
-    boxY,
-    boxW,
-    boxH,
-    personId,
-    state,
-    source,
-  ];
+  List<GeneratedColumn> get $columns => [updatedAt, updatedBy, id, photoId, boxX, boxY, boxW, boxH, personId, state, source];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'faces';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<FaceRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<FaceRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
     if (data.containsKey('updated_by')) {
-      context.handle(
-        _updatedByMeta,
-        updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta),
-      );
+      context.handle(_updatedByMeta, updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta));
     } else if (isInserting) {
       context.missing(_updatedByMeta);
     }
@@ -4511,62 +3740,38 @@ class $FacesTable extends Faces with TableInfo<$FacesTable, FaceRow> {
       context.missing(_idMeta);
     }
     if (data.containsKey('photo_id')) {
-      context.handle(
-        _photoIdMeta,
-        photoId.isAcceptableOrUnknown(data['photo_id']!, _photoIdMeta),
-      );
+      context.handle(_photoIdMeta, photoId.isAcceptableOrUnknown(data['photo_id']!, _photoIdMeta));
     } else if (isInserting) {
       context.missing(_photoIdMeta);
     }
     if (data.containsKey('box_x')) {
-      context.handle(
-        _boxXMeta,
-        boxX.isAcceptableOrUnknown(data['box_x']!, _boxXMeta),
-      );
+      context.handle(_boxXMeta, boxX.isAcceptableOrUnknown(data['box_x']!, _boxXMeta));
     } else if (isInserting) {
       context.missing(_boxXMeta);
     }
     if (data.containsKey('box_y')) {
-      context.handle(
-        _boxYMeta,
-        boxY.isAcceptableOrUnknown(data['box_y']!, _boxYMeta),
-      );
+      context.handle(_boxYMeta, boxY.isAcceptableOrUnknown(data['box_y']!, _boxYMeta));
     } else if (isInserting) {
       context.missing(_boxYMeta);
     }
     if (data.containsKey('box_w')) {
-      context.handle(
-        _boxWMeta,
-        boxW.isAcceptableOrUnknown(data['box_w']!, _boxWMeta),
-      );
+      context.handle(_boxWMeta, boxW.isAcceptableOrUnknown(data['box_w']!, _boxWMeta));
     } else if (isInserting) {
       context.missing(_boxWMeta);
     }
     if (data.containsKey('box_h')) {
-      context.handle(
-        _boxHMeta,
-        boxH.isAcceptableOrUnknown(data['box_h']!, _boxHMeta),
-      );
+      context.handle(_boxHMeta, boxH.isAcceptableOrUnknown(data['box_h']!, _boxHMeta));
     } else if (isInserting) {
       context.missing(_boxHMeta);
     }
     if (data.containsKey('person_id')) {
-      context.handle(
-        _personIdMeta,
-        personId.isAcceptableOrUnknown(data['person_id']!, _personIdMeta),
-      );
+      context.handle(_personIdMeta, personId.isAcceptableOrUnknown(data['person_id']!, _personIdMeta));
     }
     if (data.containsKey('state')) {
-      context.handle(
-        _stateMeta,
-        state.isAcceptableOrUnknown(data['state']!, _stateMeta),
-      );
+      context.handle(_stateMeta, state.isAcceptableOrUnknown(data['state']!, _stateMeta));
     }
     if (data.containsKey('source')) {
-      context.handle(
-        _sourceMeta,
-        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
-      );
+      context.handle(_sourceMeta, source.isAcceptableOrUnknown(data['source']!, _sourceMeta));
     }
     return context;
   }
@@ -4577,50 +3782,17 @@ class $FacesTable extends Faces with TableInfo<$FacesTable, FaceRow> {
   FaceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return FaceRow(
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      updatedBy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updated_by'],
-      )!,
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      photoId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}photo_id'],
-      )!,
-      boxX: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}box_x'],
-      )!,
-      boxY: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}box_y'],
-      )!,
-      boxW: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}box_w'],
-      )!,
-      boxH: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}box_h'],
-      )!,
-      personId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}person_id'],
-      ),
-      state: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}state'],
-      )!,
-      source: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}source'],
-      )!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updated_at'])!,
+      updatedBy: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updated_by'])!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      photoId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}photo_id'])!,
+      boxX: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}box_x'])!,
+      boxY: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}box_y'])!,
+      boxW: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}box_w'])!,
+      boxH: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}box_h'])!,
+      personId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}person_id']),
+      state: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}state'])!,
+      source: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source'])!,
     );
   }
 
@@ -4684,18 +3856,13 @@ class FaceRow extends DataClass implements Insertable<FaceRow> {
       boxY: Value(boxY),
       boxW: Value(boxW),
       boxH: Value(boxH),
-      personId: personId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(personId),
+      personId: personId == null && nullToAbsent ? const Value.absent() : Value(personId),
       state: Value(state),
       source: Value(source),
     );
   }
 
-  factory FaceRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory FaceRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return FaceRow(
       updatedAt: serializer.fromJson<String>(json['updatedAt']),
@@ -4789,19 +3956,7 @@ class FaceRow extends DataClass implements Insertable<FaceRow> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    updatedAt,
-    updatedBy,
-    id,
-    photoId,
-    boxX,
-    boxY,
-    boxW,
-    boxH,
-    personId,
-    state,
-    source,
-  );
+  int get hashCode => Object.hash(updatedAt, updatedBy, id, photoId, boxX, boxY, boxW, boxH, personId, state, source);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4989,15 +4144,12 @@ class FacesCompanion extends UpdateCompanion<FaceRow> {
   }
 }
 
-class $RelationOverridesTable extends RelationOverrides
-    with TableInfo<$RelationOverridesTable, RelationOverrideRow> {
+class $RelationOverridesTable extends RelationOverrides with TableInfo<$RelationOverridesTable, RelationOverrideRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $RelationOverridesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
     'updated_at',
@@ -5006,9 +4158,7 @@ class $RelationOverridesTable extends RelationOverrides
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _updatedByMeta = const VerificationMeta(
-    'updatedBy',
-  );
+  static const VerificationMeta _updatedByMeta = const VerificationMeta('updatedBy');
   @override
   late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
     'updated_by',
@@ -5017,9 +4167,7 @@ class $RelationOverridesTable extends RelationOverrides
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _personIdMeta = const VerificationMeta(
-    'personId',
-  );
+  static const VerificationMeta _personIdMeta = const VerificationMeta('personId');
   @override
   late final GeneratedColumn<String> personId = GeneratedColumn<String>(
     'person_id',
@@ -5027,13 +4175,9 @@ class $RelationOverridesTable extends RelationOverrides
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES people (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES people (id)'),
   );
-  static const VerificationMeta _languageMeta = const VerificationMeta(
-    'language',
-  );
+  static const VerificationMeta _languageMeta = const VerificationMeta('language');
   @override
   late final GeneratedColumn<String> language = GeneratedColumn<String>(
     'language',
@@ -5052,62 +4196,38 @@ class $RelationOverridesTable extends RelationOverrides
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    updatedAt,
-    updatedBy,
-    personId,
-    language,
-    label,
-  ];
+  List<GeneratedColumn> get $columns => [updatedAt, updatedBy, personId, language, label];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'relation_overrides';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<RelationOverrideRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<RelationOverrideRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
     if (data.containsKey('updated_by')) {
-      context.handle(
-        _updatedByMeta,
-        updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta),
-      );
+      context.handle(_updatedByMeta, updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta));
     } else if (isInserting) {
       context.missing(_updatedByMeta);
     }
     if (data.containsKey('person_id')) {
-      context.handle(
-        _personIdMeta,
-        personId.isAcceptableOrUnknown(data['person_id']!, _personIdMeta),
-      );
+      context.handle(_personIdMeta, personId.isAcceptableOrUnknown(data['person_id']!, _personIdMeta));
     } else if (isInserting) {
       context.missing(_personIdMeta);
     }
     if (data.containsKey('language')) {
-      context.handle(
-        _languageMeta,
-        language.isAcceptableOrUnknown(data['language']!, _languageMeta),
-      );
+      context.handle(_languageMeta, language.isAcceptableOrUnknown(data['language']!, _languageMeta));
     } else if (isInserting) {
       context.missing(_languageMeta);
     }
     if (data.containsKey('label')) {
-      context.handle(
-        _labelMeta,
-        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
-      );
+      context.handle(_labelMeta, label.isAcceptableOrUnknown(data['label']!, _labelMeta));
     } else if (isInserting) {
       context.missing(_labelMeta);
     }
@@ -5120,26 +4240,11 @@ class $RelationOverridesTable extends RelationOverrides
   RelationOverrideRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return RelationOverrideRow(
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      updatedBy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updated_by'],
-      )!,
-      personId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}person_id'],
-      )!,
-      language: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}language'],
-      )!,
-      label: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}label'],
-      )!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updated_at'])!,
+      updatedBy: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updated_by'])!,
+      personId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}person_id'])!,
+      language: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}language'])!,
+      label: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}label'])!,
     );
   }
 
@@ -5149,8 +4254,7 @@ class $RelationOverridesTable extends RelationOverrides
   }
 }
 
-class RelationOverrideRow extends DataClass
-    implements Insertable<RelationOverrideRow> {
+class RelationOverrideRow extends DataClass implements Insertable<RelationOverrideRow> {
   final String updatedAt;
   final String updatedBy;
   final String personId;
@@ -5184,10 +4288,7 @@ class RelationOverrideRow extends DataClass
     );
   }
 
-  factory RelationOverrideRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory RelationOverrideRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return RelationOverrideRow(
       updatedAt: serializer.fromJson<String>(json['updatedAt']),
@@ -5209,19 +4310,14 @@ class RelationOverrideRow extends DataClass
     };
   }
 
-  RelationOverrideRow copyWith({
-    String? updatedAt,
-    String? updatedBy,
-    String? personId,
-    String? language,
-    String? label,
-  }) => RelationOverrideRow(
-    updatedAt: updatedAt ?? this.updatedAt,
-    updatedBy: updatedBy ?? this.updatedBy,
-    personId: personId ?? this.personId,
-    language: language ?? this.language,
-    label: label ?? this.label,
-  );
+  RelationOverrideRow copyWith({String? updatedAt, String? updatedBy, String? personId, String? language, String? label}) =>
+      RelationOverrideRow(
+        updatedAt: updatedAt ?? this.updatedAt,
+        updatedBy: updatedBy ?? this.updatedBy,
+        personId: personId ?? this.personId,
+        language: language ?? this.language,
+        label: label ?? this.label,
+      );
   RelationOverrideRow copyWithCompanion(RelationOverridesCompanion data) {
     return RelationOverrideRow(
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -5245,8 +4341,7 @@ class RelationOverrideRow extends DataClass
   }
 
   @override
-  int get hashCode =>
-      Object.hash(updatedAt, updatedBy, personId, language, label);
+  int get hashCode => Object.hash(updatedAt, updatedBy, personId, language, label);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5390,25 +4485,16 @@ class $AppMetaTable extends AppMeta with TableInfo<$AppMetaTable, MetaRow> {
   String get actualTableName => $name;
   static const String $name = 'app_meta';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<MetaRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<MetaRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('key')) {
-      context.handle(
-        _keyMeta,
-        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
-      );
+      context.handle(_keyMeta, key.isAcceptableOrUnknown(data['key']!, _keyMeta));
     } else if (isInserting) {
       context.missing(_keyMeta);
     }
     if (data.containsKey('value')) {
-      context.handle(
-        _valueMeta,
-        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
-      );
+      context.handle(_valueMeta, value.isAcceptableOrUnknown(data['value']!, _valueMeta));
     } else if (isInserting) {
       context.missing(_valueMeta);
     }
@@ -5421,14 +4507,8 @@ class $AppMetaTable extends AppMeta with TableInfo<$AppMetaTable, MetaRow> {
   MetaRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return MetaRow(
-      key: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}key'],
-      )!,
-      value: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}value'],
-      )!,
+      key: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}key'])!,
+      value: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}value'])!,
     );
   }
 
@@ -5454,32 +4534,19 @@ class MetaRow extends DataClass implements Insertable<MetaRow> {
     return AppMetaCompanion(key: Value(key), value: Value(value));
   }
 
-  factory MetaRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory MetaRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return MetaRow(
-      key: serializer.fromJson<String>(json['key']),
-      value: serializer.fromJson<String>(json['value']),
-    );
+    return MetaRow(key: serializer.fromJson<String>(json['key']), value: serializer.fromJson<String>(json['value']));
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'key': serializer.toJson<String>(key),
-      'value': serializer.toJson<String>(value),
-    };
+    return <String, dynamic>{'key': serializer.toJson<String>(key), 'value': serializer.toJson<String>(value)};
   }
 
-  MetaRow copyWith({String? key, String? value}) =>
-      MetaRow(key: key ?? this.key, value: value ?? this.value);
+  MetaRow copyWith({String? key, String? value}) => MetaRow(key: key ?? this.key, value: value ?? this.value);
   MetaRow copyWithCompanion(AppMetaCompanion data) {
-    return MetaRow(
-      key: data.key.present ? data.key.value : this.key,
-      value: data.value.present ? data.value.value : this.value,
-    );
+    return MetaRow(key: data.key.present ? data.key.value : this.key, value: data.value.present ? data.value.value : this.value);
   }
 
   @override
@@ -5494,48 +4561,23 @@ class MetaRow extends DataClass implements Insertable<MetaRow> {
   @override
   int get hashCode => Object.hash(key, value);
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is MetaRow && other.key == this.key && other.value == this.value);
+  bool operator ==(Object other) => identical(this, other) || (other is MetaRow && other.key == this.key && other.value == this.value);
 }
 
 class AppMetaCompanion extends UpdateCompanion<MetaRow> {
   final Value<String> key;
   final Value<String> value;
   final Value<int> rowid;
-  const AppMetaCompanion({
-    this.key = const Value.absent(),
-    this.value = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  AppMetaCompanion.insert({
-    required String key,
-    required String value,
-    this.rowid = const Value.absent(),
-  }) : key = Value(key),
-       value = Value(value);
-  static Insertable<MetaRow> custom({
-    Expression<String>? key,
-    Expression<String>? value,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (key != null) 'key': key,
-      if (value != null) 'value': value,
-      if (rowid != null) 'rowid': rowid,
-    });
+  const AppMetaCompanion({this.key = const Value.absent(), this.value = const Value.absent(), this.rowid = const Value.absent()});
+  AppMetaCompanion.insert({required String key, required String value, this.rowid = const Value.absent()})
+    : key = Value(key),
+      value = Value(value);
+  static Insertable<MetaRow> custom({Expression<String>? key, Expression<String>? value, Expression<int>? rowid}) {
+    return RawValuesInsertable({if (key != null) 'key': key, if (value != null) 'value': value, if (rowid != null) 'rowid': rowid});
   }
 
-  AppMetaCompanion copyWith({
-    Value<String>? key,
-    Value<String>? value,
-    Value<int>? rowid,
-  }) {
-    return AppMetaCompanion(
-      key: key ?? this.key,
-      value: value ?? this.value,
-      rowid: rowid ?? this.rowid,
-    );
+  AppMetaCompanion copyWith({Value<String>? key, Value<String>? value, Value<int>? rowid}) {
+    return AppMetaCompanion(key: key ?? this.key, value: value ?? this.value, rowid: rowid ?? this.rowid);
   }
 
   @override
@@ -5564,8 +4606,7 @@ class AppMetaCompanion extends UpdateCompanion<MetaRow> {
   }
 }
 
-class $ChangeLogTable extends ChangeLog
-    with TableInfo<$ChangeLogTable, ChangeRow> {
+class $ChangeLogTable extends ChangeLog with TableInfo<$ChangeLogTable, ChangeRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -5579,9 +4620,7 @@ class $ChangeLogTable extends ChangeLog
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
   );
   static const VerificationMeta _entityMeta = const VerificationMeta('entity');
   @override
@@ -5628,9 +4667,7 @@ class $ChangeLogTable extends ChangeLog
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
-    'deviceId',
-  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta('deviceId');
   @override
   late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
     'device_id',
@@ -5647,53 +4684,30 @@ class $ChangeLogTable extends ChangeLog
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("pushed" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("pushed" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    seq,
-    entity,
-    rowKey,
-    op,
-    fields,
-    hlc,
-    deviceId,
-    pushed,
-  ];
+  List<GeneratedColumn> get $columns => [seq, entity, rowKey, op, fields, hlc, deviceId, pushed];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'change_log';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<ChangeRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<ChangeRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('seq')) {
-      context.handle(
-        _seqMeta,
-        seq.isAcceptableOrUnknown(data['seq']!, _seqMeta),
-      );
+      context.handle(_seqMeta, seq.isAcceptableOrUnknown(data['seq']!, _seqMeta));
     }
     if (data.containsKey('entity')) {
-      context.handle(
-        _entityMeta,
-        entity.isAcceptableOrUnknown(data['entity']!, _entityMeta),
-      );
+      context.handle(_entityMeta, entity.isAcceptableOrUnknown(data['entity']!, _entityMeta));
     } else if (isInserting) {
       context.missing(_entityMeta);
     }
     if (data.containsKey('row_key')) {
-      context.handle(
-        _rowKeyMeta,
-        rowKey.isAcceptableOrUnknown(data['row_key']!, _rowKeyMeta),
-      );
+      context.handle(_rowKeyMeta, rowKey.isAcceptableOrUnknown(data['row_key']!, _rowKeyMeta));
     } else if (isInserting) {
       context.missing(_rowKeyMeta);
     }
@@ -5703,34 +4717,22 @@ class $ChangeLogTable extends ChangeLog
       context.missing(_opMeta);
     }
     if (data.containsKey('fields')) {
-      context.handle(
-        _fieldsMeta,
-        fields.isAcceptableOrUnknown(data['fields']!, _fieldsMeta),
-      );
+      context.handle(_fieldsMeta, fields.isAcceptableOrUnknown(data['fields']!, _fieldsMeta));
     } else if (isInserting) {
       context.missing(_fieldsMeta);
     }
     if (data.containsKey('hlc')) {
-      context.handle(
-        _hlcMeta,
-        hlc.isAcceptableOrUnknown(data['hlc']!, _hlcMeta),
-      );
+      context.handle(_hlcMeta, hlc.isAcceptableOrUnknown(data['hlc']!, _hlcMeta));
     } else if (isInserting) {
       context.missing(_hlcMeta);
     }
     if (data.containsKey('device_id')) {
-      context.handle(
-        _deviceIdMeta,
-        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
-      );
+      context.handle(_deviceIdMeta, deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta));
     } else if (isInserting) {
       context.missing(_deviceIdMeta);
     }
     if (data.containsKey('pushed')) {
-      context.handle(
-        _pushedMeta,
-        pushed.isAcceptableOrUnknown(data['pushed']!, _pushedMeta),
-      );
+      context.handle(_pushedMeta, pushed.isAcceptableOrUnknown(data['pushed']!, _pushedMeta));
     }
     return context;
   }
@@ -5741,38 +4743,14 @@ class $ChangeLogTable extends ChangeLog
   ChangeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return ChangeRow(
-      seq: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}seq'],
-      )!,
-      entity: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}entity'],
-      )!,
-      rowKey: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}row_key'],
-      )!,
-      op: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}op'],
-      )!,
-      fields: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}fields'],
-      )!,
-      hlc: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}hlc'],
-      )!,
-      deviceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}device_id'],
-      )!,
-      pushed: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}pushed'],
-      )!,
+      seq: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}seq'])!,
+      entity: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}entity'])!,
+      rowKey: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}row_key'])!,
+      op: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}op'])!,
+      fields: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}fields'])!,
+      hlc: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}hlc'])!,
+      deviceId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}device_id'])!,
+      pushed: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}pushed'])!,
     );
   }
 
@@ -5828,10 +4806,7 @@ class ChangeRow extends DataClass implements Insertable<ChangeRow> {
     );
   }
 
-  factory ChangeRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory ChangeRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ChangeRow(
       seq: serializer.fromJson<int>(json['seq']),
@@ -5859,25 +4834,17 @@ class ChangeRow extends DataClass implements Insertable<ChangeRow> {
     };
   }
 
-  ChangeRow copyWith({
-    int? seq,
-    String? entity,
-    String? rowKey,
-    String? op,
-    String? fields,
-    String? hlc,
-    String? deviceId,
-    bool? pushed,
-  }) => ChangeRow(
-    seq: seq ?? this.seq,
-    entity: entity ?? this.entity,
-    rowKey: rowKey ?? this.rowKey,
-    op: op ?? this.op,
-    fields: fields ?? this.fields,
-    hlc: hlc ?? this.hlc,
-    deviceId: deviceId ?? this.deviceId,
-    pushed: pushed ?? this.pushed,
-  );
+  ChangeRow copyWith({int? seq, String? entity, String? rowKey, String? op, String? fields, String? hlc, String? deviceId, bool? pushed}) =>
+      ChangeRow(
+        seq: seq ?? this.seq,
+        entity: entity ?? this.entity,
+        rowKey: rowKey ?? this.rowKey,
+        op: op ?? this.op,
+        fields: fields ?? this.fields,
+        hlc: hlc ?? this.hlc,
+        deviceId: deviceId ?? this.deviceId,
+        pushed: pushed ?? this.pushed,
+      );
   ChangeRow copyWithCompanion(ChangeLogCompanion data) {
     return ChangeRow(
       seq: data.seq.present ? data.seq.value : this.seq,
@@ -5907,8 +4874,7 @@ class ChangeRow extends DataClass implements Insertable<ChangeRow> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(seq, entity, rowKey, op, fields, hlc, deviceId, pushed);
+  int get hashCode => Object.hash(seq, entity, rowKey, op, fields, hlc, deviceId, pushed);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -6057,13 +5023,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AlbumsTable albums = $AlbumsTable(this);
   late final $AlbumPhotosTable albumPhotos = $AlbumPhotosTable(this);
   late final $FacesTable faces = $FacesTable(this);
-  late final $RelationOverridesTable relationOverrides =
-      $RelationOverridesTable(this);
+  late final $RelationOverridesTable relationOverrides = $RelationOverridesTable(this);
   late final $AppMetaTable appMeta = $AppMetaTable(this);
   late final $ChangeLogTable changeLog = $ChangeLogTable(this);
   @override
-  Iterable<TableInfo<Table, Object?>> get allTables =>
-      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     people,

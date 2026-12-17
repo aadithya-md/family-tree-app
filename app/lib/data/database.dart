@@ -13,6 +13,7 @@ mixin SyncColumns on Table {
 class People extends Table with SyncColumns {
   TextColumn get id => text()();
   TextColumn get givenName => text()();
+  TextColumn get middleName => text().withDefault(const Constant(''))();
   TextColumn get familyName => text().withDefault(const Constant(''))();
   TextColumn get nickname => text().withDefault(const Constant(''))();
   TextColumn get gender => text().withDefault(const Constant('unknown'))();
@@ -164,19 +165,9 @@ class ChangeLog extends Table {
   BoolColumn get pushed => boolean().withDefault(const Constant(false))();
 }
 
-@DriftDatabase(tables: [
-  People,
-  ParentChildren,
-  Partnerships,
-  SiblingLinks,
-  Photos,
-  Albums,
-  AlbumPhotos,
-  Faces,
-  RelationOverrides,
-  AppMeta,
-  ChangeLog,
-])
+@DriftDatabase(
+  tables: [People, ParentChildren, Partnerships, SiblingLinks, Photos, Albums, AlbumPhotos, Faces, RelationOverrides, AppMeta, ChangeLog],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
@@ -185,19 +176,26 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(driftDatabase(name: fileName));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) async {
-          await m.createAll();
-          await customStatement('CREATE INDEX idx_pc_child ON parent_children(child_id)');
-          await customStatement('CREATE INDEX idx_faces_photo ON faces(photo_id)');
-          await customStatement('CREATE INDEX idx_faces_person ON faces(person_id)');
-          await customStatement('CREATE INDEX idx_changes_pushed ON change_log(pushed)');
-        },
-        beforeOpen: (details) async {
-          await customStatement('PRAGMA foreign_keys = ON');
-        },
-      );
+    onCreate: (m) async {
+      await m.createAll();
+      await customStatement('CREATE INDEX idx_pc_child ON parent_children(child_id)');
+      await customStatement('CREATE INDEX idx_faces_photo ON faces(photo_id)');
+      await customStatement('CREATE INDEX idx_faces_person ON faces(person_id)');
+      await customStatement('CREATE INDEX idx_changes_pushed ON change_log(pushed)');
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(people, people.middleName);
+        // v1 left an empty box behind when a manual tag was removed.
+        await customStatement("DELETE FROM faces WHERE source = 'manual' AND person_id IS NULL");
+      }
+    },
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
 }

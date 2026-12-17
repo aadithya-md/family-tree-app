@@ -2,18 +2,9 @@ enum DateQualifier { exact, about, before, after, between }
 
 /// A possibly uncertain date. Maps one to one onto GEDCOM ABT, BEF, AFT and BET … AND.
 class FuzzyDate implements Comparable<FuzzyDate> {
-  const FuzzyDate({
-    required this.year,
-    this.month,
-    this.day,
-    this.qualifier = DateQualifier.exact,
-    this.year2,
-    this.month2,
-    this.day2,
-  });
+  const FuzzyDate({required this.year, this.month, this.day, this.qualifier = DateQualifier.exact, this.year2, this.month2, this.day2});
 
-  factory FuzzyDate.fromDateTime(DateTime d) =>
-      FuzzyDate(year: d.year, month: d.month, day: d.day);
+  factory FuzzyDate.fromDateTime(DateTime d) => FuzzyDate(year: d.year, month: d.month, day: d.day);
 
   final int year;
   final int? month;
@@ -45,14 +36,14 @@ class FuzzyDate implements Comparable<FuzzyDate> {
   DateTime toDateTime() => DateTime(year, month ?? 1, day ?? 1);
 
   Map<String, Object?> toJson() => {
-        'year': year,
-        if (month != null) 'month': month,
-        if (day != null) 'day': day,
-        'qualifier': qualifier.name,
-        if (year2 != null) 'year2': year2,
-        if (month2 != null) 'month2': month2,
-        if (day2 != null) 'day2': day2,
-      };
+    'year': year,
+    if (month != null) 'month': month,
+    if (day != null) 'day': day,
+    'qualifier': qualifier.name,
+    if (year2 != null) 'year2': year2,
+    if (month2 != null) 'month2': month2,
+    if (day2 != null) 'day2': day2,
+  };
 
   static FuzzyDate? fromJson(Object? json) {
     if (json is! Map) return null;

@@ -75,17 +75,21 @@ class PhotoRepository {
     final now = DateTime.now();
     await db.transaction(() async {
       final hlc = changes.tick();
-      await db.into(db.photos).insert(PhotosCompanion.insert(
-            id: id,
-            sha256: sha,
-            fileName: fileName,
-            takenAt: Value(takenAt ?? now),
-            width: Value(width),
-            height: Value(height),
-            importedAt: now,
-            updatedAt: hlc,
-            updatedBy: changes.deviceId,
-          ));
+      await db
+          .into(db.photos)
+          .insert(
+            PhotosCompanion.insert(
+              id: id,
+              sha256: sha,
+              fileName: fileName,
+              takenAt: Value(takenAt ?? now),
+              width: Value(width),
+              height: Value(height),
+              importedAt: now,
+              updatedAt: hlc,
+              updatedBy: changes.deviceId,
+            ),
+          );
       await changes.record('photo', id, 'upsert', {
         'sha256': sha,
         'file_name': fileName,
@@ -143,19 +147,23 @@ class PhotoRepository {
     final id = uuidV7();
     final hlc = changes.tick();
     final state = personId == null ? 'detected' : 'tagged';
-    await db.into(db.faces).insert(FacesCompanion.insert(
-          id: id,
-          photoId: photoId,
-          boxX: b.left,
-          boxY: b.top,
-          boxW: b.width,
-          boxH: b.height,
-          personId: Value(personId),
-          state: Value(state),
-          source: Value(source),
-          updatedAt: hlc,
-          updatedBy: changes.deviceId,
-        ));
+    await db
+        .into(db.faces)
+        .insert(
+          FacesCompanion.insert(
+            id: id,
+            photoId: photoId,
+            boxX: b.left,
+            boxY: b.top,
+            boxW: b.width,
+            boxH: b.height,
+            personId: Value(personId),
+            state: Value(state),
+            source: Value(source),
+            updatedAt: hlc,
+            updatedBy: changes.deviceId,
+          ),
+        );
     await changes.record('face', id, 'upsert', {
       'photo_id': photoId,
       'box': [b.left, b.top, b.width, b.height],
@@ -172,8 +180,7 @@ class PhotoRepository {
 
   // ---- Reads ---------------------------------------------------------------------------------
 
-  Stream<List<PhotoRow>> watchPhotos() =>
-      (db.select(db.photos)..orderBy([(t) => OrderingTerm.desc(t.takenAt)])).watch();
+  Stream<List<PhotoRow>> watchPhotos() => (db.select(db.photos)..orderBy([(t) => OrderingTerm.desc(t.takenAt)])).watch();
 
   Stream<PhotoRow?> watchPhoto(String id) => (db.select(db.photos)..where((t) => t.id.equals(id))).watchSingleOrNull();
 
@@ -193,7 +200,10 @@ class PhotoRepository {
       ..orderBy([OrderingTerm.desc(db.photos.takenAt)]);
     return q.watch().map((rows) {
       final seen = <String>{};
-      return [for (final r in rows) if (seen.add(r.readTable(db.photos).id)) r.readTable(db.photos)];
+      return [
+        for (final r in rows)
+          if (seen.add(r.readTable(db.photos).id)) r.readTable(db.photos),
+      ];
     });
   }
 
@@ -205,8 +215,7 @@ class PhotoRepository {
   }
 
   Future<FaceBox?> face(String faceId) async {
-    final q = db.select(db.faces).join([innerJoin(db.photos, db.photos.id.equalsExp(db.faces.photoId))])
-      ..where(db.faces.id.equals(faceId));
+    final q = db.select(db.faces).join([innerJoin(db.photos, db.photos.id.equalsExp(db.faces.photoId))])..where(db.faces.id.equals(faceId));
     final r = await q.getSingleOrNull();
     return r == null ? null : FaceBox(r.readTable(db.faces), r.readTable(db.photos));
   }
@@ -219,19 +228,43 @@ class PhotoRepository {
     if (p != null && p.profileFaceId == null) await setProfileFace(personId, faceId);
   }
 
-  Future<void> untagFace(String faceId) => _setFace(faceId, personId: null, state: 'detected');
+  /// A manual tag has no real face box, so removing the tag removes the row.
+  Future<void> untagFace(String faceId) async {
+    final f = await face(faceId);
+    if (f == null) return;
+    if (f.row.source != 'manual') return _setFace(faceId, personId: null, state: 'detected');
+    await db.transaction(() async {
+      final hlc = changes.tick();
+      final users = await (db.select(db.people)..where((t) => t.profileFaceId.equals(faceId))).get();
+      for (final u in users) {
+        await (db.update(db.people)..where((t) => t.id.equals(u.id))).write(
+          PeopleCompanion(profileFaceId: const Value(null), updatedAt: Value(hlc), updatedBy: Value(changes.deviceId)),
+        );
+        await changes.record('person', u.id, 'upsert', {'profile_face_id': null}, hlc);
+      }
+      await (db.delete(db.faces)..where((t) => t.id.equals(faceId))).go();
+      await changes.record('face', faceId, 'delete', const {}, hlc);
+    });
+  }
+
+  /// The largest detected face in a photo, if any.
+  Future<String?> largestFace(String photoId) async {
+    final rows =
+        await (db.select(db.faces)
+              ..where((t) => t.photoId.equals(photoId) & t.source.equals('mlkit'))
+              ..orderBy([(t) => OrderingTerm.desc(t.boxW)]))
+            .get();
+    return rows.isEmpty ? null : rows.first.id;
+  }
 
   Future<void> skipFace(String faceId) => _setFace(faceId, personId: null, state: 'skipped');
 
   Future<void> _setFace(String faceId, {required String? personId, required String state}) async {
     await db.transaction(() async {
       final hlc = changes.tick();
-      await (db.update(db.faces)..where((t) => t.id.equals(faceId))).write(FacesCompanion(
-            personId: Value(personId),
-            state: Value(state),
-            updatedAt: Value(hlc),
-            updatedBy: Value(changes.deviceId),
-          ));
+      await (db.update(db.faces)..where((t) => t.id.equals(faceId))).write(
+        FacesCompanion(personId: Value(personId), state: Value(state), updatedAt: Value(hlc), updatedBy: Value(changes.deviceId)),
+      );
       await changes.record('face', faceId, 'upsert', {'person_id': personId, 'state': state}, hlc);
     });
   }
@@ -253,9 +286,9 @@ class PhotoRepository {
     if (f == null) return const [];
     final taken = f.photo.takenAt ?? f.photo.importedAt;
     final graph = await family.loadGraph();
-    final inPhoto = (await (db.select(db.faces)..where((t) => t.photoId.equals(f.photo.id) & t.personId.isNotNull())).get())
-        .map((r) => r.personId!)
-        .toSet();
+    final inPhoto = (await (db.select(
+      db.faces,
+    )..where((t) => t.photoId.equals(f.photo.id) & t.personId.isNotNull())).get()).map((r) => r.personId!).toSet();
 
     final scores = <String, double>{};
     void add(String? id, double s) {
@@ -306,8 +339,11 @@ class PhotoRepository {
     final id = uuidV7();
     await db.transaction(() async {
       final hlc = changes.tick();
-      await db.into(db.albums).insert(AlbumsCompanion.insert(
-          id: id, name: name.trim(), createdAt: DateTime.now(), updatedAt: hlc, updatedBy: changes.deviceId));
+      await db
+          .into(db.albums)
+          .insert(
+            AlbumsCompanion.insert(id: id, name: name.trim(), createdAt: DateTime.now(), updatedAt: hlc, updatedBy: changes.deviceId),
+          );
       await changes.record('album', id, 'upsert', {'name': name.trim()}, hlc);
     });
     return id;
@@ -316,8 +352,9 @@ class PhotoRepository {
   Future<void> renameAlbum(String id, String name) async {
     await db.transaction(() async {
       final hlc = changes.tick();
-      await (db.update(db.albums)..where((t) => t.id.equals(id)))
-          .write(AlbumsCompanion(name: Value(name.trim()), updatedAt: Value(hlc), updatedBy: Value(changes.deviceId)));
+      await (db.update(db.albums)..where((t) => t.id.equals(id))).write(
+        AlbumsCompanion(name: Value(name.trim()), updatedAt: Value(hlc), updatedBy: Value(changes.deviceId)),
+      );
       await changes.record('album', id, 'upsert', {'name': name.trim()}, hlc);
     });
   }
@@ -335,8 +372,11 @@ class PhotoRepository {
     await db.transaction(() async {
       for (final pid in photoIds) {
         final hlc = changes.tick();
-        await db.into(db.albumPhotos).insertOnConflictUpdate(AlbumPhotosCompanion.insert(
-            albumId: albumId, photoId: pid, updatedAt: hlc, updatedBy: changes.deviceId));
+        await db
+            .into(db.albumPhotos)
+            .insertOnConflictUpdate(
+              AlbumPhotosCompanion.insert(albumId: albumId, photoId: pid, updatedAt: hlc, updatedBy: changes.deviceId),
+            );
         await changes.record('album_photo', '$albumId|$pid', 'upsert', const {}, hlc);
       }
     });
@@ -351,7 +391,10 @@ class PhotoRepository {
   }
 
   Stream<List<AlbumSummary>> watchAlbums() {
-    return db.tableUpdates(TableUpdateQuery.onAllTables([db.albums, db.albumPhotos, db.photos])).asyncMap((_) => _albums()).startWith(_albums());
+    return db
+        .tableUpdates(TableUpdateQuery.onAllTables([db.albums, db.albumPhotos, db.photos]))
+        .asyncMap((_) => _albums())
+        .startWith(_albums());
   }
 
   Future<List<AlbumSummary>> _albums() async {
@@ -377,8 +420,9 @@ class PhotoRepository {
   Future<void> setTitle(String photoId, String title) async {
     await db.transaction(() async {
       final hlc = changes.tick();
-      await (db.update(db.photos)..where((t) => t.id.equals(photoId)))
-          .write(PhotosCompanion(title: Value(title.trim()), updatedAt: Value(hlc), updatedBy: Value(changes.deviceId)));
+      await (db.update(db.photos)..where((t) => t.id.equals(photoId))).write(
+        PhotosCompanion(title: Value(title.trim()), updatedAt: Value(hlc), updatedBy: Value(changes.deviceId)),
+      );
       await changes.record('photo', photoId, 'upsert', {'title': title.trim()}, hlc);
     });
   }
@@ -391,8 +435,9 @@ class PhotoRepository {
       final hlc = changes.tick();
       final users = await (db.select(db.people)..where((t) => t.profileFaceId.isIn(faceIds))).get();
       for (final u in users) {
-        await (db.update(db.people)..where((t) => t.id.equals(u.id)))
-            .write(PeopleCompanion(profileFaceId: const Value(null), updatedAt: Value(hlc), updatedBy: Value(changes.deviceId)));
+        await (db.update(db.people)..where((t) => t.id.equals(u.id))).write(
+          PeopleCompanion(profileFaceId: const Value(null), updatedAt: Value(hlc), updatedBy: Value(changes.deviceId)),
+        );
         await changes.record('person', u.id, 'upsert', {'profile_face_id': null}, hlc);
       }
       await (db.delete(db.faces)..where((t) => t.photoId.equals(photoId))).go();

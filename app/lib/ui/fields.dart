@@ -10,18 +10,18 @@ class GenderPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: double.infinity,
-        child: SegmentedButton<Gender>(
-          segments: const [
-            ButtonSegment(value: Gender.male, label: Text('Male')),
-            ButtonSegment(value: Gender.female, label: Text('Female')),
-            ButtonSegment(value: Gender.other, label: Text('Other')),
-          ],
-          emptySelectionAllowed: true,
-          selected: value == Gender.unknown ? const {} : {value},
-          onSelectionChanged: (s) => onChanged(s.isEmpty ? Gender.unknown : s.first),
-        ),
-      );
+    width: double.infinity,
+    child: SegmentedButton<Gender>(
+      segments: const [
+        ButtonSegment(value: Gender.male, label: Text('Male')),
+        ButtonSegment(value: Gender.female, label: Text('Female')),
+        ButtonSegment(value: Gender.other, label: Text('Other')),
+      ],
+      emptySelectionAllowed: true,
+      selected: value == Gender.unknown ? const {} : {value},
+      onSelectionChanged: (s) => onChanged(s.isEmpty ? Gender.unknown : s.first),
+    ),
+  );
 }
 
 enum DateCertainty { exact, yearOnly, about }

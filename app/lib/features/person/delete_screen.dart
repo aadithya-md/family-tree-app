@@ -49,20 +49,22 @@ class _DeletePersonScreenState extends ConsumerState<DeletePersonScreen> {
           RadioGroup<bool>(
             groupValue: _hide,
             onChanged: (v) => setState(() => _hide = v!),
-            child: Column(children: [
-          RadioListTile<bool>(
-            value: false,
-            contentPadding: EdgeInsets.zero,
-            title: Text('Delete ${p.displayName}'),
-            subtitle: const Text('Removed from the tree. You can restore within 30 days.'),
-          ),
-          RadioListTile<bool>(
-            value: true,
-            contentPadding: EdgeInsets.zero,
-            title: Text('Hide $pronoun instead'),
-            subtitle: const Text('Left out of the tree, lists and exports, but relationships through them still work.'),
-          ),
-            ]),
+            child: Column(
+              children: [
+                RadioListTile<bool>(
+                  value: false,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('Delete ${p.displayName}'),
+                  subtitle: const Text('Removed from the tree. You can restore within 30 days.'),
+                ),
+                RadioListTile<bool>(
+                  value: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('Hide $pronoun instead'),
+                  subtitle: const Text('Left out of the tree, lists and exports, but relationships through them still work.'),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
           Text('What happens', style: t.titleMedium),

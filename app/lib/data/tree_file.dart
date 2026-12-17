@@ -72,7 +72,17 @@ class TreeFileService {
       final json = r.toJson(serializer: const _Iso());
       final living = r.toPersonLiving(now);
       if (options.hideLivingDetails && living) {
-        for (final k in ['birthYear', 'birthMonth', 'birthDay', 'birthQualifier', 'birthYear2', 'birthSort', 'birthPlace', 'phone', 'notes']) {
+        for (final k in [
+          'birthYear',
+          'birthMonth',
+          'birthDay',
+          'birthQualifier',
+          'birthYear2',
+          'birthSort',
+          'birthPlace',
+          'phone',
+          'notes',
+        ]) {
           json.remove(k);
         }
       }
@@ -84,7 +94,10 @@ class TreeFileService {
       'version': formatVersion,
       'schema_version': db.schemaVersion,
       'me_person_id': keep.contains(me) ? me : null,
-      'people': [for (final r in people) if (keep.contains(r.id)) personJson(r)],
+      'people': [
+        for (final r in people)
+          if (keep.contains(r.id)) personJson(r),
+      ],
       'parent_child': [for (final r in pc) r.toJson(serializer: const _Iso())],
       'partnerships': [for (final r in ps) r.toJson(serializer: const _Iso())],
       'siblings': [for (final r in sl) r.toJson(serializer: const _Iso())],
@@ -173,7 +186,17 @@ class TreeFileService {
     }
 
     await db.transaction(() async {
-      for (final t in <TableInfo>[db.faces, db.albumPhotos, db.albums, db.photos, db.relationOverrides, db.siblingLinks, db.partnerships, db.parentChildren, db.people]) {
+      for (final t in <TableInfo>[
+        db.faces,
+        db.albumPhotos,
+        db.albums,
+        db.photos,
+        db.relationOverrides,
+        db.siblingLinks,
+        db.partnerships,
+        db.parentChildren,
+        db.people,
+      ]) {
         await db.delete(t).go();
       }
       await (db.delete(db.appMeta)..where((t) => t.key.equals('me_person_id'))).go();
@@ -205,18 +228,18 @@ class TreeFileService {
         await storage.writeAvatar(
           id,
           photo['sha256'] as String,
-          Rect.fromLTWH((f['boxX'] as num).toDouble(), (f['boxY'] as num).toDouble(), (f['boxW'] as num).toDouble(), (f['boxH'] as num).toDouble()),
+          Rect.fromLTWH(
+            (f['boxX'] as num).toDouble(),
+            (f['boxY'] as num).toDouble(),
+            (f['boxW'] as num).toDouble(),
+            (f['boxH'] as num).toDouble(),
+          ),
         );
       } catch (_) {}
     }
   }
 
-  Map<String, Object?> _fillPerson(Map<String, Object?> j) => {
-        'birthPlace': '',
-        'phone': '',
-        'notes': '',
-        ...j,
-      };
+  Map<String, Object?> _fillPerson(Map<String, Object?> j) => {'middleName': '', 'birthPlace': '', 'phone': '', 'notes': '', ...j};
 }
 
 extension on PersonRow {

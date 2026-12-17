@@ -13,11 +13,8 @@ class TreeViewState {
   final SideFilter side;
   final Set<String> collapsed;
 
-  TreeViewState copyWith({String? Function()? focusId, SideFilter? side, Set<String>? collapsed}) => TreeViewState(
-        focusId: focusId != null ? focusId() : this.focusId,
-        side: side ?? this.side,
-        collapsed: collapsed ?? this.collapsed,
-      );
+  TreeViewState copyWith({String? Function()? focusId, SideFilter? side, Set<String>? collapsed}) =>
+      TreeViewState(focusId: focusId != null ? focusId() : this.focusId, side: side ?? this.side, collapsed: collapsed ?? this.collapsed);
 }
 
 class TreeViewController extends Notifier<TreeViewState> {

@@ -68,11 +68,11 @@ class EnglishNamer {
   }
 
   String stepWord(PathStep s) => switch (s.kind) {
-        StepKind.parent => _gendered(s.gender, 'father', 'mother', 'parent'),
-        StepKind.child => _gendered(s.gender, 'son', 'daughter', 'child'),
-        StepKind.sibling => _gendered(s.gender, 'brother', 'sister', 'sibling'),
-        StepKind.partner => _spouse(s),
-      };
+    StepKind.parent => _gendered(s.gender, 'father', 'mother', 'parent'),
+    StepKind.child => _gendered(s.gender, 'son', 'daughter', 'child'),
+    StepKind.sibling => _gendered(s.gender, 'brother', 'sister', 'sibling'),
+    StepKind.partner => _spouse(s),
+  };
 
   String _spouse(PathStep s) {
     final w = _gendered(s.gender, 'husband', 'wife', 'partner');
@@ -110,20 +110,20 @@ class EnglishNamer {
   }
 
   String _parentPrefix(ParentType? t, String w) => switch (t) {
-        ParentType.adopted => 'adoptive $w',
-        ParentType.step => 'step$w',
-        ParentType.foster => 'foster $w',
-        ParentType.guardian => 'guardian',
-        _ => w,
-      };
+    ParentType.adopted => 'adoptive $w',
+    ParentType.step => 'step$w',
+    ParentType.foster => 'foster $w',
+    ParentType.guardian => 'guardian',
+    _ => w,
+  };
 
   String _childPrefix(ParentType? t, String w) => switch (t) {
-        ParentType.adopted => 'adopted $w',
-        ParentType.step => 'step$w',
-        ParentType.foster => 'foster $w',
-        ParentType.guardian => 'ward',
-        _ => w,
-      };
+    ParentType.adopted => 'adopted $w',
+    ParentType.step => 'step$w',
+    ParentType.foster => 'foster $w',
+    ParentType.guardian => 'ward',
+    _ => w,
+  };
 
   String _ancestor(int n, Gender g) {
     final base = _gendered(g, 'father', 'mother', 'parent');
@@ -149,10 +149,10 @@ class EnglishNamer {
   }
 
   String _gendered(Gender g, String male, String female, String other) => switch (g) {
-        Gender.male => male,
-        Gender.female => female,
-        _ => other,
-      };
+    Gender.male => male,
+    Gender.female => female,
+    _ => other,
+  };
 }
 
 String capitalize(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);

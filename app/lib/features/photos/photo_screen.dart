@@ -33,6 +33,7 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
     final suggestions = [?widget.tagFor, ...await repo.suggestionsFor(face.id)];
     if (!mounted) return;
     final picked = await showModalBottomSheet<String>(
+      useSafeArea: true,
       context: context,
       isScrollControlled: true,
       builder: (c) => DraggableScrollableSheet(
@@ -44,12 +45,7 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
           children: [
             Text('Who is this?', style: Theme.of(c).textTheme.titleLarge),
             const SizedBox(height: 12),
-            PersonPicker(
-              suggestions: suggestions,
-              exclude: inPhoto,
-              suggestionTitle: 'Suggested',
-              onPick: (id) => Navigator.pop(c, id),
-            ),
+            PersonPicker(suggestions: suggestions, exclude: inPhoto, suggestionTitle: 'Suggested', onPick: (id) => Navigator.pop(c, id)),
             if (face.personId != null) ...[
               const SizedBox(height: 8),
               TextButton(onPressed: () => Navigator.pop(c, ''), child: const Text('Remove this tag')),
@@ -68,18 +64,28 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
 
   Future<void> _tagSomeone(Set<String> inPhoto) async {
     final picked = await showModalBottomSheet<String>(
+      useSafeArea: true,
       context: context,
       isScrollControlled: true,
       builder: (c) => DraggableScrollableSheet(
         expand: false,
         initialChildSize: 0.7,
-        builder: (c, scroll) => ListView(controller: scroll, padding: const EdgeInsets.all(20), children: [
-          Text('Tag someone', style: Theme.of(c).textTheme.titleLarge),
-          const SizedBox(height: 4),
-          const Text('For a face the phone didn’t find.', style: TextStyle(color: Palette.inkSoft)),
-          const SizedBox(height: 12),
-          PersonPicker(suggestions: [?widget.tagFor], exclude: inPhoto, suggestionTitle: 'Suggested', onPick: (id) => Navigator.pop(c, id)),
-        ]),
+        builder: (c, scroll) => ListView(
+          controller: scroll,
+          padding: const EdgeInsets.all(20),
+          children: [
+            Text('Tag someone', style: Theme.of(c).textTheme.titleLarge),
+            const SizedBox(height: 4),
+            const Text('For a face the phone didn’t find.', style: TextStyle(color: Palette.inkSoft)),
+            const SizedBox(height: 12),
+            PersonPicker(
+              suggestions: [?widget.tagFor],
+              exclude: inPhoto,
+              suggestionTitle: 'Suggested',
+              onPick: (id) => Navigator.pop(c, id),
+            ),
+          ],
+        ),
       ),
     );
     if (picked != null) await ref.read(photoRepositoryProvider).addManualTag(widget.photoId, picked);
@@ -89,13 +95,19 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
     final albums = ref.read(albumsProvider).value ?? const [];
     final repo = ref.read(photoRepositoryProvider);
     final picked = await showModalBottomSheet<String>(
+      useSafeArea: true,
       context: context,
       builder: (c) => SafeArea(
-        child: ListView(shrinkWrap: true, children: [
-          const ListTile(title: Text('Add to album', style: TextStyle(fontWeight: FontWeight.w600))),
-          for (final a in albums) ListTile(title: Text(a.album.name), onTap: () => Navigator.pop(c, a.album.id)),
-          ListTile(leading: const Icon(Icons.add), title: const Text('New album'), onTap: () => Navigator.pop(c, '')),
-        ]),
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            const ListTile(
+              title: Text('Add to album', style: TextStyle(fontWeight: FontWeight.w600)),
+            ),
+            for (final a in albums) ListTile(title: Text(a.album.name), onTap: () => Navigator.pop(c, a.album.id)),
+            ListTile(leading: const Icon(Icons.add), title: const Text('New album'), onTap: () => Navigator.pop(c, '')),
+          ],
+        ),
       ),
     );
     if (picked == null || !mounted) return;
@@ -142,7 +154,9 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
                   context: context,
                   builder: (c) => AlertDialog(
                     title: const Text('Delete this photo?'),
-                    content: const Text('It is removed from this phone’s family tree, with its face tags. The copy in your phone’s gallery stays.'),
+                    content: const Text(
+                      'It is removed from this phone’s family tree, with its face tags. The copy in your phone’s gallery stays.',
+                    ),
                     actions: [
                       TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
                       TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Delete')),
@@ -168,34 +182,44 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(photo.title.isEmpty ? 'Family photo' : photo.title, style: t.headlineSmall),
-              Text('$date · ${tagged.length} ${tagged.length == 1 ? 'person' : 'people'} tagged', style: t.bodySmall),
-            ]),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(photo.title.isEmpty ? 'Family photo' : photo.title, style: t.headlineSmall),
+                Text('$date · ${tagged.length} ${tagged.length == 1 ? 'person' : 'people'} tagged', style: t.bodySmall),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           AspectRatio(
             aspectRatio: aspect,
-            child: LayoutBuilder(builder: (context, c) {
-              return Stack(children: [
-                Positioned.fill(child: Image.file(File(storage.originalPath(photo.fileName)), fit: BoxFit.cover, cacheWidth: 1600)),
-                if (_showTags)
-                  for (final f in faces)
-                    Positioned(
-                      left: f.boxX * c.maxWidth,
-                      top: f.boxY * c.maxHeight,
-                      width: f.boxW * c.maxWidth,
-                      height: f.boxH * c.maxHeight,
-                      child: _FaceBox(
-                        label: f.personId == null ? 'Who is this?' : (kin.graph[f.personId!]?.displayName ?? '?'),
-                        untagged: f.personId == null,
-                        onTap: () => _tag(f, inPhoto),
-                      ),
-                    ),
-              ]);
-            }),
+            child: LayoutBuilder(
+              builder: (context, c) {
+                return Stack(
+                  children: [
+                    Positioned.fill(child: Image.file(File(storage.originalPath(photo.fileName)), fit: BoxFit.cover, cacheWidth: 1600)),
+                    if (_showTags)
+                      for (final f in faces.where((f) => f.source != 'manual'))
+                        Positioned(
+                          left: f.boxX * c.maxWidth,
+                          top: f.boxY * c.maxHeight,
+                          width: f.boxW * c.maxWidth,
+                          height: f.boxH * c.maxHeight,
+                          child: _FaceBox(
+                            label: f.personId == null ? 'Who is this?' : (kin.graph[f.personId!]?.displayName ?? '?'),
+                            untagged: f.personId == null,
+                            onTap: () => _tag(f, inPhoto),
+                          ),
+                        ),
+                  ],
+                );
+              },
+            ),
           ),
-          SectionTitle('In this photo', trailing: TextButton(onPressed: () => _tagSomeone(inPhoto), child: const Text('+ Tag someone'))),
+          SectionTitle(
+            'In this photo',
+            trailing: TextButton(onPressed: () => _tagSomeone(inPhoto), child: const Text('+ Tag someone')),
+          ),
           if (tagged.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -237,29 +261,38 @@ class _FaceBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: untagged ? 'Untagged face. Who is this?' : label,
-        child: GestureDetector(
-          onTap: onTap,
-          child: Stack(clipBehavior: Clip.none, children: [
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: untagged ? Palette.motherDot : Colors.white, width: 2),
-                ),
+    button: true,
+    label: untagged ? 'Untagged face. Who is this?' : label,
+    child: GestureDetector(
+      onTap: onTap,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: untagged ? Palette.motherDot : Colors.white, width: 2),
               ),
             ),
-            Positioned(
-              left: 0,
-              bottom: -26,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(color: untagged ? Palette.motherDot : Palette.ink.withValues(alpha: 0.8), borderRadius: BorderRadius.circular(10)),
-                child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: untagged ? Palette.ink : Colors.white)),
+          ),
+          Positioned(
+            left: 0,
+            bottom: -26,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: untagged ? Palette.motherDot : Palette.ink.withValues(alpha: 0.8),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                label,
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: untagged ? Palette.ink : Colors.white),
               ),
             ),
-          ]),
-        ),
-      );
+          ),
+        ],
+      ),
+    ),
+  );
 }

@@ -20,15 +20,17 @@ Future<void> main() async {
   // The plan's daily background purge arrives with v2's scheduler; until then, purge on launch.
   FamilyRepository(db, changes).purgeExpired();
 
-  runApp(ProviderScope(
-    overrides: [
-      databaseProvider.overrideWithValue(db),
-      changeRecorderProvider.overrideWithValue(changes),
-      photoStorageProvider.overrideWithValue(storage),
-      preferencesProvider.overrideWithValue(prefs),
-    ],
-    child: const FamilyTreeApp(),
-  ));
+  runApp(
+    ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        changeRecorderProvider.overrideWithValue(changes),
+        photoStorageProvider.overrideWithValue(storage),
+        preferencesProvider.overrideWithValue(prefs),
+      ],
+      child: const FamilyTreeApp(),
+    ),
+  );
 }
 
 class FamilyTreeApp extends ConsumerWidget {
@@ -36,9 +38,9 @@ class FamilyTreeApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
-        title: 'Family tree',
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(),
-        routerConfig: ref.watch(routerProvider),
-      );
+    title: 'Family tree',
+    debugShowCheckedModeBanner: false,
+    theme: buildTheme(),
+    routerConfig: ref.watch(routerProvider),
+  );
 }

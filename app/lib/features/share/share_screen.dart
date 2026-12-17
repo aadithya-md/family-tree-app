@@ -27,12 +27,16 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
     final box = context.findRenderObject() as RenderBox?;
     try {
       final dir = await getTemporaryDirectory();
-      final file = await ref.read(treeFileServiceProvider).export(dir, TreeFileOptions(includePhotos: _photos, hideLivingDetails: _hideLiving));
-      await SharePlus.instance.share(ShareParams(
-        files: [XFile(file.path, mimeType: 'application/zip')],
-        subject: 'Our family tree',
-        sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
-      ));
+      final file = await ref
+          .read(treeFileServiceProvider)
+          .export(dir, TreeFileOptions(includePhotos: _photos, hideLivingDetails: _hideLiving));
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'application/zip')],
+          subject: 'Our family tree',
+          sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+        ),
+      );
     } catch (e) {
       if (mounted) showError(context, e);
     } finally {
@@ -44,15 +48,15 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     Widget option(IconData icon, String title, String sub, {bool enabled = false, bool selected = false}) => Card(
-          color: selected ? Palette.greenTint : null,
-          child: ListTile(
-            enabled: enabled,
-            leading: Icon(icon, color: selected ? Palette.green : null),
-            title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: Text(sub),
-            trailing: selected ? const Icon(Icons.check_circle, color: Palette.green) : null,
-          ),
-        );
+      color: selected ? Palette.greenTint : null,
+      child: ListTile(
+        enabled: enabled,
+        leading: Icon(icon, color: selected ? Palette.green : null),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+        subtitle: Text(sub),
+        trailing: selected ? const Icon(Icons.check_circle, color: Palette.green) : null,
+      ),
+    );
     return Scaffold(
       appBar: AppBar(title: const Text('Share the tree')),
       body: ListView(
@@ -60,7 +64,13 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
         children: [
           Text('Your tree stays on this phone. Sharing sends a copy.', style: t.bodyMedium?.copyWith(color: Palette.inkSoft)),
           const SizedBox(height: 16),
-          option(Icons.account_tree_outlined, 'Copy of the tree file', 'Opens in this app on their phone. Their copy doesn’t sync with yours.', enabled: true, selected: true),
+          option(
+            Icons.account_tree_outlined,
+            'Copy of the tree file',
+            'Opens in this app on their phone. Their copy doesn’t sync with yours.',
+            enabled: true,
+            selected: true,
+          ),
           const SizedBox(height: 8),
           option(Icons.image_outlined, 'Picture of the tree', 'Coming in the next update'),
           const SizedBox(height: 8),

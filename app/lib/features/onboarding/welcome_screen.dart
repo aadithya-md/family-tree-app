@@ -23,8 +23,10 @@ class WelcomeScreen extends ConsumerWidget {
         context: context,
         builder: (c) => AlertDialog(
           title: const Text('Restore this tree?'),
-          content: Text('${summary.people} people and ${summary.photos} photos, saved '
-              '${MaterialLocalizations.of(c).formatMediumDate(summary.exportedAt.toLocal())}.'),
+          content: Text(
+            '${summary.people} people and ${summary.photos} photos, saved '
+            '${MaterialLocalizations.of(c).formatMediumDate(summary.exportedAt.toLocal())}.',
+          ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
             FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Restore')),
@@ -43,13 +45,22 @@ class WelcomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
     Widget step(int n, String text) => Padding(
-          padding: const EdgeInsets.only(bottom: 14),
-          child: Row(children: [
-            CircleAvatar(radius: 16, backgroundColor: Palette.greenTint, child: Text('$n', style: const TextStyle(color: Palette.green, fontWeight: FontWeight.w600))),
-            const SizedBox(width: 14),
-            Expanded(child: Text(text, style: t.bodyLarge)),
-          ]),
-        );
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 16,
+            backgroundColor: Palette.greenTint,
+            child: Text(
+              '$n',
+              style: const TextStyle(color: Palette.green, fontWeight: FontWeight.w600),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(child: Text(text, style: t.bodyLarge)),
+        ],
+      ),
+    );
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -57,7 +68,10 @@ class WelcomeScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Welcome', style: TextStyle(color: Palette.green, fontWeight: FontWeight.w600)),
+              const Text(
+                'Welcome',
+                style: TextStyle(color: Palette.green, fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 8),
               Text('Start your family tree', style: t.headlineMedium?.copyWith(fontSize: 34)),
               const SizedBox(height: 12),
@@ -71,8 +85,11 @@ class WelcomeScreen extends ConsumerWidget {
               const SizedBox(height: 12),
               OutlinedButton(onPressed: () => _restore(context, ref), child: const Text('Restore from a backup file')),
               const SizedBox(height: 16),
-              Text('Everything stays on this phone. You can save a backup file at any time.',
-                  textAlign: TextAlign.center, style: t.bodySmall),
+              Text(
+                'Everything stays on this phone. You can save a backup file at any time.',
+                textAlign: TextAlign.center,
+                style: t.bodySmall,
+              ),
             ],
           ),
         ),

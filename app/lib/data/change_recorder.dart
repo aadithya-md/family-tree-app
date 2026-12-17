@@ -30,16 +30,14 @@ class ChangeRecorder {
   String tick() => _clock.now().toString();
 
   Future<void> record(String entity, String rowKey, String op, Map<String, Object?> fields, String hlc) async {
-    await db.into(db.changeLog).insert(ChangeLogCompanion.insert(
-          entity: entity,
-          rowKey: rowKey,
-          op: op,
-          fields: jsonEncode(fields),
-          hlc: hlc,
-          deviceId: deviceId,
-        ));
+    await db
+        .into(db.changeLog)
+        .insert(
+          ChangeLogCompanion.insert(entity: entity, rowKey: rowKey, op: op, fields: jsonEncode(fields), hlc: hlc, deviceId: deviceId),
+        );
     await db.into(db.appMeta).insertOnConflictUpdate(AppMetaCompanion.insert(key: 'last_hlc', value: hlc));
-    await db.into(db.appMeta).insertOnConflictUpdate(
-        AppMetaCompanion.insert(key: 'last_change_at', value: DateTime.now().toUtc().toIso8601String()));
+    await db
+        .into(db.appMeta)
+        .insertOnConflictUpdate(AppMetaCompanion.insert(key: 'last_change_at', value: DateTime.now().toUtc().toIso8601String()));
   }
 }

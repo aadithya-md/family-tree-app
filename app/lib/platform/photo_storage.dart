@@ -47,7 +47,12 @@ class PhotoStorage {
     final src = ui.Rect.fromCenter(center: ui.Offset(cx, cy), width: side, height: side);
     final recorder = ui.PictureRecorder();
     final canvas = ui.Canvas(recorder);
-    canvas.drawImageRect(image, src, ui.Rect.fromLTWH(0, 0, size.toDouble(), size.toDouble()), ui.Paint()..filterQuality = ui.FilterQuality.medium);
+    canvas.drawImageRect(
+      image,
+      src,
+      ui.Rect.fromLTWH(0, 0, size.toDouble(), size.toDouble()),
+      ui.Paint()..filterQuality = ui.FilterQuality.medium,
+    );
     final out = await recorder.endRecording().toImage(size, size);
     final png = await out.toByteData(format: ui.ImageByteFormat.png);
     await File(avatarPath(faceId)).writeAsBytes(png!.buffer.asUint8List(), flush: true);

@@ -168,7 +168,12 @@ class KinshipEngine {
       final other = graph[p.other(cur.id)]!;
       yield (
         other.id,
-        PathStep(kind: StepKind.partner, personId: other.id, gender: other.gender, former: !p.isCurrent && p.status != PartnershipStatus.widowed),
+        PathStep(
+          kind: StepKind.partner,
+          personId: other.id,
+          gender: other.gender,
+          former: !p.isCurrent && p.status != PartnershipStatus.widowed,
+        ),
         _partnerCost,
       );
     }

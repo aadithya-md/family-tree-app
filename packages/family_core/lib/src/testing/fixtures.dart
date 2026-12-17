@@ -11,16 +11,18 @@ class FamilyBuilder {
   final siblings = <SiblingLink>[];
 
   String person(String id, Gender g, {int? born, int? died, int? month, int? day, int? birthOrder, String? family}) {
-    people.add(Person(
-      id: id,
-      givenName: id[0].toUpperCase() + id.substring(1),
-      familyName: family ?? '',
-      gender: g,
-      birth: born == null ? null : FuzzyDate(year: born, month: month, day: day),
-      death: died == null ? null : FuzzyDate(year: died),
-      living: died == null ? Living.unknown : Living.no,
-      birthOrder: birthOrder,
-    ));
+    people.add(
+      Person(
+        id: id,
+        givenName: id[0].toUpperCase() + id.substring(1),
+        familyName: family ?? '',
+        gender: g,
+        birth: born == null ? null : FuzzyDate(year: born, month: month, day: day),
+        death: died == null ? null : FuzzyDate(year: died),
+        living: died == null ? Living.unknown : Living.no,
+        birthOrder: birthOrder,
+      ),
+    );
     return id;
   }
 

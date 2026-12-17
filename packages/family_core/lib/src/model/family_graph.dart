@@ -63,7 +63,8 @@ class FamilyGraph {
         if (sib == id || result.containsKey(sib)) continue;
         final theirParents = parentsOf(sib).toSet();
         final full = myParents.length == theirParents.length && myParents.containsAll(theirParents);
-        final viaStep = parentEdges(id).any((e) => e.parentId == parent && e.type == ParentType.step) ||
+        final viaStep =
+            parentEdges(id).any((e) => e.parentId == parent && e.type == ParentType.step) ||
             parentEdges(sib).any((e) => e.parentId == parent && e.type == ParentType.step);
         result[sib] = viaStep ? SiblingType.step : (full ? SiblingType.full : SiblingType.half);
       }

@@ -34,11 +34,13 @@ Future<void> saveBackupFile(BuildContext context, WidgetRef ref) async {
   try {
     final dir = await getTemporaryDirectory();
     final file = await ref.read(treeFileServiceProvider).export(dir, const TreeFileOptions(fullBackup: true));
-    final result = await SharePlus.instance.share(ShareParams(
-      files: [XFile(file.path, mimeType: 'application/zip')],
-      subject: 'Family tree backup',
-      sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
-    ));
+    final result = await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path, mimeType: 'application/zip')],
+        subject: 'Family tree backup',
+        sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+      ),
+    );
     if (result.status == ShareResultStatus.success) {
       await ref.read(preferencesProvider).setString('last_backup_file_at', DateTime.now().toIso8601String());
       ref.read(_backupTick.notifier).bump();
@@ -69,9 +71,11 @@ Future<void> restoreBackupFile(BuildContext context, WidgetRef ref) async {
       context: context,
       builder: (c) => AlertDialog(
         title: const Text('Replace and restore?'),
-        content: Text('This replaces the tree on this phone with ${summary.people} people and ${summary.photos} photos '
-            'saved ${MaterialLocalizations.of(c).formatMediumDate(summary.exportedAt.toLocal())}. '
-            'A safety copy of your current tree is kept on this phone for 7 days.'),
+        content: Text(
+          'This replaces the tree on this phone with ${summary.people} people and ${summary.photos} photos '
+          'saved ${MaterialLocalizations.of(c).formatMediumDate(summary.exportedAt.toLocal())}. '
+          'A safety copy of your current tree is kept on this phone for 7 days.',
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
           TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Replace and restore')),
@@ -101,24 +105,29 @@ class SettingsScreen extends ConsumerWidget {
     final example = ml ? (settings.malayalamScript ? 'അച്ഛമ്മ · Achamma' : 'Achamma') : 'Grandmother';
 
     Widget group(List<Widget> children) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Card(child: Column(children: children)),
-        );
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Card(child: Column(children: children)),
+    );
 
     return Scaffold(
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.only(bottom: 32),
           children: [
-            Padding(padding: const EdgeInsets.fromLTRB(20, 16, 20, 0), child: Text('Settings', style: t.headlineMedium)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+              child: Text('Settings', style: t.headlineMedium),
+            ),
             const SectionTitle('Your data'),
             group([
               ListTile(
                 leading: const Icon(Icons.save_alt),
                 title: const Text('Save a backup file'),
-                subtitle: Text(lastBackup == null
-                    ? 'Not backed up yet. Save it to Files or Google Drive.'
-                    : 'Last saved ${MaterialLocalizations.of(context).formatMediumDate(lastBackup)}'),
+                subtitle: Text(
+                  lastBackup == null
+                      ? 'Not backed up yet. Save it to Files or Google Drive.'
+                      : 'Last saved ${MaterialLocalizations.of(context).formatMediumDate(lastBackup)}',
+                ),
                 onTap: () => saveBackupFile(context, ref),
               ),
               const Divider(indent: 16, endIndent: 16),
@@ -147,24 +156,27 @@ class SettingsScreen extends ConsumerWidget {
             group([
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('Relation names', style: TextStyle(fontWeight: FontWeight.w600)),
-                  const Text('How relatives are labelled in the tree', style: TextStyle(fontSize: 13, color: Palette.inkSoft)),
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    width: double.infinity,
-                    child: SegmentedButton<RelationLanguage>(
-                      segments: const [
-                        ButtonSegment(value: RelationLanguage.english, label: Text('English')),
-                        ButtonSegment(value: RelationLanguage.malayalam, label: Text('Malayalam')),
-                      ],
-                      selected: {settings.language},
-                      onSelectionChanged: (s) => ref.read(settingsProvider.notifier).setLanguage(s.first),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Relation names', style: TextStyle(fontWeight: FontWeight.w600)),
+                    const Text('How relatives are labelled in the tree', style: TextStyle(fontSize: 13, color: Palette.inkSoft)),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<RelationLanguage>(
+                        segments: const [
+                          ButtonSegment(value: RelationLanguage.english, label: Text('English')),
+                          ButtonSegment(value: RelationLanguage.malayalam, label: Text('Malayalam')),
+                        ],
+                        selected: {settings.language},
+                        onSelectionChanged: (s) => ref.read(settingsProvider.notifier).setLanguage(s.first),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text('Father’s mother: $example', style: const TextStyle(fontSize: 13, color: Palette.inkSoft)),
-                ]),
+                    const SizedBox(height: 8),
+                    Text('Father’s mother: $example', style: const TextStyle(fontSize: 13, color: Palette.inkSoft)),
+                  ],
+                ),
               ),
               if (ml)
                 SwitchListTile(
@@ -187,14 +199,28 @@ class SettingsScreen extends ConsumerWidget {
             ]),
             const SectionTitle('Privacy'),
             group(const [
-              ListTile(enabled: false, leading: Icon(Icons.lock_outline), title: Text('App lock'), subtitle: Text('Coming in the next update')),
+              ListTile(
+                enabled: false,
+                leading: Icon(Icons.lock_outline),
+                title: Text('App lock'),
+                subtitle: Text('Coming in the next update'),
+              ),
               Divider(indent: 16, endIndent: 16),
-              ListTile(enabled: false, leading: Icon(Icons.contacts_outlined), title: Text('Contacts sync'), subtitle: Text('Coming later')),
+              ListTile(
+                enabled: false,
+                leading: Icon(Icons.contacts_outlined),
+                title: Text('Contacts sync'),
+                subtitle: Text('Coming later'),
+              ),
             ]),
             if (kDebugMode) ...[
               const SectionTitle('Developer'),
               group([
-                for (final (label, size) in [('Replace with the design family (12)', 0), ('Replace with a 500-person family', 500), ('Replace with a 2,000-person family', 2000)])
+                for (final (label, size) in [
+                  ('Replace with the design family (12)', 0),
+                  ('Replace with a 500-person family', 500),
+                  ('Replace with a 2,000-person family', 2000),
+                ])
                   ListTile(
                     leading: const Icon(Icons.science_outlined),
                     title: Text(label),

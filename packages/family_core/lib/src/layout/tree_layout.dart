@@ -97,11 +97,7 @@ class TreeLayoutEngine {
   final FamilyGraph graph;
   final LayoutConfig config;
 
-  TreeLayout layout(
-    String focusId, {
-    Set<String> collapsed = const {},
-    bool Function(String personId)? include,
-  }) {
+  TreeLayout layout(String focusId, {Set<String> collapsed = const {}, bool Function(String personId)? include}) {
     if (graph[focusId] == null) return TreeLayout.empty;
     bool allowed(String id) {
       final p = graph[id];
@@ -130,7 +126,10 @@ class TreeLayoutEngine {
 
     final (gen, visitIndex) = _generations(focusId, visible);
     final units = _buildUnits(visible, gen, visitIndex);
-    final unitOf = <String, _Unit>{for (final u in units) for (final m in u.members) m: u};
+    final unitOf = <String, _Unit>{
+      for (final u in units)
+        for (final m in u.members) m: u,
+    };
     final layers = <int, List<_Unit>>{};
     for (final u in units) {
       layers.putIfAbsent(u.generation, () => []).add(u);
@@ -268,10 +267,10 @@ class TreeLayoutEngine {
   }
 
   int _genderRank(Gender g) => switch (g) {
-        Gender.male => 0,
-        Gender.female => 1,
-        _ => 2,
-      };
+    Gender.male => 0,
+    Gender.female => 1,
+    _ => 2,
+  };
 
   List<_Unit> _buildUnits(Set<String> visible, Map<String, int> gen, Map<String, int> visit) {
     final assigned = <String>{};
@@ -312,20 +311,19 @@ class TreeLayoutEngine {
         });
       return l;
     }
-    final hub = (group.toList()
-          ..sort((a, b) {
-            final c = graph.partnersOf(b).where(group.contains).length.compareTo(graph.partnersOf(a).where(group.contains).length);
-            return c != 0 ? c : visit[a]!.compareTo(visit[b]!);
-          }))
-        .first;
+    final hub =
+        (group.toList()..sort((a, b) {
+              final c = graph.partnersOf(b).where(group.contains).length.compareTo(graph.partnersOf(a).where(group.contains).length);
+              return c != 0 ? c : visit[a]!.compareTo(visit[b]!);
+            }))
+            .first;
     final partners = graph.partnerships(hub).map((p) => p.other(hub)).where(group.contains).toList();
     final left = <String>[];
     final right = <String>[];
     for (var i = 0; i < partners.length; i++) {
       (i.isEven ? right : left).add(partners[i]);
     }
-    final rest = group.where((m) => m != hub && !partners.contains(m)).toList()
-      ..sort((a, b) => visit[a]!.compareTo(visit[b]!));
+    final rest = group.where((m) => m != hub && !partners.contains(m)).toList()..sort((a, b) => visit[a]!.compareTo(visit[b]!));
     return [...rest, ...left.reversed, hub, ...right];
   }
 

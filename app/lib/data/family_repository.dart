@@ -40,29 +40,26 @@ class FamilyRepository {
 
   Stream<FamilyGraph> watchGraph() async* {
     yield await loadGraph();
-    await for (final _ in db.tableUpdates(
-        TableUpdateQuery.onAllTables([db.people, db.parentChildren, db.partnerships, db.siblingLinks]))) {
+    await for (final _ in db.tableUpdates(TableUpdateQuery.onAllTables([db.people, db.parentChildren, db.partnerships, db.siblingLinks]))) {
       yield await loadGraph();
     }
   }
 
-  Stream<List<Person>> watchDeleted() => (db.select(db.people)
-        ..where((t) => t.status.equals(PersonStatus.deleted.name))
-        ..orderBy([(t) => OrderingTerm.desc(t.deletedAt)]))
-      .watch()
-      .map((rows) => rows.map((r) => r.toPerson()).toList());
-
-  Stream<String?> watchMeId() => (db.select(db.appMeta)..where((t) => t.key.equals('me_person_id')))
-      .watchSingleOrNull()
-      .map((r) => r?.value);
-
-  Future<String?> meId() async =>
-      (await (db.select(db.appMeta)..where((t) => t.key.equals('me_person_id'))).getSingleOrNull())?.value;
-
-  Stream<Map<String, String>> watchOverrides(String language) =>
-      (db.select(db.relationOverrides)..where((t) => t.language.equals(language)))
+  Stream<List<Person>> watchDeleted() =>
+      (db.select(db.people)
+            ..where((t) => t.status.equals(PersonStatus.deleted.name))
+            ..orderBy([(t) => OrderingTerm.desc(t.deletedAt)]))
           .watch()
-          .map((rows) => {for (final r in rows) r.personId: r.label});
+          .map((rows) => rows.map((r) => r.toPerson()).toList());
+
+  Stream<String?> watchMeId() =>
+      (db.select(db.appMeta)..where((t) => t.key.equals('me_person_id'))).watchSingleOrNull().map((r) => r?.value);
+
+  Future<String?> meId() async => (await (db.select(db.appMeta)..where((t) => t.key.equals('me_person_id'))).getSingleOrNull())?.value;
+
+  Stream<Map<String, String>> watchOverrides(String language) => (db.select(
+    db.relationOverrides,
+  )..where((t) => t.language.equals(language))).watch().map((rows) => {for (final r in rows) r.personId: r.label});
 
   // ---- People --------------------------------------------------------------------------------
 
@@ -71,6 +68,7 @@ class FamilyRepository {
     final person = Person(
       id: id,
       givenName: draft.givenName.trim(),
+      middleName: draft.middleName.trim(),
       familyName: draft.familyName.trim(),
       nickname: draft.nickname.trim(),
       gender: draft.gender,
@@ -94,25 +92,22 @@ class FamilyRepository {
     return id;
   }
 
+  Future<void> setMe(String id) => db.into(db.appMeta).insertOnConflictUpdate(AppMetaCompanion.insert(key: 'me_person_id', value: id));
+
   Future<void> updatePerson(Person p) async {
     await db.transaction(() async {
       final hlc = changes.tick();
-      await (db.update(db.people)..where((t) => t.id.equals(p.id)))
-          .write(personCompanion(p, hlc: hlc, device: changes.deviceId));
+      await (db.update(db.people)..where((t) => t.id.equals(p.id))).write(personCompanion(p, hlc: hlc, device: changes.deviceId));
       await changes.record('person', p.id, 'upsert', personFields(p), hlc);
     });
   }
 
-  Future<Person?> person(String id) async =>
-      (await (db.select(db.people)..where((t) => t.id.equals(id))).getSingleOrNull())?.toPerson();
+  Future<Person?> person(String id) async => (await (db.select(db.people)..where((t) => t.id.equals(id))).getSingleOrNull())?.toPerson();
 
   Future<void> setStatus(String id, PersonStatus status) async {
     final p = await person(id);
     if (p == null) return;
-    await updatePerson(p.copyWith(
-      status: status,
-      deletedAt: () => status == PersonStatus.deleted ? DateTime.now() : null,
-    ));
+    await updatePerson(p.copyWith(status: status, deletedAt: () => status == PersonStatus.deleted ? DateTime.now() : null));
   }
 
   Future<void> hide(String id) => setStatus(id, PersonStatus.hidden);
@@ -122,9 +117,9 @@ class FamilyRepository {
   /// Removes people deleted more than 30 days ago, with their edges and face tags.
   Future<int> purgeExpired({DateTime? now}) async {
     final cutoff = (now ?? DateTime.now()).subtract(restoreWindow);
-    final expired = await (db.select(db.people)
-          ..where((t) => t.status.equals(PersonStatus.deleted.name) & t.deletedAt.isSmallerThanValue(cutoff)))
-        .get();
+    final expired = await (db.select(
+      db.people,
+    )..where((t) => t.status.equals(PersonStatus.deleted.name) & t.deletedAt.isSmallerThanValue(cutoff))).get();
     for (final p in expired) {
       await purge(p.id);
     }
@@ -139,7 +134,13 @@ class FamilyRepository {
       await (db.delete(db.siblingLinks)..where((t) => t.personA.equals(id) | t.personB.equals(id))).go();
       await (db.delete(db.relationOverrides)..where((t) => t.personId.equals(id))).go();
       await (db.update(db.faces)..where((t) => t.personId.equals(id))).write(
-          FacesCompanion(personId: const Value(null), state: const Value('detected'), updatedAt: Value(hlc), updatedBy: Value(changes.deviceId)));
+        FacesCompanion(
+          personId: const Value(null),
+          state: const Value('detected'),
+          updatedAt: Value(hlc),
+          updatedBy: Value(changes.deviceId),
+        ),
+      );
       await (db.delete(db.people)..where((t) => t.id.equals(id))).go();
       await changes.record('person', id, 'delete', const {}, hlc);
     });
@@ -168,21 +169,26 @@ class FamilyRepository {
 
   Future<void> _insertParent(String parentId, String childId, ParentType type) async {
     final hlc = changes.tick();
-    await db.into(db.parentChildren).insertOnConflictUpdate(ParentChildrenCompanion.insert(
-          parentId: parentId,
-          childId: childId,
-          type: Value(type.name),
-          updatedAt: hlc,
-          updatedBy: changes.deviceId,
-        ));
+    await db
+        .into(db.parentChildren)
+        .insertOnConflictUpdate(
+          ParentChildrenCompanion.insert(
+            parentId: parentId,
+            childId: childId,
+            type: Value(type.name),
+            updatedAt: hlc,
+            updatedBy: changes.deviceId,
+          ),
+        );
     await changes.record('parent_child', '$parentId|$childId', 'upsert', {'type': type.name}, hlc);
   }
 
   Future<void> setParentType(String parentId, String childId, ParentType type) async {
     await db.transaction(() async {
       final hlc = changes.tick();
-      await (db.update(db.parentChildren)..where((t) => t.parentId.equals(parentId) & t.childId.equals(childId)))
-          .write(ParentChildrenCompanion(type: Value(type.name), updatedAt: Value(hlc), updatedBy: Value(changes.deviceId)));
+      await (db.update(db.parentChildren)..where((t) => t.parentId.equals(parentId) & t.childId.equals(childId))).write(
+        ParentChildrenCompanion(type: Value(type.name), updatedAt: Value(hlc), updatedBy: Value(changes.deviceId)),
+      );
       await changes.record('parent_child', '$parentId|$childId', 'upsert', {'type': type.name}, hlc);
     });
   }
@@ -195,8 +201,7 @@ class FamilyRepository {
     });
   }
 
-  Future<String> addPartnership(String a, String b,
-      {PartnershipStatus status = PartnershipStatus.married, FuzzyDate? start}) async {
+  Future<String> addPartnership(String a, String b, {PartnershipStatus status = PartnershipStatus.married, FuzzyDate? start}) async {
     final graph = await loadGraph();
     final err = GraphValidator(graph).checkPartnership(a, b);
     if (err != null) throw RelationValidationException(err);
@@ -204,20 +209,29 @@ class FamilyRepository {
     final order = graph.partnerships(a).length;
     await db.transaction(() async {
       final hlc = changes.tick();
-      await db.into(db.partnerships).insert(PartnershipsCompanion.insert(
-            id: id,
-            personA: a,
-            personB: b,
-            status: Value(status.name),
-            startYear: Value(start?.year),
-            startMonth: Value(start?.month),
-            startDay: Value(start?.day),
-            sortOrder: Value(order),
-            updatedAt: hlc,
-            updatedBy: changes.deviceId,
-          ));
-      await changes.record('partnership', id, 'upsert',
-          {'person_a': a, 'person_b': b, 'status': status.name, 'start': start?.toJson(), 'sort_order': order}, hlc);
+      await db
+          .into(db.partnerships)
+          .insert(
+            PartnershipsCompanion.insert(
+              id: id,
+              personA: a,
+              personB: b,
+              status: Value(status.name),
+              startYear: Value(start?.year),
+              startMonth: Value(start?.month),
+              startDay: Value(start?.day),
+              sortOrder: Value(order),
+              updatedAt: hlc,
+              updatedBy: changes.deviceId,
+            ),
+          );
+      await changes.record('partnership', id, 'upsert', {
+        'person_a': a,
+        'person_b': b,
+        'status': status.name,
+        'start': start?.toJson(),
+        'sort_order': order,
+      }, hlc);
     });
     return id;
   }
@@ -225,8 +239,9 @@ class FamilyRepository {
   Future<void> setPartnershipStatus(String id, PartnershipStatus status) async {
     await db.transaction(() async {
       final hlc = changes.tick();
-      await (db.update(db.partnerships)..where((t) => t.id.equals(id)))
-          .write(PartnershipsCompanion(status: Value(status.name), updatedAt: Value(hlc), updatedBy: Value(changes.deviceId)));
+      await (db.update(db.partnerships)..where((t) => t.id.equals(id))).write(
+        PartnershipsCompanion(status: Value(status.name), updatedAt: Value(hlc), updatedBy: Value(changes.deviceId)),
+      );
       await changes.record('partnership', id, 'upsert', {'status': status.name}, hlc);
     });
   }
@@ -260,13 +275,11 @@ class FamilyRepository {
         await _insertParent(aParents.first.parentId, b, ParentType.biological);
       } else {
         final hlc = changes.tick();
-        await db.into(db.siblingLinks).insertOnConflictUpdate(SiblingLinksCompanion.insert(
-              personA: a,
-              personB: b,
-              type: Value(type.name),
-              updatedAt: hlc,
-              updatedBy: changes.deviceId,
-            ));
+        await db
+            .into(db.siblingLinks)
+            .insertOnConflictUpdate(
+              SiblingLinksCompanion.insert(personA: a, personB: b, type: Value(type.name), updatedAt: hlc, updatedBy: changes.deviceId),
+            );
         await changes.record('sibling', '$a|$b', 'upsert', {'type': type.name}, hlc);
       }
     });
@@ -276,9 +289,9 @@ class FamilyRepository {
 
   Future<void> _deleteSibling(String a, String b) async {
     final hlc = changes.tick();
-    await (db.delete(db.siblingLinks)
-          ..where((t) => (t.personA.equals(a) & t.personB.equals(b)) | (t.personA.equals(b) & t.personB.equals(a))))
-        .go();
+    await (db.delete(
+      db.siblingLinks,
+    )..where((t) => (t.personA.equals(a) & t.personB.equals(b)) | (t.personA.equals(b) & t.personB.equals(a)))).go();
     await changes.record('sibling', '$a|$b', 'delete', const {}, hlc);
   }
 
@@ -297,13 +310,17 @@ class FamilyRepository {
         await (db.delete(db.relationOverrides)..where((t) => t.personId.equals(personId) & t.language.equals(language))).go();
         await changes.record('relation_override', '$personId|$language', 'delete', const {}, hlc);
       } else {
-        await db.into(db.relationOverrides).insertOnConflictUpdate(RelationOverridesCompanion.insert(
-              personId: personId,
-              language: language,
-              label: label.trim(),
-              updatedAt: hlc,
-              updatedBy: changes.deviceId,
-            ));
+        await db
+            .into(db.relationOverrides)
+            .insertOnConflictUpdate(
+              RelationOverridesCompanion.insert(
+                personId: personId,
+                language: language,
+                label: label.trim(),
+                updatedAt: hlc,
+                updatedBy: changes.deviceId,
+              ),
+            );
         await changes.record('relation_override', '$personId|$language', 'upsert', {'label': label.trim()}, hlc);
       }
     });
@@ -338,24 +355,30 @@ class FamilyRepository {
           b.insert(db.people, personCompanion(person, hlc: hlc, device: changes.deviceId, createdAt: now));
         }
         for (final e in parentChild) {
-          b.insert(db.parentChildren, ParentChildrenCompanion.insert(
-            parentId: ids[e.parentId]!,
-            childId: ids[e.childId]!,
-            type: Value(e.type.name),
-            updatedAt: hlc,
-            updatedBy: changes.deviceId,
-          ));
+          b.insert(
+            db.parentChildren,
+            ParentChildrenCompanion.insert(
+              parentId: ids[e.parentId]!,
+              childId: ids[e.childId]!,
+              type: Value(e.type.name),
+              updatedAt: hlc,
+              updatedBy: changes.deviceId,
+            ),
+          );
         }
         for (final p in partnerships) {
-          b.insert(db.partnerships, PartnershipsCompanion.insert(
-            id: uuidV7(),
-            personA: ids[p.personA]!,
-            personB: ids[p.personB]!,
-            status: Value(p.status.name),
-            sortOrder: Value(p.sortOrder),
-            updatedAt: hlc,
-            updatedBy: changes.deviceId,
-          ));
+          b.insert(
+            db.partnerships,
+            PartnershipsCompanion.insert(
+              id: uuidV7(),
+              personA: ids[p.personA]!,
+              personB: ids[p.personB]!,
+              status: Value(p.status.name),
+              sortOrder: Value(p.sortOrder),
+              updatedAt: hlc,
+              updatedBy: changes.deviceId,
+            ),
+          );
         }
       });
       await db.into(db.appMeta).insertOnConflictUpdate(AppMetaCompanion.insert(key: 'me_person_id', value: ids[meFixtureId]!));

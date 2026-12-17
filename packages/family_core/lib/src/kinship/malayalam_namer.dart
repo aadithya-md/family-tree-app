@@ -23,15 +23,11 @@ class KinshipTable {
       id: json['id'] as String,
       version: json['version'] as int,
       name: json['name'] as String,
-      terms: {
-        for (final e in raw.entries)
-          e.key: MlTerm((e.value as List)[0] as String, (e.value as List)[1] as String),
-      },
+      terms: {for (final e in raw.entries) e.key: MlTerm((e.value as List)[0] as String, (e.value as List)[1] as String)},
     );
   }
 
-  static final KinshipTable mlCentral =
-      KinshipTable.fromJson(jsonDecode(mlCentralTableJson) as Map<String, Object?>);
+  static final KinshipTable mlCentral = KinshipTable.fromJson(jsonDecode(mlCentralTableJson) as Map<String, Object?>);
 
   final String id;
   final int version;

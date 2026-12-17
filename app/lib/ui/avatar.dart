@@ -60,14 +60,14 @@ class SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 24, 12, 8),
-        child: Row(
-          children: [
-            Expanded(child: Text(text, style: Theme.of(context).textTheme.titleMedium)),
-            ?trailing,
-          ],
-        ),
-      );
+    padding: const EdgeInsets.fromLTRB(20, 24, 12, 8),
+    child: Row(
+      children: [
+        Expanded(child: Text(text, style: Theme.of(context).textTheme.titleMedium)),
+        ?trailing,
+      ],
+    ),
+  );
 }
 
 void showError(BuildContext context, Object e) {
