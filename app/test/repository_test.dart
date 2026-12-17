@@ -150,4 +150,28 @@ void main() {
     expect(tree.contains('1990'), isFalse);
     await dir.delete(recursive: true);
   });
+
+  test('friends are linked outside the family and survive a backup file', () async {
+    final dir = await Directory.systemTemp.createTemp('ft');
+    final storage = PhotoStorage(dir);
+    final me = await add('Aadi', Gender.male, me: true);
+    final friend = await add('Nikhil', Gender.male);
+    await repo.addFriend(me, friend, sinceYear: 2008);
+    expect(() => repo.addFriend(friend, me), throwsA(isA<RelationValidationException>()));
+    final g = await repo.loadGraph();
+    expect(KinshipEngine(g).relationsFrom(me).containsKey(friend), isFalse, reason: 'friends are not relatives');
+    expect(TreeLayoutEngine(g).layout(me).node(friend), isNull, reason: 'friends stay out of the tree');
+
+    final service = TreeFileService(db, storage);
+    final file = await service.export(dir, const TreeFileOptions(fullBackup: true, includePhotos: false));
+    await service.importReplacing(file);
+    final friends = await repo.watchFriends().first;
+    expect(friends.single.involves(me) && friends.single.involves(friend), isTrue);
+    expect(friends.single.sinceYear, 2008);
+
+    await repo.delete(friend);
+    await repo.purgeExpired(now: DateTime.now().add(const Duration(days: 31)));
+    expect(await repo.watchFriends().first, isEmpty);
+    await dir.delete(recursive: true);
+  });
 }

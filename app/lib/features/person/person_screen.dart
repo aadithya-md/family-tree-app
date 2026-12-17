@@ -213,6 +213,24 @@ class PersonScreen extends ConsumerWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/person/$id'),
             ),
+          SectionTitle(
+            'Friends',
+            trailing: TextButton(onPressed: () => context.push('/relate?anchor=$personId&kind=friend'), child: const Text('Add friend')),
+          ),
+          if (kin.friendsOf(personId).isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20),
+              child: Text('Friends aren’t part of the tree, but you can tag them in photos.', style: TextStyle(color: Palette.inkSoft)),
+            ),
+          for (final id in kin.friendsOf(personId).where((id) => kin.graph[id] != null))
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+              leading: PersonAvatar(person: kin.graph[id]!, side: kin.side(id), isMe: id == kin.viewerId),
+              title: Text(id == kin.viewerId ? '${kin.graph[id]!.displayName} (you)' : kin.graph[id]!.fullName),
+              subtitle: const Text('Friend'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/person/$id'),
+            ),
           SectionTitle('Photos with ${person.displayName}', trailing: Text('${photos.length} photos  ', style: t.bodySmall)),
           if (photos.isEmpty)
             const Padding(

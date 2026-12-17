@@ -2452,6 +2452,359 @@ class SiblingLinksCompanion extends UpdateCompanion<SiblingRow> {
   }
 }
 
+class $FriendshipsTable extends Friendships with TableInfo<$FriendshipsTable, FriendshipRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FriendshipsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedByMeta = const VerificationMeta('updatedBy');
+  @override
+  late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
+    'updated_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _personAMeta = const VerificationMeta('personA');
+  @override
+  late final GeneratedColumn<String> personA = GeneratedColumn<String>(
+    'person_a',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES people (id)'),
+  );
+  static const VerificationMeta _personBMeta = const VerificationMeta('personB');
+  @override
+  late final GeneratedColumn<String> personB = GeneratedColumn<String>(
+    'person_b',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES people (id)'),
+  );
+  static const VerificationMeta _sinceYearMeta = const VerificationMeta('sinceYear');
+  @override
+  late final GeneratedColumn<int> sinceYear = GeneratedColumn<int>(
+    'since_year',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [updatedAt, updatedBy, id, personA, personB, sinceYear];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'friendships';
+  @override
+  VerificationContext validateIntegrity(Insertable<FriendshipRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('updated_by')) {
+      context.handle(_updatedByMeta, updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta));
+    } else if (isInserting) {
+      context.missing(_updatedByMeta);
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('person_a')) {
+      context.handle(_personAMeta, personA.isAcceptableOrUnknown(data['person_a']!, _personAMeta));
+    } else if (isInserting) {
+      context.missing(_personAMeta);
+    }
+    if (data.containsKey('person_b')) {
+      context.handle(_personBMeta, personB.isAcceptableOrUnknown(data['person_b']!, _personBMeta));
+    } else if (isInserting) {
+      context.missing(_personBMeta);
+    }
+    if (data.containsKey('since_year')) {
+      context.handle(_sinceYearMeta, sinceYear.isAcceptableOrUnknown(data['since_year']!, _sinceYearMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FriendshipRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FriendshipRow(
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updated_at'])!,
+      updatedBy: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updated_by'])!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      personA: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}person_a'])!,
+      personB: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}person_b'])!,
+      sinceYear: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}since_year']),
+    );
+  }
+
+  @override
+  $FriendshipsTable createAlias(String alias) {
+    return $FriendshipsTable(attachedDatabase, alias);
+  }
+}
+
+class FriendshipRow extends DataClass implements Insertable<FriendshipRow> {
+  final String updatedAt;
+  final String updatedBy;
+  final String id;
+  final String personA;
+  final String personB;
+  final int? sinceYear;
+  const FriendshipRow({
+    required this.updatedAt,
+    required this.updatedBy,
+    required this.id,
+    required this.personA,
+    required this.personB,
+    this.sinceYear,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['updated_at'] = Variable<String>(updatedAt);
+    map['updated_by'] = Variable<String>(updatedBy);
+    map['id'] = Variable<String>(id);
+    map['person_a'] = Variable<String>(personA);
+    map['person_b'] = Variable<String>(personB);
+    if (!nullToAbsent || sinceYear != null) {
+      map['since_year'] = Variable<int>(sinceYear);
+    }
+    return map;
+  }
+
+  FriendshipsCompanion toCompanion(bool nullToAbsent) {
+    return FriendshipsCompanion(
+      updatedAt: Value(updatedAt),
+      updatedBy: Value(updatedBy),
+      id: Value(id),
+      personA: Value(personA),
+      personB: Value(personB),
+      sinceYear: sinceYear == null && nullToAbsent ? const Value.absent() : Value(sinceYear),
+    );
+  }
+
+  factory FriendshipRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FriendshipRow(
+      updatedAt: serializer.fromJson<String>(json['updatedAt']),
+      updatedBy: serializer.fromJson<String>(json['updatedBy']),
+      id: serializer.fromJson<String>(json['id']),
+      personA: serializer.fromJson<String>(json['personA']),
+      personB: serializer.fromJson<String>(json['personB']),
+      sinceYear: serializer.fromJson<int?>(json['sinceYear']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'updatedAt': serializer.toJson<String>(updatedAt),
+      'updatedBy': serializer.toJson<String>(updatedBy),
+      'id': serializer.toJson<String>(id),
+      'personA': serializer.toJson<String>(personA),
+      'personB': serializer.toJson<String>(personB),
+      'sinceYear': serializer.toJson<int?>(sinceYear),
+    };
+  }
+
+  FriendshipRow copyWith({
+    String? updatedAt,
+    String? updatedBy,
+    String? id,
+    String? personA,
+    String? personB,
+    Value<int?> sinceYear = const Value.absent(),
+  }) => FriendshipRow(
+    updatedAt: updatedAt ?? this.updatedAt,
+    updatedBy: updatedBy ?? this.updatedBy,
+    id: id ?? this.id,
+    personA: personA ?? this.personA,
+    personB: personB ?? this.personB,
+    sinceYear: sinceYear.present ? sinceYear.value : this.sinceYear,
+  );
+  FriendshipRow copyWithCompanion(FriendshipsCompanion data) {
+    return FriendshipRow(
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      updatedBy: data.updatedBy.present ? data.updatedBy.value : this.updatedBy,
+      id: data.id.present ? data.id.value : this.id,
+      personA: data.personA.present ? data.personA.value : this.personA,
+      personB: data.personB.present ? data.personB.value : this.personB,
+      sinceYear: data.sinceYear.present ? data.sinceYear.value : this.sinceYear,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FriendshipRow(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('updatedBy: $updatedBy, ')
+          ..write('id: $id, ')
+          ..write('personA: $personA, ')
+          ..write('personB: $personB, ')
+          ..write('sinceYear: $sinceYear')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(updatedAt, updatedBy, id, personA, personB, sinceYear);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FriendshipRow &&
+          other.updatedAt == this.updatedAt &&
+          other.updatedBy == this.updatedBy &&
+          other.id == this.id &&
+          other.personA == this.personA &&
+          other.personB == this.personB &&
+          other.sinceYear == this.sinceYear);
+}
+
+class FriendshipsCompanion extends UpdateCompanion<FriendshipRow> {
+  final Value<String> updatedAt;
+  final Value<String> updatedBy;
+  final Value<String> id;
+  final Value<String> personA;
+  final Value<String> personB;
+  final Value<int?> sinceYear;
+  final Value<int> rowid;
+  const FriendshipsCompanion({
+    this.updatedAt = const Value.absent(),
+    this.updatedBy = const Value.absent(),
+    this.id = const Value.absent(),
+    this.personA = const Value.absent(),
+    this.personB = const Value.absent(),
+    this.sinceYear = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FriendshipsCompanion.insert({
+    required String updatedAt,
+    required String updatedBy,
+    required String id,
+    required String personA,
+    required String personB,
+    this.sinceYear = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : updatedAt = Value(updatedAt),
+       updatedBy = Value(updatedBy),
+       id = Value(id),
+       personA = Value(personA),
+       personB = Value(personB);
+  static Insertable<FriendshipRow> custom({
+    Expression<String>? updatedAt,
+    Expression<String>? updatedBy,
+    Expression<String>? id,
+    Expression<String>? personA,
+    Expression<String>? personB,
+    Expression<int>? sinceYear,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (updatedBy != null) 'updated_by': updatedBy,
+      if (id != null) 'id': id,
+      if (personA != null) 'person_a': personA,
+      if (personB != null) 'person_b': personB,
+      if (sinceYear != null) 'since_year': sinceYear,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FriendshipsCompanion copyWith({
+    Value<String>? updatedAt,
+    Value<String>? updatedBy,
+    Value<String>? id,
+    Value<String>? personA,
+    Value<String>? personB,
+    Value<int?>? sinceYear,
+    Value<int>? rowid,
+  }) {
+    return FriendshipsCompanion(
+      updatedAt: updatedAt ?? this.updatedAt,
+      updatedBy: updatedBy ?? this.updatedBy,
+      id: id ?? this.id,
+      personA: personA ?? this.personA,
+      personB: personB ?? this.personB,
+      sinceYear: sinceYear ?? this.sinceYear,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<String>(updatedAt.value);
+    }
+    if (updatedBy.present) {
+      map['updated_by'] = Variable<String>(updatedBy.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (personA.present) {
+      map['person_a'] = Variable<String>(personA.value);
+    }
+    if (personB.present) {
+      map['person_b'] = Variable<String>(personB.value);
+    }
+    if (sinceYear.present) {
+      map['since_year'] = Variable<int>(sinceYear.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FriendshipsCompanion(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('updatedBy: $updatedBy, ')
+          ..write('id: $id, ')
+          ..write('personA: $personA, ')
+          ..write('personB: $personB, ')
+          ..write('sinceYear: $sinceYear, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -5019,6 +5372,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ParentChildrenTable parentChildren = $ParentChildrenTable(this);
   late final $PartnershipsTable partnerships = $PartnershipsTable(this);
   late final $SiblingLinksTable siblingLinks = $SiblingLinksTable(this);
+  late final $FriendshipsTable friendships = $FriendshipsTable(this);
   late final $PhotosTable photos = $PhotosTable(this);
   late final $AlbumsTable albums = $AlbumsTable(this);
   late final $AlbumPhotosTable albumPhotos = $AlbumPhotosTable(this);
@@ -5034,6 +5388,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     parentChildren,
     partnerships,
     siblingLinks,
+    friendships,
     photos,
     albums,
     albumPhotos,

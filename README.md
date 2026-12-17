@@ -51,6 +51,7 @@ After any schema change, bump `schemaVersion` and run `dart run drift_dev make-m
 - Validation: no loops, at most two birth parents, no partnership with a direct ancestor, no parent born after a child.
 - Derived relations in English and Malayalam (script with Latin underneath), elder/younger from dates or a manual sibling order, per-person “what you call them” override, descriptive fallback.
 - The auto-laid-out tree: couples as units, father’s side left, siblings in birth order, collapse with a “+n” badge, side filter, centre on me or on anyone, deceased shown by years in a softer style, one `CustomPainter` with viewport culling.
+- Friends: people linked outside the family. They never appear in the tree or change relation names, but show on profiles and in People, and can be tagged in photos.
 - Hide, delete with 30-day restore, purge on launch.
 - Photos: system picker import, hash-named storage with dedupe, thumbnails, EXIF dates, albums, on-device face detection, tag-a-face with same-day, same-album and co-tag suggestions, profile photos from face crops.
 - Backup file: Settings › Save a backup file writes a `.familytree` zip (everyone, with photos) and opens the share sheet; restore replaces the tree after a 7-day safety snapshot. Share the tree sends a copy with living people’s details hidden by default.

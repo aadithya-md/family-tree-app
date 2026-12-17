@@ -111,9 +111,13 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
               SliverToBoxAdapter(child: SectionTitle(generationTitle(g))),
               SliverList.list(children: [for (final p in groups[g]!) tile(p)]),
             ],
-            if (unlinked.isNotEmpty) ...[
+            if (unlinked.any((p) => kin.friendsOf(p.id).isNotEmpty)) ...[
+              const SliverToBoxAdapter(child: SectionTitle('Friends')),
+              SliverList.list(children: [for (final p in unlinked.where((p) => kin.friendsOf(p.id).isNotEmpty)) tile(p)]),
+            ],
+            if (unlinked.any((p) => kin.friendsOf(p.id).isEmpty)) ...[
               const SliverToBoxAdapter(child: SectionTitle('Not linked yet')),
-              SliverList.list(children: [for (final p in unlinked) tile(p)]),
+              SliverList.list(children: [for (final p in unlinked.where((p) => kin.friendsOf(p.id).isEmpty)) tile(p)]),
             ],
             if (people.isEmpty)
               const SliverToBoxAdapter(

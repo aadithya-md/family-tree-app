@@ -58,6 +58,7 @@ class TreeFileService {
     final pc = (await db.select(db.parentChildren).get()).where((e) => keep.contains(e.parentId) && keep.contains(e.childId));
     final ps = (await db.select(db.partnerships).get()).where((e) => keep.contains(e.personA) && keep.contains(e.personB));
     final sl = (await db.select(db.siblingLinks).get()).where((e) => keep.contains(e.personA) && keep.contains(e.personB));
+    final fr = (await db.select(db.friendships).get()).where((e) => keep.contains(e.personA) && keep.contains(e.personB));
     final photos = options.includePhotos ? await db.select(db.photos).get() : <PhotoRow>[];
     final photoIds = photos.map((r) => r.id).toSet();
     final faces = (await db.select(db.faces).get())
@@ -101,6 +102,7 @@ class TreeFileService {
       'parent_child': [for (final r in pc) r.toJson(serializer: const _Iso())],
       'partnerships': [for (final r in ps) r.toJson(serializer: const _Iso())],
       'siblings': [for (final r in sl) r.toJson(serializer: const _Iso())],
+      'friendships': [for (final r in fr) r.toJson(serializer: const _Iso())],
       'photos': [for (final r in photos) r.toJson(serializer: const _Iso())],
       'faces': [for (final r in faces) r.toJson(serializer: const _Iso())],
       'albums': [for (final r in albums) r.toJson(serializer: const _Iso())],
@@ -192,6 +194,7 @@ class TreeFileService {
         db.albums,
         db.photos,
         db.relationOverrides,
+        db.friendships,
         db.siblingLinks,
         db.partnerships,
         db.parentChildren,
@@ -205,6 +208,7 @@ class TreeFileService {
         b.insertAll(db.parentChildren, rows('parent_child').map((j) => ParentChildRow.fromJson(j, serializer: const _Iso())));
         b.insertAll(db.partnerships, rows('partnerships').map((j) => PartnershipRow.fromJson(j, serializer: const _Iso())));
         b.insertAll(db.siblingLinks, rows('siblings').map((j) => SiblingRow.fromJson(j, serializer: const _Iso())));
+        b.insertAll(db.friendships, rows('friendships').map((j) => FriendshipRow.fromJson(j, serializer: const _Iso())));
         b.insertAll(db.photos, rows('photos').map((j) => PhotoRow.fromJson(j, serializer: const _Iso())));
         b.insertAll(db.albums, rows('albums').map((j) => AlbumRow.fromJson(j, serializer: const _Iso())));
         b.insertAll(db.albumPhotos, rows('album_photos').map((j) => AlbumPhotoRow.fromJson(j, serializer: const _Iso())));

@@ -5,6 +5,17 @@ import 'change_recorder.dart';
 import 'database.dart';
 import 'mappers.dart';
 
+class FriendLink {
+  const FriendLink({required this.id, required this.personA, required this.personB, this.sinceYear});
+  final String id;
+  final String personA;
+  final String personB;
+  final int? sinceYear;
+
+  String other(String personId) => personId == personA ? personB : personA;
+  bool involves(String personId) => personA == personId || personB == personId;
+}
+
 class RelationValidationException implements Exception {
   RelationValidationException(this.error);
   final ValidationError error;
@@ -132,6 +143,7 @@ class FamilyRepository {
       await (db.delete(db.parentChildren)..where((t) => t.parentId.equals(id) | t.childId.equals(id))).go();
       await (db.delete(db.partnerships)..where((t) => t.personA.equals(id) | t.personB.equals(id))).go();
       await (db.delete(db.siblingLinks)..where((t) => t.personA.equals(id) | t.personB.equals(id))).go();
+      await (db.delete(db.friendships)..where((t) => t.personA.equals(id) | t.personB.equals(id))).go();
       await (db.delete(db.relationOverrides)..where((t) => t.personId.equals(id))).go();
       await (db.update(db.faces)..where((t) => t.personId.equals(id))).write(
         FacesCompanion(
@@ -295,6 +307,47 @@ class FamilyRepository {
     await changes.record('sibling', '$a|$b', 'delete', const {}, hlc);
   }
 
+  // ---- Friends -------------------------------------------------------------------------------
+
+  Stream<List<FriendLink>> watchFriends() => db
+      .select(db.friendships)
+      .watch()
+      .map((rows) => [for (final r in rows) FriendLink(id: r.id, personA: r.personA, personB: r.personB, sinceYear: r.sinceYear)]);
+
+  Future<String> addFriend(String a, String b, {int? sinceYear}) async {
+    if (a == b) throw RelationValidationException(const ValidationError('A person can’t be their own friend.'));
+    final existing = await (db.select(
+      db.friendships,
+    )..where((t) => (t.personA.equals(a) & t.personB.equals(b)) | (t.personA.equals(b) & t.personB.equals(a)))).get();
+    if (existing.isNotEmpty) throw RelationValidationException(const ValidationError('They are already friends.'));
+    final id = uuidV7();
+    await db.transaction(() async {
+      final hlc = changes.tick();
+      await db
+          .into(db.friendships)
+          .insert(
+            FriendshipsCompanion.insert(
+              id: id,
+              personA: a,
+              personB: b,
+              sinceYear: Value(sinceYear),
+              updatedAt: hlc,
+              updatedBy: changes.deviceId,
+            ),
+          );
+      await changes.record('friendship', id, 'upsert', {'person_a': a, 'person_b': b, 'since_year': sinceYear}, hlc);
+    });
+    return id;
+  }
+
+  Future<void> removeFriend(String id) async {
+    await db.transaction(() async {
+      final hlc = changes.tick();
+      await (db.delete(db.friendships)..where((t) => t.id.equals(id))).go();
+      await changes.record('friendship', id, 'delete', const {}, hlc);
+    });
+  }
+
   /// Saves a manual elder-to-younger order for siblings whose dates cannot decide it.
   Future<void> setBirthOrder(List<String> idsEldestFirst) async {
     for (var i = 0; i < idsEldestFirst.length; i++) {
@@ -335,7 +388,15 @@ class FamilyRepository {
   }) async {
     final ids = {for (final p in people) p.id: uuidV7()};
     await db.transaction(() async {
-      for (final t in <TableInfo>[db.faces, db.relationOverrides, db.siblingLinks, db.partnerships, db.parentChildren, db.people]) {
+      for (final t in <TableInfo>[
+        db.faces,
+        db.relationOverrides,
+        db.friendships,
+        db.siblingLinks,
+        db.partnerships,
+        db.parentChildren,
+        db.people,
+      ]) {
         await db.delete(t).go();
       }
       final hlc = changes.tick();

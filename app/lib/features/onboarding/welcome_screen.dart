@@ -64,36 +64,47 @@ class WelcomeScreen extends ConsumerWidget {
     );
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const AppLogo(size: 72),
-              const SizedBox(height: 28),
-              const Text(
-                'Welcome',
-                style: TextStyle(color: Palette.green, fontWeight: FontWeight.w600),
+        child: LayoutBuilder(
+          // Scrolls on short screens; on tall ones the buttons sit at the bottom.
+          builder: (context, c) => SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: c.maxHeight - 56),
+              child: IntrinsicHeight(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const AppLogo(size: 72),
+                    const SizedBox(height: 28),
+                    const Text(
+                      'Welcome',
+                      style: TextStyle(color: Palette.green, fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 8),
+                    Text('Start your family tree', style: t.headlineMedium?.copyWith(fontSize: 34)),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Add yourself first, then your parents. The tree grows from you.',
+                      style: t.bodyLarge?.copyWith(color: Palette.inkSoft),
+                    ),
+                    const SizedBox(height: 32),
+                    step(1, 'Add yourself, with a photo if you like'),
+                    step(2, 'Add your parents, partner and children'),
+                    step(3, 'Tag family photos as you go'),
+                    const Spacer(),
+                    FilledButton(onPressed: () => context.push('/welcome/you'), child: const Text('Start with me')),
+                    const SizedBox(height: 12),
+                    OutlinedButton(onPressed: () => _restore(context, ref), child: const Text('Restore from a backup file')),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Everything stays on this phone. You can save a backup file at any time.',
+                      textAlign: TextAlign.center,
+                      style: t.bodySmall,
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 8),
-              Text('Start your family tree', style: t.headlineMedium?.copyWith(fontSize: 34)),
-              const SizedBox(height: 12),
-              Text('Add yourself first, then your parents. The tree grows from you.', style: t.bodyLarge?.copyWith(color: Palette.inkSoft)),
-              const SizedBox(height: 32),
-              step(1, 'Add yourself, with a photo if you like'),
-              step(2, 'Add your parents, partner and children'),
-              step(3, 'Tag family photos as you go'),
-              const Spacer(),
-              FilledButton(onPressed: () => context.push('/welcome/you'), child: const Text('Start with me')),
-              const SizedBox(height: 12),
-              OutlinedButton(onPressed: () => _restore(context, ref), child: const Text('Restore from a backup file')),
-              const SizedBox(height: 16),
-              Text(
-                'Everything stays on this phone. You can save a backup file at any time.',
-                textAlign: TextAlign.center,
-                style: t.bodySmall,
-              ),
-            ],
+            ),
           ),
         ),
       ),
