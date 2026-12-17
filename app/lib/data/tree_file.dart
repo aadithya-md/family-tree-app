@@ -243,7 +243,14 @@ class TreeFileService {
     }
   }
 
-  Map<String, Object?> _fillPerson(Map<String, Object?> j) => {'middleName': '', 'birthPlace': '', 'phone': '', 'notes': '', ...j};
+  Map<String, Object?> _fillPerson(Map<String, Object?> j) => {
+    'nameInitials': '',
+    'middleName': '',
+    'birthPlace': '',
+    'phone': '',
+    'notes': '',
+    ...j,
+  };
 }
 
 extension on PersonRow {

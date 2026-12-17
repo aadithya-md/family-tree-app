@@ -16,6 +16,7 @@ class Person {
   const Person({
     required this.id,
     required this.givenName,
+    this.nameInitials = '',
     this.middleName = '',
     this.familyName = '',
     this.nickname = '',
@@ -35,6 +36,9 @@ class Person {
 
   final String id;
   final String givenName;
+
+  /// Initials written before the given name, as in Kerala names such as “K Thomas”.
+  final String nameInitials;
   final String middleName;
   final String familyName;
   final String nickname;
@@ -51,7 +55,7 @@ class Person {
   final PersonStatus status;
   final DateTime? deletedAt;
 
-  String get fullName => [givenName, middleName, familyName].where((s) => s.isNotEmpty).join(' ');
+  String get fullName => [nameInitials, givenName, middleName, familyName].where((s) => s.isNotEmpty).join(' ');
 
   String get displayName => nickname.isNotEmpty ? nickname : givenName;
 
@@ -81,6 +85,7 @@ class Person {
 
   Person copyWith({
     String? givenName,
+    String? nameInitials,
     String? middleName,
     String? familyName,
     String? nickname,
@@ -99,6 +104,7 @@ class Person {
   }) => Person(
     id: id,
     givenName: givenName ?? this.givenName,
+    nameInitials: nameInitials ?? this.nameInitials,
     middleName: middleName ?? this.middleName,
     familyName: familyName ?? this.familyName,
     nickname: nickname ?? this.nickname,

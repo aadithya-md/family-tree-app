@@ -24,6 +24,7 @@ class EditPersonScreen extends ConsumerStatefulWidget {
 class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
   Person? _p;
   final _first = TextEditingController();
+  final _initials = TextEditingController();
   final _middle = TextEditingController();
   final _last = TextEditingController();
   final _nick = TextEditingController();
@@ -36,7 +37,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
 
   @override
   void dispose() {
-    for (final c in [_first, _middle, _last, _nick, _birthPlace, _deathPlace, _phone, _notes, _override]) {
+    for (final c in [_initials, _first, _middle, _last, _nick, _birthPlace, _deathPlace, _phone, _notes, _override]) {
       c.dispose();
     }
     super.dispose();
@@ -45,6 +46,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
   void _init(Person p, String? override) {
     _p = p;
     _first.text = p.givenName;
+    _initials.text = p.nameInitials;
     _middle.text = p.middleName;
     _last.text = p.familyName;
     _nick.text = p.nickname;
@@ -61,6 +63,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
     if (_first.text.trim().isEmpty) return;
     final updated = p.copyWith(
       givenName: _first.text.trim(),
+      nameInitials: _initials.text.trim(),
       middleName: _middle.text.trim(),
       familyName: _last.text.trim(),
       nickname: _nick.text.trim(),
@@ -154,6 +157,12 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
           ),
           const SectionHeader('Name'),
           TextField(
+            controller: _initials,
+            decoration: const InputDecoration(labelText: 'Initials (optional)', helperText: 'Written before the name, such as M or K P'),
+            textCapitalization: TextCapitalization.characters,
+          ),
+          const SizedBox(height: 12),
+          TextField(
             controller: _first,
             decoration: const InputDecoration(labelText: 'First name'),
             textCapitalization: TextCapitalization.words,
@@ -168,7 +177,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
           const SizedBox(height: 12),
           TextField(
             controller: _last,
-            decoration: const InputDecoration(labelText: 'Last name or initials'),
+            decoration: const InputDecoration(labelText: 'Last name (optional)'),
             textCapitalization: TextCapitalization.words,
           ),
           const SizedBox(height: 12),

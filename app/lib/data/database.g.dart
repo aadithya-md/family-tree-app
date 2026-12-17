@@ -44,6 +44,16 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _nameInitialsMeta = const VerificationMeta('nameInitials');
+  @override
+  late final GeneratedColumn<String> nameInitials = GeneratedColumn<String>(
+    'name_initials',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _middleNameMeta = const VerificationMeta('middleName');
   @override
   late final GeneratedColumn<String> middleName = GeneratedColumn<String>(
@@ -294,6 +304,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     updatedBy,
     id,
     givenName,
+    nameInitials,
     middleName,
     familyName,
     nickname,
@@ -349,6 +360,9 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
       context.handle(_givenNameMeta, givenName.isAcceptableOrUnknown(data['given_name']!, _givenNameMeta));
     } else if (isInserting) {
       context.missing(_givenNameMeta);
+    }
+    if (data.containsKey('name_initials')) {
+      context.handle(_nameInitialsMeta, nameInitials.isAcceptableOrUnknown(data['name_initials']!, _nameInitialsMeta));
     }
     if (data.containsKey('middle_name')) {
       context.handle(_middleNameMeta, middleName.isAcceptableOrUnknown(data['middle_name']!, _middleNameMeta));
@@ -443,6 +457,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
       updatedBy: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updated_by'])!,
       id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       givenName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}given_name'])!,
+      nameInitials: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name_initials'])!,
       middleName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}middle_name'])!,
       familyName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}family_name'])!,
       nickname: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}nickname'])!,
@@ -483,6 +498,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
   final String updatedBy;
   final String id;
   final String givenName;
+  final String nameInitials;
   final String middleName;
   final String familyName;
   final String nickname;
@@ -514,6 +530,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     required this.updatedBy,
     required this.id,
     required this.givenName,
+    required this.nameInitials,
     required this.middleName,
     required this.familyName,
     required this.nickname,
@@ -548,6 +565,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     map['updated_by'] = Variable<String>(updatedBy);
     map['id'] = Variable<String>(id);
     map['given_name'] = Variable<String>(givenName);
+    map['name_initials'] = Variable<String>(nameInitials);
     map['middle_name'] = Variable<String>(middleName);
     map['family_name'] = Variable<String>(familyName);
     map['nickname'] = Variable<String>(nickname);
@@ -613,6 +631,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       updatedBy: Value(updatedBy),
       id: Value(id),
       givenName: Value(givenName),
+      nameInitials: Value(nameInitials),
       middleName: Value(middleName),
       familyName: Value(familyName),
       nickname: Value(nickname),
@@ -649,6 +668,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       updatedBy: serializer.fromJson<String>(json['updatedBy']),
       id: serializer.fromJson<String>(json['id']),
       givenName: serializer.fromJson<String>(json['givenName']),
+      nameInitials: serializer.fromJson<String>(json['nameInitials']),
       middleName: serializer.fromJson<String>(json['middleName']),
       familyName: serializer.fromJson<String>(json['familyName']),
       nickname: serializer.fromJson<String>(json['nickname']),
@@ -685,6 +705,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       'updatedBy': serializer.toJson<String>(updatedBy),
       'id': serializer.toJson<String>(id),
       'givenName': serializer.toJson<String>(givenName),
+      'nameInitials': serializer.toJson<String>(nameInitials),
       'middleName': serializer.toJson<String>(middleName),
       'familyName': serializer.toJson<String>(familyName),
       'nickname': serializer.toJson<String>(nickname),
@@ -719,6 +740,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     String? updatedBy,
     String? id,
     String? givenName,
+    String? nameInitials,
     String? middleName,
     String? familyName,
     String? nickname,
@@ -750,6 +772,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     updatedBy: updatedBy ?? this.updatedBy,
     id: id ?? this.id,
     givenName: givenName ?? this.givenName,
+    nameInitials: nameInitials ?? this.nameInitials,
     middleName: middleName ?? this.middleName,
     familyName: familyName ?? this.familyName,
     nickname: nickname ?? this.nickname,
@@ -783,6 +806,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       updatedBy: data.updatedBy.present ? data.updatedBy.value : this.updatedBy,
       id: data.id.present ? data.id.value : this.id,
       givenName: data.givenName.present ? data.givenName.value : this.givenName,
+      nameInitials: data.nameInitials.present ? data.nameInitials.value : this.nameInitials,
       middleName: data.middleName.present ? data.middleName.value : this.middleName,
       familyName: data.familyName.present ? data.familyName.value : this.familyName,
       nickname: data.nickname.present ? data.nickname.value : this.nickname,
@@ -819,6 +843,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
           ..write('updatedBy: $updatedBy, ')
           ..write('id: $id, ')
           ..write('givenName: $givenName, ')
+          ..write('nameInitials: $nameInitials, ')
           ..write('middleName: $middleName, ')
           ..write('familyName: $familyName, ')
           ..write('nickname: $nickname, ')
@@ -855,6 +880,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     updatedBy,
     id,
     givenName,
+    nameInitials,
     middleName,
     familyName,
     nickname,
@@ -890,6 +916,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
           other.updatedBy == this.updatedBy &&
           other.id == this.id &&
           other.givenName == this.givenName &&
+          other.nameInitials == this.nameInitials &&
           other.middleName == this.middleName &&
           other.familyName == this.familyName &&
           other.nickname == this.nickname &&
@@ -923,6 +950,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
   final Value<String> updatedBy;
   final Value<String> id;
   final Value<String> givenName;
+  final Value<String> nameInitials;
   final Value<String> middleName;
   final Value<String> familyName;
   final Value<String> nickname;
@@ -955,6 +983,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
     this.updatedBy = const Value.absent(),
     this.id = const Value.absent(),
     this.givenName = const Value.absent(),
+    this.nameInitials = const Value.absent(),
     this.middleName = const Value.absent(),
     this.familyName = const Value.absent(),
     this.nickname = const Value.absent(),
@@ -988,6 +1017,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
     required String updatedBy,
     required String id,
     required String givenName,
+    this.nameInitials = const Value.absent(),
     this.middleName = const Value.absent(),
     this.familyName = const Value.absent(),
     this.nickname = const Value.absent(),
@@ -1025,6 +1055,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
     Expression<String>? updatedBy,
     Expression<String>? id,
     Expression<String>? givenName,
+    Expression<String>? nameInitials,
     Expression<String>? middleName,
     Expression<String>? familyName,
     Expression<String>? nickname,
@@ -1058,6 +1089,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
       if (updatedBy != null) 'updated_by': updatedBy,
       if (id != null) 'id': id,
       if (givenName != null) 'given_name': givenName,
+      if (nameInitials != null) 'name_initials': nameInitials,
       if (middleName != null) 'middle_name': middleName,
       if (familyName != null) 'family_name': familyName,
       if (nickname != null) 'nickname': nickname,
@@ -1093,6 +1125,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
     Value<String>? updatedBy,
     Value<String>? id,
     Value<String>? givenName,
+    Value<String>? nameInitials,
     Value<String>? middleName,
     Value<String>? familyName,
     Value<String>? nickname,
@@ -1126,6 +1159,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
       updatedBy: updatedBy ?? this.updatedBy,
       id: id ?? this.id,
       givenName: givenName ?? this.givenName,
+      nameInitials: nameInitials ?? this.nameInitials,
       middleName: middleName ?? this.middleName,
       familyName: familyName ?? this.familyName,
       nickname: nickname ?? this.nickname,
@@ -1170,6 +1204,9 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
     }
     if (givenName.present) {
       map['given_name'] = Variable<String>(givenName.value);
+    }
+    if (nameInitials.present) {
+      map['name_initials'] = Variable<String>(nameInitials.value);
     }
     if (middleName.present) {
       map['middle_name'] = Variable<String>(middleName.value);
@@ -1262,6 +1299,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
           ..write('updatedBy: $updatedBy, ')
           ..write('id: $id, ')
           ..write('givenName: $givenName, ')
+          ..write('nameInitials: $nameInitials, ')
           ..write('middleName: $middleName, ')
           ..write('familyName: $familyName, ')
           ..write('nickname: $nickname, ')

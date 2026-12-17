@@ -7,8 +7,7 @@ enum GedcomVersion { v7, v551 }
 /// Writes GEDCOM 7.0 (or 5.5.1 for older apps). Couples and their children become FAM records,
 /// adopted and step links use PEDI, and fuzzy dates map onto ABT, BEF, AFT and BET … AND.
 class GedcomWriter {
-  GedcomWriter(this.graph, {this.version = GedcomVersion.v7, this.hideLivingDetails = true, DateTime? now})
-    : now = now ?? DateTime.now();
+  GedcomWriter(this.graph, {this.version = GedcomVersion.v7, this.hideLivingDetails = true, DateTime? now}) : now = now ?? DateTime.now();
 
   final FamilyGraph graph;
   final GedcomVersion version;
@@ -88,9 +87,10 @@ class GedcomWriter {
       final hide = hideLivingDetails && p.isProbablyLiving(now);
       line(0, '${indi[p.id]} INDI');
       final given = [p.givenName, p.middleName].where((s) => s.isNotEmpty).join(' ');
-      line(1, 'NAME', '$given /${p.familyName}/');
+      line(1, 'NAME', '${[p.nameInitials, given].where((s) => s.isNotEmpty).join(' ')} /${p.familyName}/');
       if (given.isNotEmpty) line(2, 'GIVN', given);
       if (p.familyName.isNotEmpty) line(2, 'SURN', p.familyName);
+      if (p.nameInitials.isNotEmpty) line(2, 'NPFX', p.nameInitials);
       if (p.nickname.isNotEmpty) line(2, 'NICK', p.nickname);
       line(1, 'SEX', switch (p.gender) {
         Gender.male => 'M',

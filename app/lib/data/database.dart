@@ -3,6 +3,14 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 part 'database.g.dart';
 
+/// “K Thomas” → (“K”, “Thomas”); “K. P. Ravi” → (“K. P.”, “Ravi”). Null when there are no
+/// leading single-letter initials or nothing follows them.
+(String, String)? splitLeadingInitials(String name) {
+  final m = RegExp(r'^((?:[A-Za-z]\.?\s+)+)(\S.*)$').firstMatch(name.trim());
+  if (m == null) return null;
+  return (m.group(1)!.trim(), m.group(2)!.trim());
+}
+
 /// Columns every syncable row carries: a hybrid logical clock value and the writing device.
 mixin SyncColumns on Table {
   TextColumn get updatedAt => text()();
@@ -13,6 +21,7 @@ mixin SyncColumns on Table {
 class People extends Table with SyncColumns {
   TextColumn get id => text()();
   TextColumn get givenName => text()();
+  TextColumn get nameInitials => text().withDefault(const Constant(''))();
   TextColumn get middleName => text().withDefault(const Constant(''))();
   TextColumn get familyName => text().withDefault(const Constant(''))();
   TextColumn get nickname => text().withDefault(const Constant(''))();
@@ -236,7 +245,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(driftDatabase(name: fileName));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -248,16 +257,33 @@ class AppDatabase extends _$AppDatabase {
       await customStatement('CREATE INDEX idx_changes_pushed ON change_log(pushed)');
     },
     onUpgrade: (m, from, to) async {
-      if (from < 3) await m.createTable(friendships);
-      if (from < 4) {
-        await m.createTable(fieldClocks);
-        await m.createTable(tombstones);
-        await m.createTable(appliedFiles);
-      }
-      if (from < 2) {
-        await m.addColumn(people, people.middleName);
-        // v1 left an empty box behind when a manual tag was removed.
-        await customStatement("DELETE FROM faces WHERE source = 'manual' AND person_id IS NULL");
+      // One step per version, so an upgrade to any version lands on exactly that schema.
+      for (var v = from + 1; v <= to; v++) {
+        switch (v) {
+          case 2:
+            await m.addColumn(people, people.middleName);
+            // v1 left an empty box behind when a manual tag was removed.
+            await customStatement("DELETE FROM faces WHERE source = 'manual' AND person_id IS NULL");
+          case 3:
+            await m.createTable(friendships);
+          case 4:
+            await m.createTable(fieldClocks);
+            await m.createTable(tombstones);
+            await m.createTable(appliedFiles);
+          case 5:
+            await m.addColumn(people, people.nameInitials);
+            // Names typed as “K Thomas” before this field existed: move the leading initials out.
+            final rows = await customSelect('SELECT id, given_name FROM people').get();
+            for (final r in rows) {
+              final split = splitLeadingInitials(r.read<String>('given_name'));
+              if (split == null) continue;
+              await customStatement('UPDATE people SET name_initials = ?, given_name = ? WHERE id = ?', [
+                split.$1,
+                split.$2,
+                r.read<String>('id'),
+              ]);
+            }
+        }
       }
     },
     beforeOpen: (details) async {
