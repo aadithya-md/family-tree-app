@@ -28,6 +28,7 @@ class PhotoScreen extends ConsumerStatefulWidget {
 class _PhotoScreenState extends ConsumerState<PhotoScreen> {
   bool _showTags = true;
   bool _zoomed = false;
+  int _pointersOnPhoto = 0;
   final _zoom = TransformationController();
 
   @override
@@ -186,6 +187,8 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
         ],
       ),
       body: ListView(
+        // A second finger on the photo is a pinch, so the list must not take the gesture as a scroll.
+        physics: _pointersOnPhoto >= 2 || _zoomed ? const NeverScrollableScrollPhysics() : null,
         padding: const EdgeInsets.only(bottom: 32),
         children: [
           Padding(
@@ -204,34 +207,41 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
             child: LayoutBuilder(
               builder: (context, c) {
                 // Boxes and labels live inside the zoomed child, so they stay on the faces.
-                return InteractiveViewer(
-                  transformationController: _zoom,
-                  minScale: 1,
-                  maxScale: 6,
-                  panEnabled: _zoomed,
-                  clipBehavior: Clip.hardEdge,
-                  onInteractionEnd: (_) => setState(() => _zoomed = _zoom.value.getMaxScaleOnAxis() > 1.01),
-                  child: SizedBox(
-                    width: c.maxWidth,
-                    height: c.maxHeight,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Positioned.fill(child: Image.file(File(storage.originalPath(photo.fileName)), fit: BoxFit.cover, cacheWidth: 2400)),
-                        if (_showTags)
-                          for (final f in faces.where((f) => f.source != 'manual'))
-                            Positioned(
-                              left: f.boxX * c.maxWidth,
-                              top: f.boxY * c.maxHeight,
-                              child: _FaceBox(
-                                width: f.boxW * c.maxWidth,
-                                height: f.boxH * c.maxHeight,
-                                label: f.personId == null ? 'Who is this?' : (kin.graph[f.personId!]?.displayName ?? '?'),
-                                untagged: f.personId == null,
-                                onTap: () => _tag(f, inPhoto),
+                return Listener(
+                  onPointerDown: (_) => setState(() => _pointersOnPhoto++),
+                  onPointerUp: (_) => setState(() => _pointersOnPhoto = (_pointersOnPhoto - 1).clamp(0, 10)),
+                  onPointerCancel: (_) => setState(() => _pointersOnPhoto = (_pointersOnPhoto - 1).clamp(0, 10)),
+                  child: InteractiveViewer(
+                    transformationController: _zoom,
+                    minScale: 1,
+                    maxScale: 6,
+                    panEnabled: _zoomed,
+                    clipBehavior: Clip.hardEdge,
+                    onInteractionEnd: (_) => setState(() => _zoomed = _zoom.value.getMaxScaleOnAxis() > 1.01),
+                    child: SizedBox(
+                      width: c.maxWidth,
+                      height: c.maxHeight,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Positioned.fill(
+                            child: Image.file(File(storage.originalPath(photo.fileName)), fit: BoxFit.cover, cacheWidth: 2400),
+                          ),
+                          if (_showTags)
+                            for (final f in faces.where((f) => f.source != 'manual'))
+                              Positioned(
+                                left: f.boxX * c.maxWidth,
+                                top: f.boxY * c.maxHeight,
+                                child: _FaceBox(
+                                  width: f.boxW * c.maxWidth,
+                                  height: f.boxH * c.maxHeight,
+                                  label: f.personId == null ? 'Who is this?' : (kin.graph[f.personId!]?.displayName ?? '?'),
+                                  untagged: f.personId == null,
+                                  onTap: () => _tag(f, inPhoto),
+                                ),
                               ),
-                            ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 );
