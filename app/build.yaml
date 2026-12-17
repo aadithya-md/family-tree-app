@@ -1,0 +1,9 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          generate_manager: false
+          databases:
+            default: lib/data/database.dart
+          schema_dir: drift_schemas/

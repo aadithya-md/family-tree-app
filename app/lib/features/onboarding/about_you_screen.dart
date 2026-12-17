@@ -1,0 +1,118 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart' show OrderingTerm;
+import 'package:family_core/family_core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../../app/providers.dart';
+import '../../ui/avatar.dart';
+import '../../ui/fields.dart';
+import '../../ui/theme.dart';
+
+class AboutYouScreen extends ConsumerStatefulWidget {
+  const AboutYouScreen({super.key});
+
+  @override
+  ConsumerState<AboutYouScreen> createState() => _AboutYouScreenState();
+}
+
+class _AboutYouScreenState extends ConsumerState<AboutYouScreen> {
+  final _first = TextEditingController();
+  final _last = TextEditingController();
+  Gender _gender = Gender.unknown;
+  FuzzyDate? _birth;
+  String? _photoPath;
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _first.dispose();
+    _last.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickPhoto() async {
+    final x = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (x != null) setState(() => _photoPath = x.path);
+  }
+
+  Future<void> _continue() async {
+    if (_first.text.trim().isEmpty) return;
+    setState(() => _saving = true);
+    try {
+      final repo = ref.read(familyRepositoryProvider);
+      final id = await repo.createPerson(
+        Person(id: '', givenName: _first.text, familyName: _last.text, gender: _gender, birth: _birth, living: Living.yes),
+        asMe: true,
+      );
+      if (_photoPath != null) {
+        final photos = ref.read(photoRepositoryProvider);
+        final ids = await photos.importFiles([_photoPath!]);
+        if (ids.isNotEmpty) {
+          final db = ref.read(databaseProvider);
+          final faces = await (db.select(db.faces)
+                ..where((t) => t.photoId.equals(ids.first))
+                ..orderBy([(t) => OrderingTerm.desc(t.boxW)]))
+              .get();
+          final faceId = faces.isNotEmpty ? faces.first.id : await photos.addManualTag(ids.first, id);
+          await photos.tagFace(faceId, id);
+          await photos.setProfileFace(id, faceId);
+        }
+      }
+      if (mounted) context.go('/tree');
+    } catch (e) {
+      if (mounted) showError(context, e);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Scaffold(
+      appBar: AppBar(title: const Text('About you')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        children: [
+          Text('Let’s start with you', style: t.headlineSmall),
+          const SizedBox(height: 6),
+          Text('You’ll be the centre of the tree. Only your name is needed now.', style: t.bodyMedium?.copyWith(color: Palette.inkSoft)),
+          const SizedBox(height: 20),
+          Card(
+            child: ListTile(
+              contentPadding: const EdgeInsets.all(12),
+              leading: CircleAvatar(
+                radius: 28,
+                backgroundColor: Palette.greenTint,
+                backgroundImage: _photoPath == null ? null : FileImage(File(_photoPath!)),
+                child: _photoPath == null ? const Icon(Icons.add_a_photo_outlined, color: Palette.green) : null,
+              ),
+              title: const Text('Your photo', style: TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: const Text('Add a photo so relatives recognise you. You can do this later.'),
+              onTap: _pickPhoto,
+            ),
+          ),
+          const SizedBox(height: 20),
+          TextField(controller: _first, decoration: const InputDecoration(labelText: 'First name'), textCapitalization: TextCapitalization.words, onChanged: (_) => setState(() {})),
+          const SizedBox(height: 12),
+          TextField(controller: _last, decoration: const InputDecoration(labelText: 'Last name'), textCapitalization: TextCapitalization.words),
+          const SizedBox(height: 16),
+          const Text('Gender', style: TextStyle(fontSize: 13, color: Palette.inkSoft)),
+          const SizedBox(height: 6),
+          GenderPicker(value: _gender, onChanged: (g) => setState(() => _gender = g)),
+          const SizedBox(height: 16),
+          FuzzyDateField(label: 'Date of birth (optional)', value: _birth, onChanged: (d) => setState(() => _birth = d), showCertainty: false),
+          const SizedBox(height: 28),
+          FilledButton(
+            onPressed: _first.text.trim().isEmpty || _saving ? null : _continue,
+            child: _saving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('Continue'),
+          ),
+        ],
+      ),
+    );
+  }
+}

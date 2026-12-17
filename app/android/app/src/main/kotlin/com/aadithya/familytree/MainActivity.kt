@@ -1,4 +1,4 @@
-package com.aadithya.familytree.family_tree
+package com.aadithya.familytree
 
 import io.flutter.embedding.android.FlutterActivity
 
