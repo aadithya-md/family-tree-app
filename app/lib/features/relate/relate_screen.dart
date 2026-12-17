@@ -12,7 +12,7 @@ import '../../ui/theme.dart';
 enum RelateKind { parent, child, spouse, sibling, friend }
 
 class RelateScreen extends ConsumerStatefulWidget {
-  const RelateScreen({super.key, required this.anchorId, this.preset, this.existingId});
+  const RelateScreen({super.key, required this.anchorId, this.preset, this.existingId, this.becomeMe = false});
 
   final String anchorId;
 
@@ -21,6 +21,9 @@ class RelateScreen extends ConsumerStatefulWidget {
 
   /// Link someone already in the tree, for example a person added from a photo tag.
   final String? existingId;
+
+  /// The new person is the one using this phone, joining a tree someone shared.
+  final bool becomeMe;
 
   @override
   ConsumerState<RelateScreen> createState() => _RelateScreenState();
@@ -207,6 +210,11 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
           await repo.addSibling(anchor, targetId, type: SiblingType.values.byName(_subtype));
         case RelateKind.friend:
           await repo.addFriend(anchor, targetId, sinceYear: _marriedSince);
+      }
+      if (widget.becomeMe && createdId != null) {
+        await repo.setMe(createdId);
+        if (mounted) context.go('/tree');
+        return;
       }
       if (mounted) context.pop();
     } on RelationValidationException catch (e) {

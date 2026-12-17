@@ -11,6 +11,7 @@ import '../../ui/theme.dart';
 import '../settings/settings_screen.dart' show pickTreeFile;
 import '../../sync/drive_store.dart' show driveConfigured;
 import '../settings/backup_screen.dart' show connectDrive;
+import '../../app/router.dart';
 
 class WelcomeScreen extends ConsumerWidget {
   const WelcomeScreen({super.key});
@@ -38,7 +39,8 @@ class WelcomeScreen extends ConsumerWidget {
       );
       if (ok != true) return;
       await service.importReplacing(File(path));
-      if (context.mounted) context.go('/tree');
+      // The router leaves this screen as soon as the file sets “me”, so navigate through it.
+      ref.read(routerProvider).go('/who-am-i');
     } catch (e) {
       if (context.mounted) showError(context, e);
     }
