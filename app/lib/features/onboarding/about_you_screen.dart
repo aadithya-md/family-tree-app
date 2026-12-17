@@ -21,6 +21,7 @@ class AboutYouScreen extends ConsumerStatefulWidget {
 
 class _AboutYouScreenState extends ConsumerState<AboutYouScreen> {
   final _first = TextEditingController();
+  final _initials = TextEditingController();
   final _middle = TextEditingController();
   final _last = TextEditingController();
   Gender _gender = Gender.unknown;
@@ -31,6 +32,7 @@ class _AboutYouScreenState extends ConsumerState<AboutYouScreen> {
   @override
   void dispose() {
     _first.dispose();
+    _initials.dispose();
     _middle.dispose();
     _last.dispose();
     super.dispose();
@@ -54,6 +56,7 @@ class _AboutYouScreenState extends ConsumerState<AboutYouScreen> {
         Person(
           id: '',
           givenName: _first.text,
+          nameInitials: _initials.text,
           middleName: _middle.text,
           familyName: _last.text,
           gender: _gender,
@@ -106,6 +109,12 @@ class _AboutYouScreenState extends ConsumerState<AboutYouScreen> {
           ),
           const SizedBox(height: 20),
           TextField(
+            controller: _initials,
+            decoration: const InputDecoration(labelText: 'Initials (optional)', helperText: 'Written before the name, such as M or K P'),
+            textCapitalization: TextCapitalization.characters,
+          ),
+          const SizedBox(height: 12),
+          TextField(
             controller: _first,
             decoration: const InputDecoration(labelText: 'First name'),
             textCapitalization: TextCapitalization.words,
@@ -121,8 +130,8 @@ class _AboutYouScreenState extends ConsumerState<AboutYouScreen> {
           TextField(
             controller: _last,
             decoration: const InputDecoration(
-              labelText: 'Last name or initials',
-              helperText: 'Family name, father’s name or initials, such as M D',
+              labelText: 'Last name (optional)',
+              helperText: 'Family or house name, if it comes after the name',
             ),
             textCapitalization: TextCapitalization.words,
           ),

@@ -79,6 +79,7 @@ class FamilyRepository {
     final person = Person(
       id: id,
       givenName: draft.givenName.trim(),
+      nameInitials: draft.nameInitials.trim(),
       middleName: draft.middleName.trim(),
       familyName: draft.familyName.trim(),
       nickname: draft.nickname.trim(),

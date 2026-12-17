@@ -12,6 +12,7 @@ extension PersonRowX on PersonRow {
   Person toPerson() => Person(
     id: id,
     givenName: givenName,
+    nameInitials: nameInitials,
     middleName: middleName,
     familyName: familyName,
     nickname: nickname,
@@ -33,6 +34,7 @@ extension PersonRowX on PersonRow {
 PeopleCompanion personCompanion(Person p, {required String hlc, required String device, DateTime? createdAt}) => PeopleCompanion(
   id: Value(p.id),
   givenName: Value(p.givenName),
+  nameInitials: Value(p.nameInitials),
   middleName: Value(p.middleName),
   familyName: Value(p.familyName),
   nickname: Value(p.nickname),
@@ -65,6 +67,7 @@ PeopleCompanion personCompanion(Person p, {required String hlc, required String 
 
 Map<String, Object?> personFields(Person p) => {
   'given_name': p.givenName,
+  'name_initials': p.nameInitials,
   'middle_name': p.middleName,
   'family_name': p.familyName,
   'nickname': p.nickname,

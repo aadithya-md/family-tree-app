@@ -32,6 +32,7 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
   String? _existingId;
   String _search = '';
   final _first = TextEditingController();
+  final _initials = TextEditingController();
   final _middle = TextEditingController();
   final _last = TextEditingController();
   Gender _gender = Gender.unknown;
@@ -75,6 +76,7 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
   @override
   void dispose() {
     _first.dispose();
+    _initials.dispose();
     _middle.dispose();
     _last.dispose();
     super.dispose();
@@ -168,7 +170,15 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
         targetId = _existingId!;
       } else {
         createdId = await repo.createPerson(
-          Person(id: '', givenName: _first.text, middleName: _middle.text, familyName: _last.text, gender: _gender, birth: _birth),
+          Person(
+            id: '',
+            givenName: _first.text,
+            nameInitials: _initials.text,
+            middleName: _middle.text,
+            familyName: _last.text,
+            gender: _gender,
+            birth: _birth,
+          ),
         );
         targetId = createdId;
       }
@@ -274,6 +284,12 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
           const SizedBox(height: 16),
           if (!_existing) ...[
             TextField(
+              controller: _initials,
+              decoration: const InputDecoration(labelText: 'Initials (optional)', helperText: 'Written before the name, such as M or K P'),
+              textCapitalization: TextCapitalization.characters,
+            ),
+            const SizedBox(height: 12),
+            TextField(
               controller: _first,
               decoration: const InputDecoration(labelText: 'First name'),
               textCapitalization: TextCapitalization.words,
@@ -288,7 +304,7 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
             const SizedBox(height: 12),
             TextField(
               controller: _last,
-              decoration: const InputDecoration(labelText: 'Last name or initials'),
+              decoration: const InputDecoration(labelText: 'Last name (optional)'),
               textCapitalization: TextCapitalization.words,
             ),
             const SizedBox(height: 12),
