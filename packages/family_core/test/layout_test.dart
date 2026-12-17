@@ -167,4 +167,42 @@ void main() {
       expect(drop.points[0].$2, greaterThanOrEqualTo(labelBottom));
     });
   });
+
+  group('22-person family reported from a phone', () {
+    late FamilyGraph g;
+    late TreeLayout l;
+    setUp(() {
+      g = reportedFamily22().build();
+      l = TreeLayoutEngine(g).layout('ani');
+    });
+
+    double x(String id) => l.node(id)!.x;
+
+    test('invariants hold', () => checkInvariants(g, l, config));
+
+    test('each parent’s other children stay on their parent’s side', () {
+      expect(x('gigi'), lessThan(x('appa')), reason: 'Appa’s sister sits on the father’s side');
+      expect(x('sony'), greaterThan(x('amma')), reason: 'Amma’s brother sits on the mother’s side');
+    });
+
+    test('in-law parents sit beside their own child, past the couple', () {
+      expect(x('saji'), greaterThan(x('amma')));
+      expect(x('pappa'), lessThan(x('appa')));
+    });
+
+    test('no family’s line crosses another family’s bar', () {
+      final bars = l.edges.where((e) => e.kind == EdgeKind.parentChild && e.points[0].$2 == e.points[1].$2).toList();
+      final drops = l.edges.where((e) => e.kind == EdgeKind.parentChild && e.points[0].$1 == e.points[1].$1).toList();
+      var crossings = 0;
+      for (final b in bars) {
+        final y = b.points[0].$2;
+        for (final d in drops) {
+          final top = math.min(d.points[0].$2, d.points[1].$2), bottom = math.max(d.points[0].$2, d.points[1].$2);
+          final dx = d.points[0].$1;
+          if (top < y - 0.5 && bottom > y + 0.5 && dx > b.points[0].$1 + 0.5 && dx < b.points[1].$1 - 0.5) crossings++;
+        }
+      }
+      expect(crossings, 0);
+    });
+  });
 }

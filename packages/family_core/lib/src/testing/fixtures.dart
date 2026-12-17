@@ -119,3 +119,48 @@ FamilyBuilder designFamily() {
   }
   return (f, me ?? f.people.first.id);
 }
+
+/// A real 22-person family shape reported from a phone: two grandparent couples, in-law parents
+/// on both sides of two marriages, cousins and a great-grandchild generation.
+FamilyBuilder reportedFamily22() {
+  final f = FamilyBuilder();
+  f.person('george', Gender.male, born: 1930, died: 2000);
+  f.person('saramma', Gender.female, born: 1935);
+  f.person('varkichan', Gender.male, born: 1932);
+  f.person('annie', Gender.female, born: 1936);
+  f.person('appa', Gender.male, born: 1955);
+  f.person('amma', Gender.female, born: 1960);
+  f.person('gigi', Gender.female, born: 1962);
+  f.person('sunil', Gender.male, born: 1958);
+  f.person('sony', Gender.male, born: 1964, died: 2015);
+  f.person('ancy', Gender.female, born: 1966);
+  f.person('saji', Gender.male, born: 1960);
+  f.person('cini', Gender.female, born: 1964);
+  f.person('pappa', Gender.male, born: 1955);
+  f.person('aji', Gender.male, born: 1984);
+  f.person('merin', Gender.female, born: 1986);
+  f.person('ani', Gender.male, born: 1988);
+  f.person('anna', Gender.female, born: 1990);
+  f.person('minna', Gender.female, born: 1994);
+  f.person('abel', Gender.male, born: 1990);
+  f.person('emil', Gender.male, born: 1993);
+  f.person('annas', Gender.female, born: 1995);
+  f.person('jeevan', Gender.male, born: 2015);
+  f.marry('george', 'saramma');
+  f.marry('varkichan', 'annie');
+  f.children(['george', 'saramma'], ['appa', 'gigi']);
+  f.children(['varkichan', 'annie'], ['amma', 'sony']);
+  f.marry('appa', 'amma');
+  f.marry('sunil', 'gigi');
+  f.marry('sony', 'ancy');
+  f.marry('saji', 'cini');
+  f.children(['appa', 'amma'], ['aji', 'ani']);
+  f.children(['sunil', 'gigi'], ['abel', 'emil']);
+  f.children(['sony', 'ancy'], ['annas']);
+  f.children(['saji', 'cini'], ['anna', 'minna']);
+  f.child('pappa', 'merin');
+  f.marry('aji', 'merin');
+  f.marry('ani', 'anna');
+  f.children(['aji', 'merin'], ['jeevan']);
+  return f;
+}
