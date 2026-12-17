@@ -27,6 +27,14 @@ class PhotoScreen extends ConsumerStatefulWidget {
 
 class _PhotoScreenState extends ConsumerState<PhotoScreen> {
   bool _showTags = true;
+  bool _zoomed = false;
+  final _zoom = TransformationController();
+
+  @override
+  void dispose() {
+    _zoom.dispose();
+    super.dispose();
+  }
 
   Future<void> _tag(FaceRow face, Set<String> inPhoto) async {
     final repo = ref.read(photoRepositoryProvider);
@@ -195,23 +203,37 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
             aspectRatio: aspect,
             child: LayoutBuilder(
               builder: (context, c) {
-                return Stack(
-                  children: [
-                    Positioned.fill(child: Image.file(File(storage.originalPath(photo.fileName)), fit: BoxFit.cover, cacheWidth: 1600)),
-                    if (_showTags)
-                      for (final f in faces.where((f) => f.source != 'manual'))
-                        Positioned(
-                          left: f.boxX * c.maxWidth,
-                          top: f.boxY * c.maxHeight,
-                          width: f.boxW * c.maxWidth,
-                          height: f.boxH * c.maxHeight,
-                          child: _FaceBox(
-                            label: f.personId == null ? 'Who is this?' : (kin.graph[f.personId!]?.displayName ?? '?'),
-                            untagged: f.personId == null,
-                            onTap: () => _tag(f, inPhoto),
-                          ),
-                        ),
-                  ],
+                // Boxes and labels live inside the zoomed child, so they stay on the faces.
+                return InteractiveViewer(
+                  transformationController: _zoom,
+                  minScale: 1,
+                  maxScale: 6,
+                  panEnabled: _zoomed,
+                  clipBehavior: Clip.hardEdge,
+                  onInteractionEnd: (_) => setState(() => _zoomed = _zoom.value.getMaxScaleOnAxis() > 1.01),
+                  child: SizedBox(
+                    width: c.maxWidth,
+                    height: c.maxHeight,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned.fill(child: Image.file(File(storage.originalPath(photo.fileName)), fit: BoxFit.cover, cacheWidth: 2400)),
+                        if (_showTags)
+                          for (final f in faces.where((f) => f.source != 'manual'))
+                            Positioned(
+                              left: f.boxX * c.maxWidth,
+                              top: f.boxY * c.maxHeight,
+                              child: _FaceBox(
+                                width: f.boxW * c.maxWidth,
+                                height: f.boxH * c.maxHeight,
+                                label: f.personId == null ? 'Who is this?' : (kin.graph[f.personId!]?.displayName ?? '?'),
+                                untagged: f.personId == null,
+                                onTap: () => _tag(f, inPhoto),
+                              ),
+                            ),
+                      ],
+                    ),
+                  ),
                 );
               },
             ),
@@ -254,7 +276,9 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
 }
 
 class _FaceBox extends StatelessWidget {
-  const _FaceBox({required this.label, required this.untagged, required this.onTap});
+  const _FaceBox({required this.width, required this.height, required this.label, required this.untagged, required this.onTap});
+  final double width;
+  final double height;
   final String label;
   final bool untagged;
   final VoidCallback onTap;
@@ -263,36 +287,38 @@ class _FaceBox extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     label: untagged ? 'Untagged face. Who is this?' : label,
-    child: GestureDetector(
-      onTap: onTap,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: untagged ? Palette.motherDot : Colors.white, width: 2),
-              ),
+    // The label sits under the box inside this widget's bounds, so taps on it land too.
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: width,
+            height: height,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: untagged ? Palette.motherDot : Colors.white, width: 2),
             ),
           ),
-          Positioned(
-            left: 0,
-            bottom: -26,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: untagged ? Palette.motherDot : Palette.ink.withValues(alpha: 0.8),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                label,
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: untagged ? Palette.ink : Colors.white),
-              ),
+        ),
+        const SizedBox(height: 4),
+        GestureDetector(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: untagged ? Palette.motherDot : Palette.ink.withValues(alpha: 0.8),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: untagged ? Palette.ink : Colors.white),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }
