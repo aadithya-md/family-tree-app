@@ -10,6 +10,7 @@ import '../../app/providers.dart';
 import '../../ui/avatar.dart';
 import '../../ui/fields.dart';
 import '../../ui/theme.dart';
+import '../photos/import_review_screen.dart' show cropPhoto;
 
 class AboutYouScreen extends ConsumerStatefulWidget {
   const AboutYouScreen({super.key});
@@ -37,7 +38,9 @@ class _AboutYouScreenState extends ConsumerState<AboutYouScreen> {
 
   Future<void> _pickPhoto() async {
     final x = await ImagePicker().pickImage(source: ImageSource.gallery);
-    if (x != null) setState(() => _photoPath = x.path);
+    if (x == null) return;
+    final cropped = await cropPhoto(x.path, title: 'Crop your photo');
+    if (mounted) setState(() => _photoPath = cropped ?? x.path);
   }
 
   Future<void> _continue() async {

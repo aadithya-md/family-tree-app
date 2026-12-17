@@ -9,6 +9,7 @@ import '../../app/providers.dart';
 import '../../data/database.dart';
 import '../../ui/avatar.dart';
 import '../../ui/theme.dart';
+import 'import_review_screen.dart';
 
 final photosProvider = StreamProvider((ref) => ref.watch(photoRepositoryProvider).watchPhotos());
 final albumsProvider = StreamProvider((ref) => ref.watch(photoRepositoryProvider).watchAlbums());
@@ -17,15 +18,17 @@ final albumPhotosProvider = StreamProvider.family((ref, String id) => ref.watch(
 
 /// Imports with the system photo picker, so no broad photo-library permission is needed.
 Future<List<String>> importPhotos(BuildContext context, WidgetRef ref, {String? albumId}) async {
-  final files = await ImagePicker().pickMultiImage();
-  if (files.isEmpty || !context.mounted) return const [];
+  final picked = await ImagePicker().pickMultiImage();
+  if (picked.isEmpty || !context.mounted) return const [];
+  final files = await ImportReviewScreen.open(context, picked.map((f) => f.path).toList());
+  if (files == null || files.isEmpty || !context.mounted) return const [];
   final messenger = ScaffoldMessenger.of(context);
   messenger.showSnackBar(SnackBar(content: Text('Importing ${files.length} photos…'), duration: const Duration(seconds: 30)));
   try {
-    final ids = await ref.read(photoRepositoryProvider).importFiles(files.map((f) => f.path).toList(), albumId: albumId);
+    final ids = await ref.read(photoRepositoryProvider).importFiles(files, albumId: albumId);
     messenger.hideCurrentSnackBar();
     final skipped = files.length - ids.length;
-    messenger.showSnackBar(SnackBar(content: Text('Imported ${ids.length} photos${skipped > 0 ? ' · $skipped already here' : ''}')));
+    messenger.showSnackBar(SnackBar(content: Text('Imported ${ids.length} ${ids.length == 1 ? 'photo' : 'photos'}${skipped > 0 ? ' · $skipped already here' : ''}')));
     return ids;
   } catch (e) {
     messenger.hideCurrentSnackBar();

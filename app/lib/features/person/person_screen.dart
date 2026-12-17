@@ -4,11 +4,11 @@ import 'package:family_core/family_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../app/providers.dart';
 import '../../ui/avatar.dart';
 import '../../ui/theme.dart';
+import '../photos/gallery_screen.dart' show importPhotos;
 import '../tree/tree_controller.dart';
 
 final personPhotosProvider = StreamProvider.family((ref, String id) => ref.watch(photoRepositoryProvider).watchPhotosOf(id));
@@ -79,10 +79,7 @@ class PersonScreen extends ConsumerWidget {
   final String personId;
 
   Future<void> _addPhoto(BuildContext context, WidgetRef ref) async {
-    final files = await ImagePicker().pickMultiImage();
-    if (files.isEmpty) return;
-    final repo = ref.read(photoRepositoryProvider);
-    final ids = await repo.importFiles(files.map((f) => f.path).toList());
+    final ids = await importPhotos(context, ref);
     if (!context.mounted) return;
     if (ids.isNotEmpty) context.push('/photo/${ids.first}?tagFor=$personId');
   }
