@@ -28,7 +28,11 @@ Future<List<String>> importPhotos(BuildContext context, WidgetRef ref, {String? 
     final ids = await ref.read(photoRepositoryProvider).importFiles(files, albumId: albumId);
     messenger.hideCurrentSnackBar();
     final skipped = files.length - ids.length;
-    messenger.showSnackBar(SnackBar(content: Text('Imported ${ids.length} ${ids.length == 1 ? 'photo' : 'photos'}${skipped > 0 ? ' · $skipped already here' : ''}')));
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text('Imported ${ids.length} ${ids.length == 1 ? 'photo' : 'photos'}${skipped > 0 ? ' · $skipped already here' : ''}'),
+      ),
+    );
     return ids;
   } catch (e) {
     messenger.hideCurrentSnackBar();

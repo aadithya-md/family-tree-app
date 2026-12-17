@@ -51,6 +51,7 @@ class TreePainter extends CustomPainter {
     required this.scale,
     required this.avatars,
     required this.meId,
+    required this.sideOf,
     required this.repaint,
   }) : super(repaint: repaint);
 
@@ -64,6 +65,7 @@ class TreePainter extends CustomPainter {
   final double scale;
   final Map<String, ui.Image> avatars;
   final String? meId;
+  final FamilySide Function(String personId) sideOf;
   final Listenable repaint;
 
   static final _textCache = <String, TextPainter>{};
@@ -124,7 +126,7 @@ class TreePainter extends CustomPainter {
     final person = kinship.graph[n.personId];
     if (person == null) return;
     final isMe = n.personId == meId;
-    final colors = avatarColors(kinship.side(n.personId), deceased: person.isDeceased, isMe: isMe);
+    final colors = avatarColors(sideOf(n.personId), deceased: person.isDeceased, isMe: isMe);
     final r = config.avatarSize / 2;
     final ringWidth = isMe ? 3.0 : 2.0;
 

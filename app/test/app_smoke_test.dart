@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'dart:io';
 
 Future<(AppDatabase, FamilyRepository, List<Override>)> _setUp() async {
@@ -67,7 +68,10 @@ void main() {
       final f = designFamily();
       final ids = <String, String>{};
       for (final p in f.people) {
-        ids[p.id] = await repo.createPerson(Person(id: '', givenName: p.givenName, gender: p.gender, birth: p.birth, death: p.death, living: p.living), asMe: p.id == 'aadi');
+        ids[p.id] = await repo.createPerson(
+          Person(id: '', givenName: p.givenName, gender: p.gender, birth: p.birth, death: p.death, living: p.living),
+          asMe: p.id == 'aadi',
+        );
       }
       for (final e in f.parentChild) {
         await repo.addParent(childId: ids[e.childId]!, parentId: ids[e.parentId]!);

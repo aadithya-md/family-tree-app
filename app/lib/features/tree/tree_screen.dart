@@ -198,8 +198,8 @@ class _TreeScreenState extends ConsumerState<TreeScreen> with SingleTickerProvid
                   children: [
                     for (final (f, label) in [
                       (SideFilter.everyone, 'Everyone'),
-                      (SideFilter.father, 'Father’s side'),
-                      (SideFilter.mother, 'Mother’s side'),
+                      (SideFilter.father, isMeFocus ? 'Father’s side' : '${focusPerson?.displayName}’s father’s side'),
+                      (SideFilter.mother, isMeFocus ? 'Mother’s side' : '${focusPerson?.displayName}’s mother’s side'),
                     ])
                       Padding(
                         padding: const EdgeInsets.only(right: 8),
@@ -219,7 +219,7 @@ class _TreeScreenState extends ConsumerState<TreeScreen> with SingleTickerProvid
                 ),
               ),
               const SizedBox(height: 10),
-              const _Legend(),
+              _Legend(owner: isMeFocus ? null : focusPerson?.displayName),
             ],
           ),
         ),
@@ -260,6 +260,7 @@ class _TreeScreenState extends ConsumerState<TreeScreen> with SingleTickerProvid
                                 scale: s,
                                 avatars: Map.of(_avatars),
                                 meId: m.kinship.viewerId,
+                                sideOf: m.side,
                                 repaint: _transform,
                               ),
                             );
@@ -340,7 +341,10 @@ class _RoundIcon extends StatelessWidget {
 }
 
 class _Legend extends StatelessWidget {
-  const _Legend();
+  const _Legend({this.owner});
+
+  /// Whose sides the colours show; null means mine.
+  final String? owner;
 
   @override
   Widget build(BuildContext context) {
@@ -361,9 +365,9 @@ class _Legend extends StatelessWidget {
     );
     return Wrap(
       children: [
-        dot(Palette.fatherDot, 'Father’s'),
-        dot(Palette.motherDot, 'Mother’s'),
-        dot(Palette.ownDot, 'Yours'),
+        dot(Palette.fatherDot, owner == null ? 'Father’s' : '$owner’s father’s'),
+        dot(Palette.motherDot, owner == null ? 'Mother’s' : '$owner’s mother’s'),
+        dot(Palette.ownDot, owner == null ? 'Yours' : '$owner’s own'),
         dot(Palette.deceasedDot, 'Passed away'),
       ],
     );

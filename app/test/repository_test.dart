@@ -22,8 +22,15 @@ void main() {
   });
   tearDown(() => db.close());
 
-  Future<String> add(String name, Gender g, {bool me = false, int? born}) =>
-      repo.createPerson(Person(id: '', givenName: name, gender: g, birth: born == null ? null : FuzzyDate(year: born)), asMe: me);
+  Future<String> add(String name, Gender g, {bool me = false, int? born}) => repo.createPerson(
+    Person(
+      id: '',
+      givenName: name,
+      gender: g,
+      birth: born == null ? null : FuzzyDate(year: born),
+    ),
+    asMe: me,
+  );
 
   test('onboarding sets me, and every write lands in the change log', () async {
     final me = await add('Aadi', Gender.male, me: true);
