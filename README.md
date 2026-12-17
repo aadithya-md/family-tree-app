@@ -56,3 +56,7 @@ After any schema change, bump `schemaVersion` and run `dart run drift_dev make-m
 - Backup file: Settings › Save a backup file writes a `.familytree` zip (everyone, with photos) and opens the share sheet; restore replaces the tree after a 7-day safety snapshot. Share the tree sends a copy with living people’s details hidden by default.
 
 Drive sync, image and PDF export, GEDCOM, app lock and delete-all-data are v2.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
