@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:family_core/family_core.dart';
 import 'package:family_core/testing.dart';
 import 'package:glados/glados.dart';
@@ -107,5 +109,62 @@ void main() {
     expect(l.nodes, isNotEmpty);
     // The plan targets 50 ms on a phone in profile mode; this is a loose guard for CI.
     expect(sw.elapsedMilliseconds, lessThan(1000));
+  });
+
+  group('in-law parents', () {
+    late FamilyGraph g;
+    late TreeLayout l;
+    setUp(() {
+      final f = FamilyBuilder();
+      f.person('father', Gender.male, born: 1950);
+      f.person('mother', Gender.female, born: 1955);
+      f.person('brother', Gender.male, born: 1984);
+      f.person('me', Gender.male, born: 1988);
+      f.person('brotherWife', Gender.female, born: 1986);
+      f.person('brotherWifeFather', Gender.male, born: 1955);
+      f.person('nephew', Gender.male, born: 2015);
+      f.person('wife', Gender.female, born: 1990);
+      f.person('wifeFather', Gender.male, born: 1960);
+      f.person('wifeMother', Gender.female, born: 1964);
+      f.person('wifeSister', Gender.female, born: 1994);
+      f.marry('father', 'mother');
+      f.children(['father', 'mother'], ['brother', 'me']);
+      f.marry('brother', 'brotherWife');
+      f.child('brotherWifeFather', 'brotherWife');
+      f.children(['brother', 'brotherWife'], ['nephew']);
+      f.marry('me', 'wife');
+      f.marry('wifeFather', 'wifeMother');
+      f.children(['wifeFather', 'wifeMother'], ['wife', 'wifeSister']);
+      g = f.build();
+      l = TreeLayoutEngine(g).layout('me');
+    });
+
+    test('invariants hold', () => checkInvariants(g, l, config));
+
+    test('a sister-in-law’s parent sits nearer her than my parents do', () {
+      final wife = l.node('brotherWife')!.x;
+      expect((l.node('brotherWifeFather')!.x - wife).abs(), lessThan((l.node('father')!.x - wife).abs()));
+    });
+
+    test('family bars in a row never share a height where they overlap', () {
+      final bars = l.edges
+          .where((e) => e.kind == EdgeKind.parentChild && e.points.length == 2 && e.points[0].$2 == e.points[1].$2)
+          .toList();
+      for (var i = 0; i < bars.length; i++) {
+        for (var j = i + 1; j < bars.length; j++) {
+          final a = bars[i], b = bars[j];
+          if (a.points[0].$2 != b.points[0].$2) continue;
+          final overlap = math.min(a.points[1].$1, b.points[1].$1) - math.max(a.points[0].$1, b.points[0].$1);
+          expect(overlap, lessThan(0), reason: 'two families share a bar at y=${a.points[0].$2}');
+        }
+      }
+    });
+
+    test('a single parent’s line starts below their label', () {
+      final parent = l.node('brotherWifeFather')!;
+      final labelBottom = parent.y - config.avatarSize / 2 + config.nodeHeight;
+      final drop = l.edges.firstWhere((e) => e.kind == EdgeKind.parentChild && e.points[0].$1 == parent.x && e.points[0].$2 > parent.y);
+      expect(drop.points[0].$2, greaterThanOrEqualTo(labelBottom));
+    });
   });
 }

@@ -43,6 +43,8 @@ final graphProvider = StreamProvider<FamilyGraph>((ref) => ref.watch(familyRepos
 
 final meIdProvider = StreamProvider<String?>((ref) => ref.watch(familyRepositoryProvider).watchMeId());
 
+final friendsProvider = StreamProvider<List<FriendLink>>((ref) => ref.watch(familyRepositoryProvider).watchFriends());
+
 final deletedPeopleProvider = StreamProvider<List<Person>>((ref) => ref.watch(familyRepositoryProvider).watchDeleted());
 
 // ---- Settings ----------------------------------------------------------------------------------
@@ -104,13 +106,26 @@ class RelationLabel {
 
 /// Derived relations from one viewer. Labels, sides and generations are never stored.
 class Kinship {
-  Kinship({required this.graph, required this.viewerId, required this.relations, required this.settings, required this.overrides});
+  Kinship({
+    required this.graph,
+    required this.viewerId,
+    required this.relations,
+    required this.settings,
+    required this.overrides,
+    this.friends = const [],
+  });
 
   final FamilyGraph graph;
   final String? viewerId;
   final Map<String, Relation> relations;
   final AppSettings settings;
   final Map<String, String> overrides;
+  final List<FriendLink> friends;
+
+  List<String> friendsOf(String id) => [
+    for (final f in friends)
+      if (f.involves(id)) f.other(id),
+  ];
 
   static const _en = EnglishNamer();
   static final _ml = MalayalamNamer();
@@ -122,7 +137,7 @@ class Kinship {
 
   RelationLabel? _label(String id) {
     final r = relations[id];
-    if (r == null) return null;
+    if (r == null) return _friendLabel(id);
     if (r.isSelf) return const RelationLabel('You');
     final english = capitalize(_en.name(r));
     final override = overrides[id];
@@ -134,6 +149,21 @@ class Kinship {
     return settings.malayalamScript
         ? RelationLabel(ml.term.script, sub: ml.term.latin, needsAgeHint: ml.needsAgeHint)
         : RelationLabel(ml.term.latin, sub: english, needsAgeHint: ml.needsAgeHint);
+  }
+
+  /// Friends sit outside the family graph: “Friend” for mine, “Ravi’s friend” for someone else's.
+  RelationLabel? _friendLabel(String id) {
+    final of = friendsOf(id);
+    if (of.isEmpty) return null;
+    final ml = settings.language == RelationLanguage.malayalam;
+    if (of.contains(viewerId)) {
+      if (!ml) return const RelationLabel('Friend');
+      return settings.malayalamScript ? const RelationLabel('സുഹൃത്ത്', sub: 'Suhruthu') : const RelationLabel('Suhruthu', sub: 'Friend');
+    }
+    final through = of.firstWhere((o) => relations.containsKey(o), orElse: () => of.first);
+    final name = graph[through]?.displayName ?? '';
+    if (!ml) return RelationLabel('$name’s friend');
+    return settings.malayalamScript ? RelationLabel('$nameന്റെ സുഹൃത്ത്', sub: '$name’s friend') : RelationLabel('$name’s friend');
   }
 
   /// One-line label for small spaces such as tree nodes.
@@ -151,9 +181,10 @@ final kinshipProvider = Provider<AsyncValue<Kinship>>((ref) {
   final me = ref.watch(meIdProvider);
   final settings = ref.watch(settingsProvider);
   final overrides = ref.watch(overridesProvider).value ?? const {};
+  final friends = ref.watch(friendsProvider).value ?? const <FriendLink>[];
   return graph.whenData((g) {
     final viewer = me.value;
     final relations = viewer == null ? const <String, Relation>{} : KinshipEngine(g).relationsFrom(viewer);
-    return Kinship(graph: g, viewerId: viewer, relations: relations, settings: settings, overrides: overrides);
+    return Kinship(graph: g, viewerId: viewer, relations: relations, settings: settings, overrides: overrides, friends: friends);
   });
 });

@@ -70,15 +70,15 @@ class TreePainter extends CustomPainter {
 
   static final _textCache = <String, TextPainter>{};
 
-  TextPainter _text(String s, TextStyle style, double maxWidth) {
-    final key = '$s|${style.fontSize}|${style.fontWeight}|${style.color?.toARGB32()}|$maxWidth';
+  TextPainter _text(String s, TextStyle style, double maxWidth, {int maxLines = 1}) {
+    final key = '$s|${style.fontSize}|${style.fontWeight}|${style.color?.toARGB32()}|$maxWidth|$maxLines';
     return _textCache.putIfAbsent(key, () {
       if (_textCache.length > 4000) _textCache.clear();
       return TextPainter(
         text: TextSpan(text: s, style: style),
         textDirection: TextDirection.ltr,
         textAlign: TextAlign.center,
-        maxLines: 1,
+        maxLines: maxLines,
         ellipsis: '…',
       )..layout(maxWidth: maxWidth);
     });
@@ -181,8 +181,9 @@ class TreePainter extends CustomPainter {
         : kinship.shortLabel(n.personId);
     final subStyle = isMe
         ? const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Palette.green)
-        : const TextStyle(fontSize: 12, color: Palette.inkSoft);
-    final st = _text(sub, subStyle, config.nodeWidth + 8);
+        : const TextStyle(fontSize: 12, height: 1.15, color: Palette.inkSoft);
+    // Relation names such as “Brother’s wife’s father” get a second line rather than an ellipsis.
+    final st = _text(sub, subStyle, config.nodeWidth + 2, maxLines: 2);
     st.paint(canvas, Offset(c.dx - st.width / 2, c.dy + r + 3 + name.height + 1));
   }
 

@@ -176,6 +176,17 @@ class RelationshipsScreen extends ConsumerWidget {
               ],
             ),
           ],
+          if (kin.friends.any((f) => f.involves(personId))) const SectionTitle('Friends'),
+          for (final f in kin.friends.where((f) => f.involves(personId) && g[f.other(personId)] != null))
+            personTile(
+              f.other(personId),
+              extra: f.sinceYear == null ? 'Friend' : 'Friend since ${f.sinceYear}',
+              trailing: IconButton(
+                tooltip: 'Remove friend',
+                icon: const Icon(Icons.link_off),
+                onPressed: () => _confirmRemove(context, 'They will no longer show as friends.', () => repo.removeFriend(f.id)),
+              ),
+            ),
           if (g.childEdges(personId).isNotEmpty) const SectionTitle('Children'),
           for (final e in g.childEdges(personId))
             personTile(

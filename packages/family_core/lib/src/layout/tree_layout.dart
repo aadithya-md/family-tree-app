@@ -7,11 +7,11 @@ import '../kinship/relation_path.dart';
 class LayoutConfig {
   const LayoutConfig({
     this.nodeWidth = 80,
-    this.nodeHeight = 96,
+    this.nodeHeight = 110,
     this.avatarSize = 56,
     this.partnerGap = 4,
     this.unitGap = 24,
-    this.layerHeight = 130,
+    this.layerHeight = 160,
     this.sweeps = 3,
   });
 
@@ -152,6 +152,7 @@ class TreeLayoutEngine {
       }
     }
 
+    _orderCouplesByParents(units, unitOf, visible);
     _place(gens, layers, gen[focusId]!, unitOf, visible);
 
     final memberX = <String, double>{};
@@ -342,6 +343,26 @@ class TreeLayoutEngine {
     return {for (var i = 0; i < ids.length; i++) ids[i]: i};
   }
 
+  /// When both partners have parents in the tree, each stands on the side of their own parents,
+  /// so in-law parents sit above their child instead of across the other family.
+  void _orderCouplesByParents(List<_Unit> units, Map<String, _Unit> unitOf, Set<String> visible) {
+    double? parentX(String m) {
+      final xs = [
+        for (final p in graph.parentsOf(m))
+          if (visible.contains(p) && unitOf[p] != null) unitOf[p]!.x + _memberOffset(unitOf[p]!, p),
+      ];
+      return xs.isEmpty ? null : xs.reduce((a, b) => a + b) / xs.length;
+    }
+
+    for (final u in units) {
+      if (u.members.length != 2) continue;
+      final a = parentX(u.members[0]), b = parentX(u.members[1]);
+      if (a != null && b != null && a > b) {
+        u.members.setAll(0, [u.members[1], u.members[0]]);
+      }
+    }
+  }
+
   double _memberOffset(_Unit u, String member) {
     final i = u.members.indexOf(member);
     final w = _unitWidth(u);
@@ -510,6 +531,7 @@ class TreeLayoutEngine {
       if (ps.isEmpty) continue;
       byParents.putIfAbsent(ps.join('|'), () => []).add(id);
     }
+    final buses = <_Bus>[];
     for (final entry in byParents.entries) {
       final parents = entry.key.split('|').map((p) => nodes[p]!).toList();
       final children = entry.value.map((c) => nodes[c]!).toList();
@@ -524,26 +546,79 @@ class TreeLayoutEngine {
         continue;
       }
       final originX = parents.map((p) => p.x).reduce((a, b) => a + b) / parents.length;
-      final originY = parents.length > 1 ? parents.first.y : parents.first.y + r;
+      // A couple's line drops from between them; a single parent's starts below their label.
+      final originY = parents.length > 1 ? parents.first.y : parents.first.y - r + config.nodeHeight + 2;
       final normal = children.where((c) => c.generation == parents.first.generation + 1).toList();
       for (final c in children.where((c) => c.generation != parents.first.generation + 1)) {
         edges.add(LayoutEdge(EdgeKind.extra, [(originX, originY), (c.x, c.y - r)]));
       }
       if (normal.isEmpty) continue;
-      final busY = parents.first.y + r + (config.layerHeight - config.avatarSize) * 0.55;
       final xs = normal.map((c) => c.x).toList()..sort();
-      final dashed = normal.every((c) => graph.parentEdges(c.personId).every((e) => e.type != ParentType.biological));
-      edges.add(LayoutEdge(EdgeKind.parentChild, [(originX, originY), (originX, busY)], dashed: dashed));
-      final busLeft = math.min(xs.first, originX);
-      final busRight = math.max(xs.last, originX);
-      if (busRight - busLeft > 0.5) {
-        edges.add(LayoutEdge(EdgeKind.parentChild, [(busLeft, busY), (busRight, busY)]));
-      }
-      for (final c in normal) {
-        final adopted = graph.parentEdges(c.personId).any((e) => e.type != ParentType.biological);
-        edges.add(LayoutEdge(EdgeKind.parentChild, [(c.x, busY), (c.x, c.y - r)], dashed: adopted));
+      buses.add(
+        _Bus(
+          rowY: parents.first.y,
+          originX: originX,
+          originY: originY,
+          left: math.min(xs.first, originX),
+          right: math.max(xs.last, originX),
+          children: normal,
+          dashed: normal.every((c) => graph.parentEdges(c.personId).every((e) => e.type != ParentType.biological)),
+        ),
+      );
+    }
+
+    // Each family's bar gets its own height when it would overlap another family's bar in the
+    // same row, so one family's children never look like another's.
+    const laneGap = 9.0;
+    final byRow = <double, List<_Bus>>{};
+    for (final b in buses) {
+      byRow.putIfAbsent(b.rowY, () => []).add(b);
+    }
+    for (final row in byRow.entries) {
+      final top = row.key - r + config.nodeHeight + 8;
+      final bottom = row.key + config.layerHeight - r - 8;
+      final lanes = math.max(1, ((bottom - top) / laneGap).floor() + 1);
+      final laneRight = List<double>.filled(lanes, -double.infinity);
+      final list = row.value..sort((a, b) => a.left.compareTo(b.left));
+      for (final b in list) {
+        var lane = laneRight.indexWhere((right) => right < b.left - 6);
+        if (lane < 0) {
+          lane = 0;
+          for (var i = 1; i < lanes; i++) {
+            if (laneRight[i] < laneRight[lane]) lane = i;
+          }
+        }
+        laneRight[lane] = b.right;
+        final busY = top + lane * laneGap;
+        edges.add(LayoutEdge(EdgeKind.parentChild, [(b.originX, b.originY), (b.originX, busY)], dashed: b.dashed));
+        if (b.right - b.left > 0.5) {
+          edges.add(LayoutEdge(EdgeKind.parentChild, [(b.left, busY), (b.right, busY)]));
+        }
+        for (final c in b.children) {
+          final adopted = graph.parentEdges(c.personId).any((e) => e.type != ParentType.biological);
+          edges.add(LayoutEdge(EdgeKind.parentChild, [(c.x, busY), (c.x, c.y - r)], dashed: adopted));
+        }
       }
     }
     return edges;
   }
+}
+
+class _Bus {
+  _Bus({
+    required this.rowY,
+    required this.originX,
+    required this.originY,
+    required this.left,
+    required this.right,
+    required this.children,
+    required this.dashed,
+  });
+  final double rowY;
+  final double originX;
+  final double originY;
+  final double left;
+  final double right;
+  final List<LayoutNode> children;
+  final bool dashed;
 }

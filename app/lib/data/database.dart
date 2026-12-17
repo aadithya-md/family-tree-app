@@ -132,6 +132,18 @@ class Faces extends Table with SyncColumns {
   Set<Column> get primaryKey => {id};
 }
 
+/// Friends: people linked outside the family, never part of the tree or of derived relations.
+@DataClassName('FriendshipRow')
+class Friendships extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get personA => text().references(People, #id)();
+  TextColumn get personB => text().references(People, #id)();
+  IntColumn get sinceYear => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// Per-person label overrides, such as “we call her Kunjamma”.
 @DataClassName('RelationOverrideRow')
 class RelationOverrides extends Table with SyncColumns {
@@ -166,7 +178,20 @@ class ChangeLog extends Table {
 }
 
 @DriftDatabase(
-  tables: [People, ParentChildren, Partnerships, SiblingLinks, Photos, Albums, AlbumPhotos, Faces, RelationOverrides, AppMeta, ChangeLog],
+  tables: [
+    People,
+    ParentChildren,
+    Partnerships,
+    SiblingLinks,
+    Friendships,
+    Photos,
+    Albums,
+    AlbumPhotos,
+    Faces,
+    RelationOverrides,
+    AppMeta,
+    ChangeLog,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
@@ -176,7 +201,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(driftDatabase(name: fileName));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -188,6 +213,7 @@ class AppDatabase extends _$AppDatabase {
       await customStatement('CREATE INDEX idx_changes_pushed ON change_log(pushed)');
     },
     onUpgrade: (m, from, to) async {
+      if (from < 3) await m.createTable(friendships);
       if (from < 2) {
         await m.addColumn(people, people.middleName);
         // v1 left an empty box behind when a manual tag was removed.

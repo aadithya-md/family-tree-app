@@ -9,7 +9,7 @@ import '../../ui/avatar.dart';
 import '../../ui/fields.dart';
 import '../../ui/theme.dart';
 
-enum RelateKind { parent, child, spouse, sibling }
+enum RelateKind { parent, child, spouse, sibling, friend }
 
 class RelateScreen extends ConsumerStatefulWidget {
   const RelateScreen({super.key, required this.anchorId, this.preset, this.existingId});
@@ -59,6 +59,9 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
       case 'spouse':
         _kind = RelateKind.spouse;
         _subtype = 'married';
+      case 'friend':
+        _kind = RelateKind.friend;
+        _subtype = 'friend';
       case 'sibling':
         _kind = RelateKind.sibling;
         _subtype = 'full';
@@ -84,6 +87,7 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
       RelateKind.parent || RelateKind.child => 'biological',
       RelateKind.spouse => 'married',
       RelateKind.sibling => 'full',
+      RelateKind.friend => 'friend',
     };
   });
 
@@ -109,9 +113,11 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
       ('half', 'Half-sibling', 'One parent shared'),
       ('step', 'Step-sibling', 'Through a parent’s marriage'),
     ],
+    RelateKind.friend => const [],
   };
 
   String _question(Person anchor) => switch (_kind) {
+    RelateKind.friend => '',
     RelateKind.parent => 'How is this person ${anchor.displayName}’s parent?',
     RelateKind.child => 'How is this person ${anchor.displayName}’s child?',
     RelateKind.spouse => 'Are they still together?',
@@ -128,6 +134,7 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
       RelateKind.child => gw('son', 'daughter', 'child'),
       RelateKind.spouse => gw('husband', 'wife', 'partner'),
       RelateKind.sibling => gw('brother', 'sister', 'sibling'),
+      RelateKind.friend => 'friend',
     };
     final prefix = switch (_subtype) {
       'step' => 'step',
@@ -188,6 +195,8 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
           );
         case RelateKind.sibling:
           await repo.addSibling(anchor, targetId, type: SiblingType.values.byName(_subtype));
+        case RelateKind.friend:
+          await repo.addFriend(anchor, targetId, sinceYear: _marriedSince);
       }
       if (mounted) context.pop();
     } on RelationValidationException catch (e) {
@@ -218,7 +227,7 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
     final canSave = _existing ? _existingId != null : _first.text.trim().isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Add a relative')),
+      appBar: AppBar(title: const Text('Add a relative or friend')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
         children: [
@@ -242,6 +251,7 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
                 ButtonSegment(value: RelateKind.child, label: Text('Child')),
                 ButtonSegment(value: RelateKind.spouse, label: Text('Spouse')),
                 ButtonSegment(value: RelateKind.sibling, label: Text('Sibling')),
+                ButtonSegment(value: RelateKind.friend, label: Text('Friend')),
               ],
               selected: {_kind},
               showSelectedIcon: false,
@@ -296,7 +306,7 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
               onPick: (id) => setState(() => _existingId = id),
             ),
           const SizedBox(height: 20),
-          Text(_question(anchor), style: t.titleMedium),
+          if (_subtypes.isNotEmpty) Text(_question(anchor), style: t.titleMedium),
           const SizedBox(height: 8),
           RadioGroup<String>(
             groupValue: _subtype,
@@ -349,10 +359,13 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
               onChanged: (v) => setState(() => _marryOtherParent = v ?? false),
               title: Text('Married to ${g[otherParentsOfAnchor.first]!.displayName}'),
             ),
-          if (_kind == RelateKind.spouse) ...[
+          if (_kind == RelateKind.spouse || _kind == RelateKind.friend) ...[
             const SizedBox(height: 8),
             TextField(
-              decoration: const InputDecoration(labelText: 'Married since (optional year)'),
+              key: ValueKey(_kind),
+              decoration: InputDecoration(
+                labelText: _kind == RelateKind.friend ? 'Friends since (optional year)' : 'Married since (optional year)',
+              ),
               keyboardType: TextInputType.number,
               onChanged: (v) => _marriedSince = int.tryParse(v),
             ),
@@ -380,7 +393,10 @@ class _RelateScreenState extends ConsumerState<RelateScreen> {
             ),
           ],
           const SizedBox(height: 20),
-          FilledButton(onPressed: canSave && !_saving ? () => _save(g) : null, child: const Text('Save to tree')),
+          FilledButton(
+            onPressed: canSave && !_saving ? () => _save(g) : null,
+            child: Text(_kind == RelateKind.friend ? 'Save friend' : 'Save to tree'),
+          ),
         ],
       ),
     );
