@@ -246,7 +246,7 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Text(
-                faces.isEmpty ? 'No faces found. Tag people by hand.' : 'Tap a face to say who it is.',
+                faces.isEmpty ? 'No faces found. Tag people by hand.' : 'Tap a face or a ? badge to say who it is.',
                 style: const TextStyle(color: Palette.inkSoft),
               ),
             ),
@@ -306,17 +306,26 @@ class _FaceBox extends StatelessWidget {
         const SizedBox(height: 4),
         GestureDetector(
           onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: untagged ? Palette.motherDot : Palette.ink.withValues(alpha: 0.8),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              label,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: untagged ? Palette.ink : Colors.white),
-            ),
-          ),
+          // Untagged faces get a small “?” badge so crowded group photos stay readable.
+          child: untagged
+              ? Container(
+                  width: 28,
+                  height: 28,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(color: Palette.motherDot, shape: BoxShape.circle),
+                  child: const Text(
+                    '?',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Palette.ink),
+                  ),
+                )
+              : Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(color: Palette.ink.withValues(alpha: 0.8), borderRadius: BorderRadius.circular(12)),
+                  child: Text(
+                    label,
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white),
+                  ),
+                ),
         ),
       ],
     ),
