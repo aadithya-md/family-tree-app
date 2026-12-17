@@ -4,3 +4,4 @@ build/
 *.iml
 .fvm/flutter_sdk
 pubspec_overrides.yaml
+.DS_Store
