@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../ui/avatar.dart';
+import '../../ui/logo.dart';
 import '../../ui/theme.dart';
 import '../settings/settings_screen.dart' show pickTreeFile;
 
@@ -68,6 +69,8 @@ class WelcomeScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const AppLogo(size: 72),
+              const SizedBox(height: 28),
               const Text(
                 'Welcome',
                 style: TextStyle(color: Palette.green, fontWeight: FontWeight.w600),

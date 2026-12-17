@@ -38,7 +38,7 @@ class FamilyTreeApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
-    title: 'Family tree',
+    title: 'Family Tree',
     debugShowCheckedModeBanner: false,
     theme: buildTheme(),
     routerConfig: ref.watch(routerProvider),
