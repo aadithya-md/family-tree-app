@@ -1,6 +1,6 @@
 # Family tree
 
-A local-first family tree app in Flutter. v1 targets Android 13+ (API 33); the same codebase carries
+A local-first family tree app in Flutter. v1 runs on Android 13+ (minSdk 33) and targets Android 16 (API 36); the same codebase carries
 iOS, iPadOS and macOS 27 runners for v3.
 
 ## Layout
