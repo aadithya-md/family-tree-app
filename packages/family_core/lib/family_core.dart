@@ -1,5 +1,6 @@
 library;
 
+export 'src/export/gedcom.dart';
 export 'src/kinship/english_namer.dart';
 export 'src/kinship/malayalam_namer.dart';
 export 'src/kinship/relation_path.dart';
