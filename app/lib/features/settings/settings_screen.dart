@@ -1,6 +1,8 @@
 import 'dart:io';
 
+import 'package:family_core/testing.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -189,6 +191,21 @@ class SettingsScreen extends ConsumerWidget {
               Divider(indent: 16, endIndent: 16),
               ListTile(enabled: false, leading: Icon(Icons.contacts_outlined), title: Text('Contacts sync'), subtitle: Text('Coming later')),
             ]),
+            if (kDebugMode) ...[
+              const SectionTitle('Developer'),
+              group([
+                for (final (label, size) in [('Replace with the design family (12)', 0), ('Replace with a 500-person family', 500), ('Replace with a 2,000-person family', 2000)])
+                  ListTile(
+                    leading: const Icon(Icons.science_outlined),
+                    title: Text(label),
+                    onTap: () async {
+                      final (f, me) = size == 0 ? (designFamily(), 'aadi') : randomFamily(size, seed: size);
+                      await ref.read(familyRepositoryProvider).replaceWithSample(f.people, f.parentChild, f.partnerships, meFixtureId: me);
+                      if (context.mounted) context.go('/tree');
+                    },
+                  ),
+              ]),
+            ],
             const Padding(
               padding: EdgeInsets.fromLTRB(28, 20, 28, 0),
               child: Text(

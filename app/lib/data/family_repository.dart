@@ -308,4 +308,57 @@ class FamilyRepository {
       }
     });
   }
+
+  /// Debug builds only: replaces the tree with a fixture family, for dogfooding and performance checks.
+  Future<void> replaceWithSample(
+    Iterable<Person> people,
+    Iterable<ParentChild> parentChild,
+    Iterable<Partnership> partnerships, {
+    required String meFixtureId,
+  }) async {
+    final ids = {for (final p in people) p.id: uuidV7()};
+    await db.transaction(() async {
+      for (final t in <TableInfo>[db.faces, db.relationOverrides, db.siblingLinks, db.partnerships, db.parentChildren, db.people]) {
+        await db.delete(t).go();
+      }
+      final hlc = changes.tick();
+      final now = DateTime.now();
+      await db.batch((b) {
+        for (final p in people) {
+          final person = Person(
+            id: ids[p.id]!,
+            givenName: p.givenName,
+            familyName: p.familyName,
+            gender: p.gender,
+            birth: p.birth,
+            death: p.death,
+            living: p.living,
+            birthOrder: p.birthOrder,
+          );
+          b.insert(db.people, personCompanion(person, hlc: hlc, device: changes.deviceId, createdAt: now));
+        }
+        for (final e in parentChild) {
+          b.insert(db.parentChildren, ParentChildrenCompanion.insert(
+            parentId: ids[e.parentId]!,
+            childId: ids[e.childId]!,
+            type: Value(e.type.name),
+            updatedAt: hlc,
+            updatedBy: changes.deviceId,
+          ));
+        }
+        for (final p in partnerships) {
+          b.insert(db.partnerships, PartnershipsCompanion.insert(
+            id: uuidV7(),
+            personA: ids[p.personA]!,
+            personB: ids[p.personB]!,
+            status: Value(p.status.name),
+            sortOrder: Value(p.sortOrder),
+            updatedAt: hlc,
+            updatedBy: changes.deviceId,
+          ));
+        }
+      });
+      await db.into(db.appMeta).insertOnConflictUpdate(AppMetaCompanion.insert(key: 'me_person_id', value: ids[meFixtureId]!));
+    });
+  }
 }

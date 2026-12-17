@@ -24,6 +24,7 @@ class _TreeScreenState extends ConsumerState<TreeScreen> with SingleTickerProvid
   Animation<Matrix4>? _tween;
   Size _viewportSize = Size.zero;
   String? _centredFor;
+  Offset? _lastOrigin;
   final _avatars = <String, ui.Image>{};
   final _loading = <String>{};
 
@@ -60,7 +61,7 @@ class _TreeScreenState extends ConsumerState<TreeScreen> with SingleTickerProvid
     final s = scale ?? _transform.value.getMaxScaleOnAxis().clamp(0.6, 1.4);
     final p = _origin(m) + Offset(node.x, node.y);
     final target = Matrix4.identity()
-      ..translateByDouble(_viewportSize.width / 2 - p.dx * s, _viewportSize.height * 0.42 - p.dy * s, 0, 1)
+      ..translateByDouble(_viewportSize.width / 2 - p.dx * s, _viewportSize.height * 0.4 - p.dy * s, 0, 1)
       ..scaleByDouble(s, s, 1, 1);
     if (!animate) {
       _transform.value = target;
@@ -150,148 +151,168 @@ class _TreeScreenState extends ConsumerState<TreeScreen> with SingleTickerProvid
     if (_centredFor != key) {
       _centredFor = key;
       WidgetsBinding.instance.addPostFrameCallback((_) => _centreOn(m, m.focusId, animate: _viewportSize != Size.zero, scale: 1));
+    } else if (_lastOrigin != null && _lastOrigin != origin) {
+      // The canvas grew on the left or top; shift the view so people already on screen stay put.
+      final delta = origin - _lastOrigin!;
+      if (_anim.isAnimating) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _centreOn(m, m.focusId, scale: 1));
+      } else {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _transform.value = _transform.value.clone()..translateByDouble(-delta.dx, -delta.dy, 0, 1),
+        );
+      }
     }
+    _lastOrigin = origin;
 
-    return Stack(
+    return Column(
       children: [
-        Positioned.fill(child: CustomPaint(painter: _DotsPainter())),
-        Positioned.fill(
-          child: LayoutBuilder(builder: (context, c) {
-            final first = _viewportSize == Size.zero;
-            _viewportSize = c.biggest;
-            if (first) WidgetsBinding.instance.addPostFrameCallback((_) => _centreOn(m, m.focusId, animate: false, scale: 1));
-            return InteractiveViewer(
-              transformationController: _transform,
-              constrained: false,
-              minScale: 0.2,
-              maxScale: 2.5,
-              boundaryMargin: const EdgeInsets.all(400),
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapUp: (d) => _onTap(m, index, d.localPosition),
-                onLongPressStart: (d) => _onLongPress(m, index, d.localPosition),
-                child: ValueListenableBuilder<Matrix4>(
-                  valueListenable: _transform,
-                  builder: (context, matrix, _) {
-                    final s = matrix.getMaxScaleOnAxis();
-                    final topLeft = _transform.toScene(Offset.zero);
-                    final viewport = topLeft & Size(_viewportSize.width / s, _viewportSize.height / s);
-                    return CustomPaint(
-                      size: size,
-                      painter: TreePainter(
-                        layout: m.layout,
-                        kinship: m.kinship,
-                        config: m.config,
-                        origin: origin,
-                        viewport: viewport,
-                        scale: s,
-                        avatars: Map.of(_avatars),
-                        meId: m.kinship.viewerId,
-                        repaint: _transform,
+        Container(
+          color: Palette.ground,
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isMeFocus ? 'Our family' : '${focusPerson?.displayName ?? ''}’s family',
+                          style: Theme.of(context).textTheme.headlineMedium,
+                        ),
+                        Text('$gens generations · $count people', style: Theme.of(context).textTheme.bodySmall),
+                      ],
+                    ),
+                  ),
+                  _RoundIcon(icon: Icons.search, label: 'Search people', onTap: () => context.go('/people')),
+                  const SizedBox(width: 8),
+                  _RoundIcon(icon: Icons.ios_share, label: 'Share tree', onTap: () => context.push('/share')),
+                ],
+              ),
+              const SizedBox(height: 12),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final (f, label) in [
+                      (SideFilter.everyone, 'Everyone'),
+                      (SideFilter.father, 'Father’s side'),
+                      (SideFilter.mother, 'Mother’s side'),
+                    ])
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(label),
+                          selected: view.side == f,
+                          onSelected: (_) => ref.read(treeViewProvider.notifier).setSide(f),
+                        ),
+                      ),
+                    if (!isMeFocus)
+                      ActionChip(
+                        avatar: const Icon(Icons.my_location, size: 16, color: Palette.green),
+                        label: const Text('Back to me'),
+                        onPressed: () => ref.read(treeViewProvider.notifier).focusOn(null),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              const _Legend(),
+            ],
+          ),
+        ),
+        Expanded(
+          child: Stack(
+            children: [
+              Positioned.fill(child: CustomPaint(painter: _DotsPainter())),
+              Positioned.fill(
+                child: LayoutBuilder(
+                  builder: (context, c) {
+                    final first = _viewportSize == Size.zero;
+                    _viewportSize = c.biggest;
+                    if (first) WidgetsBinding.instance.addPostFrameCallback((_) => _centreOn(m, m.focusId, animate: false, scale: 1));
+                    return InteractiveViewer(
+                      transformationController: _transform,
+                      constrained: false,
+                      minScale: 0.2,
+                      maxScale: 2.5,
+                      boundaryMargin: const EdgeInsets.all(400),
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTapUp: (d) => _onTap(m, index, d.localPosition),
+                        onLongPressStart: (d) => _onLongPress(m, index, d.localPosition),
+                        child: ValueListenableBuilder<Matrix4>(
+                          valueListenable: _transform,
+                          builder: (context, matrix, _) {
+                            final s = matrix.getMaxScaleOnAxis();
+                            final topLeft = _transform.toScene(Offset.zero);
+                            final viewport = topLeft & Size(_viewportSize.width / s, _viewportSize.height / s);
+                            return CustomPaint(
+                              size: size,
+                              painter: TreePainter(
+                                layout: m.layout,
+                                kinship: m.kinship,
+                                config: m.config,
+                                origin: origin,
+                                viewport: viewport,
+                                scale: s,
+                                avatars: Map.of(_avatars),
+                                meId: m.kinship.viewerId,
+                                repaint: _transform,
+                              ),
+                            );
+                          },
+                        ),
                       ),
                     );
                   },
                 ),
               ),
-            );
-          }),
-        ),
-        Positioned(
-          left: 0,
-          right: 0,
-          top: 0,
-          child: Container(
-            color: Palette.ground.withValues(alpha: 0.92),
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(isMeFocus ? 'Our family' : '${focusPerson?.displayName ?? ''}’s family',
-                              style: Theme.of(context).textTheme.headlineMedium),
-                          Text('$gens generations · $count people', style: Theme.of(context).textTheme.bodySmall),
-                        ],
-                      ),
-                    ),
-                    _RoundIcon(icon: Icons.search, label: 'Search people', onTap: () => context.go('/people')),
-                    const SizedBox(width: 8),
-                    _RoundIcon(icon: Icons.ios_share, label: 'Share tree', onTap: () => context.push('/share')),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
+              Positioned(
+                left: 20,
+                bottom: 20,
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: Palette.surface,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: Palette.border),
+                  ),
                   child: Row(
                     children: [
-                      for (final (f, label) in [
-                        (SideFilter.everyone, 'Everyone'),
-                        (SideFilter.father, 'Father’s side'),
-                        (SideFilter.mother, 'Mother’s side'),
-                      ])
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            label: Text(label),
-                            selected: view.side == f,
-                            onSelected: (_) => ref.read(treeViewProvider.notifier).setSide(f),
-                          ),
-                        ),
-                      if (!isMeFocus)
-                        ActionChip(
-                          avatar: const Icon(Icons.my_location, size: 16, color: Palette.green),
-                          label: const Text('Back to me'),
-                          onPressed: () => ref.read(treeViewProvider.notifier).focusOn(null),
-                        ),
+                      IconButton(tooltip: 'Zoom out', onPressed: () => _zoom(1 / 1.3), icon: const Icon(Icons.remove)),
+                      IconButton(tooltip: 'Zoom in', onPressed: () => _zoom(1.3), icon: const Icon(Icons.add)),
+                      IconButton(
+                        tooltip: 'Centre on me',
+                        style: IconButton.styleFrom(backgroundColor: Palette.greenTint, foregroundColor: Palette.green),
+                        onPressed: () {
+                          if (!isMeFocus) {
+                            ref.read(treeViewProvider.notifier).focusOn(null);
+                          } else {
+                            _centreOn(m, m.focusId, scale: 1);
+                          }
+                        },
+                        icon: const Icon(Icons.my_location),
+                      ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 10),
-                const _Legend(),
-              ],
-            ),
-          ),
-        ),
-        Positioned(
-          left: 20,
-          bottom: 20,
-          child: Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(color: Palette.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: Palette.border)),
-            child: Row(
-              children: [
-                IconButton(tooltip: 'Zoom out', onPressed: () => _zoom(1 / 1.3), icon: const Icon(Icons.remove)),
-                IconButton(tooltip: 'Zoom in', onPressed: () => _zoom(1.3), icon: const Icon(Icons.add)),
-                IconButton(
-                  tooltip: 'Centre on me',
-                  style: IconButton.styleFrom(backgroundColor: Palette.greenTint, foregroundColor: Palette.green),
-                  onPressed: () {
-                    if (!isMeFocus) {
-                      ref.read(treeViewProvider.notifier).focusOn(null);
-                    } else {
-                      _centreOn(m, m.focusId, scale: 1);
-                    }
-                  },
-                  icon: const Icon(Icons.my_location),
+              ),
+              Positioned(
+                right: 20,
+                bottom: 20,
+                child: FloatingActionButton.extended(
+                  heroTag: 'add-member',
+                  backgroundColor: Palette.green,
+                  foregroundColor: Colors.white,
+                  onPressed: () => context.push('/relate?anchor=${m.focusId}'),
+                  icon: const Icon(Icons.person_add_alt_1),
+                  label: const Text('Add member', style: TextStyle(fontWeight: FontWeight.w600)),
                 ),
-              ],
-            ),
-          ),
-        ),
-        Positioned(
-          right: 20,
-          bottom: 20,
-          child: FloatingActionButton.extended(
-            heroTag: 'add-member',
-            backgroundColor: Palette.green,
-            foregroundColor: Colors.white,
-            onPressed: () => context.push('/relate?anchor=${m.focusId}'),
-            icon: const Icon(Icons.person_add_alt_1),
-            label: const Text('Add member', style: TextStyle(fontWeight: FontWeight.w600)),
+              ),
+            ],
           ),
         ),
       ],
@@ -307,15 +328,15 @@ class _RoundIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-        tooltip: label,
-        onPressed: onTap,
-        style: IconButton.styleFrom(
-          backgroundColor: Palette.surface,
-          side: const BorderSide(color: Palette.border),
-          fixedSize: const Size(44, 44),
-        ),
-        icon: Icon(icon, color: Palette.ink, size: 20),
-      );
+    tooltip: label,
+    onPressed: onTap,
+    style: IconButton.styleFrom(
+      backgroundColor: Palette.surface,
+      side: const BorderSide(color: Palette.border),
+      fixedSize: const Size(44, 44),
+    ),
+    icon: Icon(icon, color: Palette.ink, size: 20),
+  );
 }
 
 class _Legend extends StatelessWidget {
@@ -324,19 +345,28 @@ class _Legend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget dot(Color c, String label) => Padding(
-          padding: const EdgeInsets.only(right: 12),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Container(width: 10, height: 10, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
-            const SizedBox(width: 6),
-            Text(label, style: const TextStyle(fontSize: 12, color: Palette.inkMid)),
-          ]),
-        );
-    return Wrap(children: [
-      dot(Palette.fatherDot, 'Father’s'),
-      dot(Palette.motherDot, 'Mother’s'),
-      dot(Palette.ownDot, 'Yours'),
-      dot(Palette.deceasedDot, 'Passed away'),
-    ]);
+      padding: const EdgeInsets.only(right: 12),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text(label, style: const TextStyle(fontSize: 12, color: Palette.inkMid)),
+        ],
+      ),
+    );
+    return Wrap(
+      children: [
+        dot(Palette.fatherDot, 'Father’s'),
+        dot(Palette.motherDot, 'Mother’s'),
+        dot(Palette.ownDot, 'Yours'),
+        dot(Palette.deceasedDot, 'Passed away'),
+      ],
+    );
   }
 }
 
@@ -365,67 +395,88 @@ class _EmptyTree extends ConsumerWidget {
     final me = ref.watch(graphProvider).value?[meId];
     if (me == null) return const SizedBox.shrink();
     Widget slot(String label, String kind) => Semantics(
-          button: true,
-          label: 'Add $label',
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: () => context.push('/relate?anchor=$meId&kind=$kind'),
-            child: SizedBox(
-              width: 84,
-              child: Column(children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Palette.inkFaint, width: 2, style: BorderStyle.solid)),
-                  alignment: Alignment.center,
-                  child: const Icon(Icons.add, color: Palette.inkSoft),
-                ),
-                const SizedBox(height: 4),
-                Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Palette.inkSoft)),
-              ]),
-            ),
-          ),
-        );
-    return Stack(children: [
-      Positioned.fill(child: CustomPaint(painter: _DotsPainter())),
-      ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-        children: [
-          Text('Your family', style: Theme.of(context).textTheme.headlineMedium),
-          Text('Just you so far', style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: 20),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Next: add your parents', style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 4),
-                const Text('Everyone else is worked out from these direct links.', style: TextStyle(color: Palette.inkSoft)),
-              ]),
-            ),
-          ),
-          const SizedBox(height: 40),
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [slot('Father', 'father'), const SizedBox(width: 24), slot('Mother', 'mother')]),
-          const SizedBox(height: 28),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+      button: true,
+      label: 'Add $label',
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: () => context.push('/relate?anchor=$meId&kind=$kind'),
+        child: SizedBox(
+          width: 84,
+          child: Column(
             children: [
-              slot('Sibling', 'sibling'),
-              Column(children: [
-                PersonAvatar(person: me, size: 64, isMe: true),
-                const SizedBox(height: 4),
-                Text(me.displayName, style: const TextStyle(fontWeight: FontWeight.w600)),
-                const Text('You', style: TextStyle(fontSize: 12, color: Palette.green, fontWeight: FontWeight.w600)),
-              ]),
-              slot('Partner', 'spouse'),
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Palette.inkFaint, width: 2, style: BorderStyle.solid),
+                ),
+                alignment: Alignment.center,
+                child: const Icon(Icons.add, color: Palette.inkSoft),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Palette.inkSoft),
+              ),
             ],
           ),
-          const SizedBox(height: 28),
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [slot('Child', 'child')]),
-          const SizedBox(height: 40),
-          FilledButton(onPressed: () => context.push('/relate?anchor=$meId&kind=father'), child: const Text('Add your parents')),
-        ],
+        ),
       ),
-    ]);
+    );
+    return Stack(
+      children: [
+        Positioned.fill(child: CustomPaint(painter: _DotsPainter())),
+        ListView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          children: [
+            Text('Your family', style: Theme.of(context).textTheme.headlineMedium),
+            Text('Just you so far', style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: 20),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Next: add your parents', style: Theme.of(context).textTheme.titleMedium),
+                    const SizedBox(height: 4),
+                    const Text('Everyone else is worked out from these direct links.', style: TextStyle(color: Palette.inkSoft)),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 40),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [slot('Father', 'father'), const SizedBox(width: 24), slot('Mother', 'mother')],
+            ),
+            const SizedBox(height: 28),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                slot('Sibling', 'sibling'),
+                Column(
+                  children: [
+                    PersonAvatar(person: me, size: 64, isMe: true),
+                    const SizedBox(height: 4),
+                    Text(me.displayName, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    const Text(
+                      'You',
+                      style: TextStyle(fontSize: 12, color: Palette.green, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+                slot('Partner', 'spouse'),
+              ],
+            ),
+            const SizedBox(height: 28),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [slot('Child', 'child')]),
+            const SizedBox(height: 40),
+            FilledButton(onPressed: () => context.push('/relate?anchor=$meId&kind=father'), child: const Text('Add your parents')),
+          ],
+        ),
+      ],
+    );
   }
 }
