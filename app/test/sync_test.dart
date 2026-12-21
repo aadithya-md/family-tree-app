@@ -28,8 +28,10 @@ class Device {
     return Device._(db, FamilyRepository(db, changes), sync);
   }
 
-  Future<String> add(String name, Gender g, {bool me = false}) =>
-      repo.createPerson(Person(id: '', givenName: name, gender: g), asMe: me);
+  Future<String> add(String name, Gender g, {bool me = false}) => repo.createPerson(
+    Person(id: '', givenName: name, gender: g),
+    asMe: me,
+  );
 }
 
 void main() {

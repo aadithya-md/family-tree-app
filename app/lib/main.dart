@@ -41,6 +41,7 @@ class FamilyTreeApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Starts background sync as soon as the app opens.
     ref.watch(syncProvider);
+    ref.watch(faceCleanupProvider);
     return MaterialApp.router(
       title: 'Family Tree',
       debugShowCheckedModeBanner: false,

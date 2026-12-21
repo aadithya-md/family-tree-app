@@ -35,6 +35,9 @@ final photoRepositoryProvider = Provider<PhotoRepository>(
   ),
 );
 
+/// Runs once per launch.
+final faceCleanupProvider = FutureProvider<int>((ref) => ref.watch(photoRepositoryProvider).removeDuplicateFaces());
+
 final treeFileServiceProvider = Provider<TreeFileService>(
   (ref) => TreeFileService(ref.watch(databaseProvider), ref.watch(photoStorageProvider)),
 );

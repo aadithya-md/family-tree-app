@@ -6,6 +6,7 @@ import 'package:family_tree/app/providers.dart';
 import 'package:family_tree/data/change_recorder.dart';
 import 'package:family_tree/data/database.dart';
 import 'package:family_tree/data/family_repository.dart';
+import 'package:family_tree/features/tree/tree_painter.dart';
 import 'package:family_tree/main.dart';
 import 'package:family_tree/platform/photo_storage.dart';
 import 'package:flutter/material.dart';
@@ -84,6 +85,13 @@ void main() {
     await _settle(tester);
     expect(find.text('Our family'), findsOneWidget);
     expect(find.text('4 generations · 12 people'), findsOneWidget);
+    // The tree opens centred on me.
+    final viewer = tester.widget<InteractiveViewer>(find.byType(InteractiveViewer));
+    final screen = tester.getRect(find.byType(InteractiveViewer));
+    final matrix = viewer.transformationController!.value;
+    final painter = tester.widgetList<CustomPaint>(find.byType(CustomPaint)).map((w) => w.painter).whereType<TreePainter>().single;
+    final me = MatrixUtils.transformPoint(matrix, painter.origin);
+    expect(me.dx, closeTo(screen.width / 2, 1));
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });

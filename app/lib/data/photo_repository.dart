@@ -10,6 +10,7 @@ import '../platform/face_detector.dart';
 import '../platform/photo_storage.dart';
 import 'change_recorder.dart';
 import 'database.dart';
+import 'face_overlap.dart';
 import 'family_repository.dart';
 
 class FaceBox {
@@ -130,7 +131,9 @@ class PhotoRepository {
     if (photo == null || photo.facesScanned || !detector.isAvailable) return 0;
     List<ui.Rect> boxes;
     try {
-      boxes = await detector.detect(storage.originalPath(photo.fileName), width: photo.width ?? 0, height: photo.height ?? 0);
+      boxes = distinctFaces(
+        await detector.detect(storage.originalPath(photo.fileName), width: photo.width ?? 0, height: photo.height ?? 0),
+      );
     } catch (_) {
       boxes = const [];
     }
@@ -175,8 +178,11 @@ class PhotoRepository {
   }
 
   /// Adds a tag for someone the detector missed, as a box in the middle of the photo.
-  Future<String> addManualTag(String photoId, String personId) =>
-      db.transaction(() => _insertFace(photoId, const ui.Rect.fromLTWH(0.4, 0.35, 0.2, 0.25), 'manual', personId: personId));
+  Future<String> addManualTag(String photoId, String personId) async {
+    final existing = await (db.select(db.faces)..where((t) => t.photoId.equals(photoId) & t.personId.equals(personId))).get();
+    if (existing.isNotEmpty) return existing.first.id;
+    return db.transaction(() => _insertFace(photoId, const ui.Rect.fromLTWH(0.4, 0.35, 0.2, 0.25), 'manual', personId: personId));
+  }
 
   // ---- Reads ---------------------------------------------------------------------------------
 
@@ -222,10 +228,63 @@ class PhotoRepository {
 
   // ---- Tagging -------------------------------------------------------------------------------
 
+  /// Tags a face. A person is tagged once per photo, so an earlier tag there moves to this face.
   Future<void> tagFace(String faceId, String personId) async {
+    final target = await face(faceId);
+    if (target == null) return;
+    final earlier = await (db.select(
+      db.faces,
+    )..where((t) => t.photoId.equals(target.photo.id) & t.personId.equals(personId) & t.id.equals(faceId).not())).get();
+    final profile = (await family.person(personId))?.profileFaceId;
+    for (final f in earlier) {
+      await untagFace(f.id);
+    }
     await _setFace(faceId, personId: personId, state: 'tagged');
-    final p = await family.person(personId);
-    if (p != null && p.profileFaceId == null) await setProfileFace(personId, faceId);
+    if (profile == null || earlier.any((f) => f.id == profile)) await setProfileFace(personId, faceId);
+    await _removeDuplicates(target.photo.id);
+  }
+
+  /// Clears repeat detections of one face left by earlier versions or another device.
+  Future<int> removeDuplicateFaces() async {
+    var n = 0;
+    for (final p in await db.select(db.photos).get()) {
+      n += await _removeDuplicates(p.id);
+    }
+    return n;
+  }
+
+  /// Keeps the profile face, then a tagged one, then the largest. Two overlapping boxes tagged as
+  /// different people are both kept, because someone chose those names.
+  Future<int> _removeDuplicates(String photoId) async {
+    final rows = await (db.select(
+      db.faces,
+    )..where((t) => t.photoId.equals(photoId) & t.source.equals('mlkit') & t.state.equals('skipped').not())).get();
+    if (rows.length < 2) return 0;
+    final profiles = (await (db.select(
+      db.people,
+    )..where((t) => t.profileFaceId.isIn(rows.map((r) => r.id)))).get()).map((p) => p.profileFaceId).toSet();
+    int rank(FaceRow r) => profiles.contains(r.id) ? 0 : (r.personId != null ? 1 : 2);
+    rows.sort((a, b) {
+      final c = rank(a).compareTo(rank(b));
+      return c != 0 ? c : (b.boxW * b.boxH).compareTo(a.boxW * a.boxH);
+    });
+    ui.Rect box(FaceRow r) => ui.Rect.fromLTWH(r.boxX, r.boxY, r.boxW, r.boxH);
+    final kept = <FaceRow>[];
+    final drop = <FaceRow>[];
+    for (final r in rows) {
+      final repeat =
+          !profiles.contains(r.id) && kept.any((k) => sameFace(box(k), box(r)) && (r.personId == null || r.personId == k.personId));
+      (repeat ? drop : kept).add(r);
+    }
+    if (drop.isEmpty) return 0;
+    await db.transaction(() async {
+      for (final r in drop) {
+        final hlc = changes.tick();
+        await (db.delete(db.faces)..where((t) => t.id.equals(r.id))).go();
+        await changes.record('face', r.id, 'delete', const {}, hlc);
+      }
+    });
+    return drop.length;
   }
 
   /// A manual tag has no real face box, so removing the tag removes the row.
