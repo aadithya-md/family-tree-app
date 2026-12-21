@@ -68,7 +68,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
       return ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 20),
         leading: PersonAvatar(person: p, side: kin.side(p.id), isMe: p.id == kin.viewerId),
-        title: Text(p.id == kin.viewerId ? '${p.fullName} (you)' : p.fullName),
+        title: Text(p.id == kin.viewerId ? '${p.listName} (you)' : p.listName),
         subtitle: Text([if (label != null && p.id != kin.viewerId) label.text, if (p.lifeSpan != null) p.lifeSpan!].join(' · ')),
         onTap: () => context.push('/person/${p.id}'),
       );
@@ -161,7 +161,7 @@ class ArchivedPeopleScreen extends ConsumerWidget {
             ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 20),
               leading: PersonAvatar(person: p),
-              title: Text(p.fullName),
+              title: Text(p.listName),
               subtitle: Text('Deleted for good in ${(30 - now.difference(p.deletedAt ?? now).inDays).clamp(0, 30)} days'),
               trailing: TextButton(onPressed: () => repo.restore(p.id), child: const Text('Restore')),
             ),
@@ -175,7 +175,7 @@ class ArchivedPeopleScreen extends ConsumerWidget {
             ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 20),
               leading: PersonAvatar(person: p),
-              title: Text(p.fullName),
+              title: Text(p.listName),
               trailing: TextButton(onPressed: () => repo.restore(p.id), child: const Text('Show again')),
             ),
         ],

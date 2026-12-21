@@ -79,6 +79,24 @@ class TreeLayout {
   }
 }
 
+/// How often one family's line runs across another's.
+int lineCrossings(TreeLayout l) {
+  final lines = l.edges.where((e) => e.kind == EdgeKind.parentChild);
+  final bars = lines.where((e) => e.points[0].$2 == e.points[1].$2).toList();
+  final drops = lines.where((e) => e.points[0].$1 == e.points[1].$1 && e.points[0].$2 != e.points[1].$2).toList();
+  var count = 0;
+  for (final b in bars) {
+    final y = b.points[0].$2;
+    final x0 = math.min(b.points[0].$1, b.points[1].$1), x1 = math.max(b.points[0].$1, b.points[1].$1);
+    for (final d in drops) {
+      final x = d.points[0].$1;
+      final y0 = math.min(d.points[0].$2, d.points[1].$2), y1 = math.max(d.points[0].$2, d.points[1].$2);
+      if (x > x0 + 1 && x < x1 - 1 && y > y0 + 1 && y < y1 - 1) count++;
+    }
+  }
+  return count;
+}
+
 class _Unit {
   _Unit(this.members);
   final List<String> members;
@@ -124,13 +142,71 @@ class TreeLayoutEngine {
       if (n > 0) badge[c] = n;
     }
 
+    // Sides are chosen with everyone shown, so collapsing a branch doesn't move the others.
+    final flips = _bestArrangement(focusId, reachableAll);
+    return _arrange(focusId, visible, badge, flips).$1;
+  }
+
+  /// Tries the alternatives the placer leaves open, one at a time, and keeps each that gives fewer
+  /// crossings and shorter lines.
+  Set<String> _bestArrangement(String focusId, Set<String> visible) {
+    var flips = <String>{};
+    var (layout, open) = _arrange(focusId, visible, const {}, flips);
+    var best = _cost(layout);
+    var budget = visible.length <= 150 ? 160 : 12;
+    var improved = true;
+    while (improved && budget > 0) {
+      improved = false;
+      for (final choice in open.toList()) {
+        if (budget-- <= 0) break;
+        final trial = {...flips};
+        if (!trial.remove(choice)) trial.add(choice);
+        final (l, o) = _arrange(focusId, visible, const {}, trial);
+        final c = _cost(l);
+        if (c < best - 1) {
+          best = c;
+          flips = trial;
+          open = o;
+          improved = true;
+        }
+      }
+    }
+    return flips;
+  }
+
+  double _cost(TreeLayout l) {
+    final x = {for (final n in l.nodes) n.personId: n.x};
+    var cost = lineCrossings(l) * 400.0;
+    for (final e in l.edges) {
+      cost += (e.points.first.$1 - e.points.last.$1).abs();
+    }
+    final near = {...graph.parentsOf(l.focusId), ...graph.childrenOf(l.focusId)};
+    for (final p in graph.parentsOf(l.focusId)) {
+      near.addAll(graph.childrenOf(p));
+    }
+    for (final id in near) {
+      cost += 3 * (x[id] ?? 0).abs();
+    }
+    final seen = <String>{};
+    for (final id in x.keys) {
+      final parents = graph.parentsOf(id).where(x.containsKey).toList()..sort();
+      if (parents.isEmpty || !seen.add(parents.join('|'))) continue;
+      final kids = eldestFirst(graph.childrenOf(parents.first).where(x.containsKey));
+      for (var i = 1; i < kids.length; i++) {
+        if (x[kids[i]]! < x[kids[i - 1]]!) cost += 250;
+      }
+    }
+    return cost;
+  }
+
+  (TreeLayout, Set<String>) _arrange(String focusId, Set<String> visible, Map<String, int> badge, Set<String> flips) {
     final (gen, visitIndex) = _generations(focusId, visible);
     final units = _buildUnits(visible, gen, visitIndex);
     final unitOf = <String, _Unit>{
       for (final u in units)
         for (final m in u.members) m: u,
     };
-    _BlockPlacer(this, unitOf, visible).run(focusId, units);
+    final placer = _BlockPlacer(this, unitOf, visible, flips)..run(focusId, units);
 
     final memberX = <String, double>{};
     for (final u in units) {
@@ -150,7 +226,7 @@ class TreeLayoutEngine {
           ),
     ];
     final nodeById = {for (final n in nodes) n.personId: n};
-    return TreeLayout(nodes: nodes, edges: _edges(nodeById, unitOf, visible), focusId: focusId);
+    return (TreeLayout(nodes: nodes, edges: _edges(nodeById, unitOf, visible), focusId: focusId), placer.choices);
   }
 
   Set<String> _reachable(String start, bool Function(String) allowed, Set<String> excluded) {
@@ -505,7 +581,17 @@ class _Block {
 /// Builds the drawing outwards from the focus: their parents' descendants first, then each
 /// parent's own family on its side, then families joined only by marriage.
 class _BlockPlacer {
-  _BlockPlacer(this.engine, this.unitOf, this.visible);
+  _BlockPlacer(this.engine, this.unitOf, this.visible, this.flips);
+
+  /// Choices to make the other way round from the default, and every choice that came up.
+  final Set<String> flips;
+  final choices = <String>{};
+
+  bool _flip(String kind, _Unit u) {
+    final key = '$kind:${u.primary}';
+    choices.add(key);
+    return flips.contains(key);
+  }
 
   final TreeLayoutEngine engine;
   final Map<String, _Unit> unitOf;
@@ -524,7 +610,7 @@ class _BlockPlacer {
     final own = unitOf[focusId]!;
     final parentUnits = _parents(focusId).map((p) => unitOf[p]!).toSet();
     final root = parentUnits.length == 1 ? parentUnits.first : own;
-    final all = _family(root, null);
+    final all = _family(root, null, near: root == own ? null : focusId);
     _climb(all, root, null);
     _attachInLaws(all, simpleOnly: false);
     for (final u in units) {
@@ -537,13 +623,21 @@ class _BlockPlacer {
   }
 
   /// A unit, its descendants, and the small in-law families that fit beside them.
-  _Block _family(_Unit u, _Side? side) {
-    final b = _descend(u, side);
+  _Block _family(_Unit u, _Side? side, {String? near}) {
+    final b = _descend(u, side, near: near);
     _attachInLaws(b, simpleOnly: true, root: u);
     return b;
   }
 
-  _Block _descend(_Unit u, _Side? side) {
+  /// Parents stand over the middle of their children, but in a long row of siblings they stay
+  /// within sight of the one leading to the focus.
+  double _over(double middle, String? child) {
+    if (child == null) return middle;
+    final reach = engine.config.nodeWidth * 1.4;
+    return middle.clamp(_x(child) - reach, _x(child) + reach);
+  }
+
+  _Block _descend(_Unit u, _Side? side, {String? near}) {
     _placed.add(u);
     if (side != null) u.side = side;
     final kids = engine.eldestFirst({for (final m in u.members) ...graph.childrenOf(m).where(visible.contains)});
@@ -560,7 +654,7 @@ class _BlockPlacer {
       if (i > 0) cb.shift(_clearance(block, cb, _Side.right, _gap));
       block.absorb(cb);
     }
-    u.x = own.isEmpty ? 0 : (_x(own.first.$1) + _x(own.last.$1)) / 2;
+    u.x = own.isEmpty ? 0 : _over((_x(own.first.$1) + _x(own.last.$1)) / 2, near);
     block.add(u, engine._unitWidth(u));
     return block;
   }
@@ -570,7 +664,8 @@ class _BlockPlacer {
     if (u.members.length != 2) return;
     final other = u.members.firstWhere((m) => m != blood);
     if (_parents(other).isEmpty) return;
-    u.members.setAll(0, outer == _Side.left ? [other, blood] : [blood, other]);
+    final left = (outer == _Side.left) != _flip('face', u);
+    u.members.setAll(0, left ? [other, blood] : [blood, other]);
   }
 
   /// How far [b] must move to clear [a] on [side] in every row they share.
@@ -602,9 +697,14 @@ class _BlockPlacer {
       for (final m in u.members)
         if (_parents(m).any((p) => !_placed.contains(unitOf[p]))) m,
     ];
-    // On a forced side the nearer partner's family goes first, so the other's line passes over it.
-    for (final m in side == _Side.right ? up.reversed.toList() : up) {
-      final s = side ?? (up.length < 2 ? null : (m == up.first ? _Side.left : _Side.right));
+    if (up.length > 1) {
+      if (side != null && _flip('split', u)) side = null;
+      // On a forced side the nearer partner's family goes first, so the other's line passes over it.
+      if ((side == _Side.right) != _flip('order', u)) up.setAll(0, up.reversed.toList());
+    }
+    final leftmost = up.isEmpty ? null : u.members.firstWhere(up.contains);
+    for (final m in up) {
+      final s = side ?? (up.length < 2 ? null : (m == leftmost ? _Side.left : _Side.right));
       for (final pu in _parents(m).map((p) => unitOf[p]!).toSet()) {
         if (!_placed.add(pu)) continue;
         _addParents(all, pu, m, s);
@@ -616,7 +716,8 @@ class _BlockPlacer {
   void _addParents(_Block all, _Unit pu, String child, _Side? side) {
     final kids = engine.eldestFirst({for (final m in pu.members) ...graph.childrenOf(m).where(visible.contains)});
     final sibs = kids.where((c) => !_placed.contains(unitOf[c])).toList();
-    bool goesLeft(String c) => side == null ? kids.indexOf(c) < kids.indexOf(child) : side == _Side.left;
+    final byAge = side == null || sibs.isNotEmpty && _flip('siblings', pu);
+    bool goesLeft(String c) => byAge ? kids.indexOf(c) < kids.indexOf(child) : side == _Side.left;
     // Pack outwards from the child already placed.
     final order = [
       for (final c in sibs.reversed)
@@ -635,7 +736,7 @@ class _BlockPlacer {
         for (final c in graph.childrenOf(m))
           if (visible.contains(c)) _x(c),
     ];
-    pu.x = (xs.reduce(math.min) + xs.reduce(math.max)) / 2;
+    pu.x = _over((xs.reduce(math.min) + xs.reduce(math.max)) / 2, child);
     pu.side = side ?? _Side.right;
     final own = _Block()..add(pu, engine._unitWidth(pu));
     if (all.left.containsKey(pu.generation)) {
@@ -659,8 +760,9 @@ class _BlockPlacer {
               for (final p in _parents(m))
                 if (!_placed.contains(unitOf[p]) && !(simpleOnly && _hasParents(unitOf[p]!))) (m, unitOf[p]!, u.side),
       ]..sort((a, b) => _x(a.$1).abs().compareTo(_x(b.$1).abs()));
-      for (final (m, pu, side) in joins) {
+      for (final (m, pu, preferred) in joins) {
         if (_placed.contains(pu)) continue;
+        final side = _flip('side', pu) ? (preferred == _Side.left ? _Side.right : _Side.left) : preferred;
         // With no other children, the parents can stand straight above their child.
         final b = _family(pu, side);
         if (!simpleOnly) _climb(b, pu, side);

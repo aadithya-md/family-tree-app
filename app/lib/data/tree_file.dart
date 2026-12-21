@@ -187,6 +187,26 @@ class TreeFileService {
       await storage.writeThumbnail(p.basenameWithoutExtension(name), bytes);
     }
 
+    // Avatars are crops cached on the device. They are ready before the rows below reach the screen.
+    for (final f in rows('faces')) {
+      final id = f['id'] as String;
+      if (!rows('people').any((pj) => pj['profileFaceId'] == id)) continue;
+      final photo = rows('photos').firstWhere((ph) => ph['id'] == f['photoId'], orElse: () => const {});
+      if (photo.isEmpty) continue;
+      try {
+        await storage.writeAvatar(
+          id,
+          photo['sha256'] as String,
+          Rect.fromLTWH(
+            (f['boxX'] as num).toDouble(),
+            (f['boxY'] as num).toDouble(),
+            (f['boxW'] as num).toDouble(),
+            (f['boxH'] as num).toDouble(),
+          ),
+        );
+      } catch (_) {}
+    }
+
     await db.transaction(() async {
       for (final t in <TableInfo>[
         db.faces,
@@ -222,25 +242,6 @@ class TreeFileService {
       // Local history no longer describes these rows; v2 sync starts from a fresh snapshot.
       await db.delete(db.changeLog).go();
     });
-    // Avatars are crops cached on the device; rebuild them for people with a profile face.
-    for (final f in rows('faces')) {
-      final id = f['id'] as String;
-      if (!rows('people').any((pj) => pj['profileFaceId'] == id)) continue;
-      final photo = rows('photos').firstWhere((ph) => ph['id'] == f['photoId'], orElse: () => const {});
-      if (photo.isEmpty) continue;
-      try {
-        await storage.writeAvatar(
-          id,
-          photo['sha256'] as String,
-          Rect.fromLTWH(
-            (f['boxX'] as num).toDouble(),
-            (f['boxY'] as num).toDouble(),
-            (f['boxW'] as num).toDouble(),
-            (f['boxH'] as num).toDouble(),
-          ),
-        );
-      } catch (_) {}
-    }
   }
 
   Map<String, Object?> _fillPerson(Map<String, Object?> j) => {

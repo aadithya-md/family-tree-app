@@ -91,7 +91,7 @@ class _PersonPickerState extends ConsumerState<PersonPicker> {
     Widget tile(Person p) => ListTile(
       contentPadding: EdgeInsets.zero,
       leading: PersonAvatar(person: p, side: kin.side(p.id), isMe: p.id == kin.viewerId),
-      title: Text(p.id == kin.viewerId ? '${p.displayName} (you)' : p.fullName),
+      title: Text(p.id == kin.viewerId ? '${p.displayName} (you)' : p.listName),
       subtitle: Text(kin.label(p.id)?.text ?? 'Not linked yet'),
       onTap: () => widget.onPick(p.id),
     );

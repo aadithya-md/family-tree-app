@@ -38,9 +38,10 @@ class WelcomeScreen extends ConsumerWidget {
         ),
       );
       if (ok != true) return;
+      // The router leaves this screen, and disposes ref, as soon as the file sets “me”.
+      final router = ref.read(routerProvider);
       await service.importReplacing(File(path));
-      // The router leaves this screen as soon as the file sets “me”, so navigate through it.
-      ref.read(routerProvider).go('/who-am-i');
+      router.go('/who-am-i');
     } catch (e) {
       if (context.mounted) showError(context, e);
     }

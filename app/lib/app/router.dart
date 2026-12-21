@@ -15,6 +15,7 @@ import '../features/photos/tag_faces_screen.dart';
 import '../features/relate/relate_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/share/share_screen.dart';
+import '../features/tree/tree_controller.dart';
 import '../features/tree/tree_screen.dart';
 import '../ui/theme.dart';
 import 'providers.dart';
@@ -126,22 +127,31 @@ Widget _page(Widget child) => ColoredBox(
   child: SafeArea(top: false, left: false, right: false, child: child),
 );
 
-class _Shell extends StatelessWidget {
+class _Shell extends ConsumerWidget {
   const _Shell({required this.shell});
   final StatefulNavigationShell shell;
 
+  /// Back returns to the Tree tab, then retraces earlier centres, then leaves the app. It's handled
+  /// here because Android only asks the outermost screen whether the app wants the gesture.
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: shell,
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: shell.currentIndex,
-      onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
-      destinations: const [
-        NavigationDestination(icon: Icon(Icons.account_tree_outlined), selectedIcon: Icon(Icons.account_tree), label: 'Tree'),
-        NavigationDestination(icon: Icon(Icons.photo_library_outlined), selectedIcon: Icon(Icons.photo_library), label: 'Photos'),
-        NavigationDestination(icon: Icon(Icons.people_outline), selectedIcon: Icon(Icons.people), label: 'People'),
-        NavigationDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings), label: 'Settings'),
-      ],
+  Widget build(BuildContext context, WidgetRef ref) => PopScope(
+    canPop: shell.currentIndex == 0 && ref.watch(treeViewProvider.select((v) => v.history.isEmpty)),
+    onPopInvokedWithResult: (popped, _) {
+      if (popped) return;
+      shell.currentIndex == 0 ? ref.read(treeViewProvider.notifier).back() : shell.goBranch(0);
+    },
+    child: Scaffold(
+      body: shell,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: shell.currentIndex,
+        onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.account_tree_outlined), selectedIcon: Icon(Icons.account_tree), label: 'Tree'),
+          NavigationDestination(icon: Icon(Icons.photo_library_outlined), selectedIcon: Icon(Icons.photo_library), label: 'Photos'),
+          NavigationDestination(icon: Icon(Icons.people_outline), selectedIcon: Icon(Icons.people), label: 'People'),
+          NavigationDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings), label: 'Settings'),
+        ],
+      ),
     ),
   );
 }

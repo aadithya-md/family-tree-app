@@ -472,7 +472,7 @@ class _ExistingPicker extends StatelessWidget {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: PersonAvatar(person: p, side: kinship.side(p.id), isMe: p.id == kinship.viewerId),
-            title: Text(p.id == kinship.viewerId ? '${p.displayName} (you)' : p.fullName),
+            title: Text(p.id == kinship.viewerId ? '${p.displayName} (you)' : p.listName),
             subtitle: Text(_unlinked(p.id) ? 'Added from a photo tag · not linked yet' : (kinship.label(p.id)?.text ?? '')),
             trailing: selected == p.id ? const Icon(Icons.check_circle, color: Palette.green) : null,
             onTap: () => onPick(p.id),

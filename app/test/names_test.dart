@@ -20,4 +20,12 @@ void main() {
     expect(ged, contains('1 NAME K Thomas //'));
     expect(ged, contains('2 NPFX K'));
   });
+
+  test('lists show the family name for someone next to their full name', () {
+    expect(const Person(id: 'a', givenName: 'Hari', familyName: 'Nair', nickname: 'Unni').listName, 'Unni · Hari Nair');
+    expect(const Person(id: 'a', givenName: 'Hari', familyName: 'Nair', nickname: 'Hari').listName, 'Hari Nair');
+    expect(const Person(id: 'a', givenName: 'Hari').listName, 'Hari');
+  });
+
+  test('initials skip punctuation', () => expect(const Person(id: 'a', givenName: 'Ravi', familyName: '(Paul)').initials, 'RP'));
 }

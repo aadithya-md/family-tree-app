@@ -26,6 +26,7 @@ class _TreeScreenState extends ConsumerState<TreeScreen> with SingleTickerProvid
   Size _viewportSize = Size.zero;
   String? _centredFor;
   Offset? _lastOrigin;
+  TreeModel? _lastModel;
   final _avatars = <String, ui.Image>{};
   final _loading = <String>{};
 
@@ -56,13 +57,30 @@ class _TreeScreenState extends ConsumerState<TreeScreen> with SingleTickerProvid
     return Size(b.right - b.left + _margin * 2, b.bottom - b.top + _margin * 2 + 40);
   }
 
+  /// Someone with no children sits lower, which leaves room for their grandparents.
+  double _anchorY(TreeModel m, String personId) => m.kinship.graph.childrenOf(personId).any((c) => m.layout.node(c) != null) ? 0.4 : 0.62;
+
+  /// Moves to a newly centred person, starting from where they already were on screen.
+  void _recentre(TreeModel m, Offset? from) {
+    if (from != null && (Offset.zero & _viewportSize).contains(from)) {
+      final s = _transform.value.getMaxScaleOnAxis();
+      final p = _origin(m);
+      _transform.value = Matrix4.identity()
+        ..translateByDouble(from.dx - p.dx * s, from.dy - p.dy * s, 0, 1)
+        ..scaleByDouble(s, s, 1, 1);
+      _centreOn(m, m.focusId, scale: 1);
+    } else {
+      _centreOn(m, m.focusId, animate: false, scale: 1);
+    }
+  }
+
   void _centreOn(TreeModel m, String personId, {bool animate = true, double? scale}) {
     final node = m.layout.node(personId);
     if (node == null || _viewportSize == Size.zero) return;
     final s = scale ?? _transform.value.getMaxScaleOnAxis().clamp(0.6, 1.4);
     final p = _origin(m) + Offset(node.x, node.y);
     final target = Matrix4.identity()
-      ..translateByDouble(_viewportSize.width / 2 - p.dx * s, _viewportSize.height * 0.4 - p.dy * s, 0, 1)
+      ..translateByDouble(_viewportSize.width / 2 - p.dx * s, _viewportSize.height * _anchorY(m, personId) - p.dy * s, 0, 1)
       ..scaleByDouble(s, s, 1, 1);
     if (!animate) {
       _transform.value = target;
@@ -151,7 +169,9 @@ class _TreeScreenState extends ConsumerState<TreeScreen> with SingleTickerProvid
     final key = '${m.focusId}|${view.side}';
     if (_centredFor != key) {
       _centredFor = key;
-      WidgetsBinding.instance.addPostFrameCallback((_) => _centreOn(m, m.focusId, animate: _viewportSize != Size.zero, scale: 1));
+      final before = _lastModel?.layout.node(m.focusId);
+      final from = before == null ? null : MatrixUtils.transformPoint(_transform.value, _lastOrigin! + Offset(before.x, before.y));
+      WidgetsBinding.instance.addPostFrameCallback((_) => _recentre(m, from));
     } else if (_lastOrigin != null && _lastOrigin != origin) {
       // The canvas grew on the left or top; shift the view so people already on screen stay put.
       final delta = origin - _lastOrigin!;
@@ -164,6 +184,7 @@ class _TreeScreenState extends ConsumerState<TreeScreen> with SingleTickerProvid
       }
     }
     _lastOrigin = origin;
+    _lastModel = m;
 
     return Column(
       children: [
@@ -183,7 +204,10 @@ class _TreeScreenState extends ConsumerState<TreeScreen> with SingleTickerProvid
                           isMeFocus ? 'Our family' : '${focusPerson?.displayName ?? ''}’s family',
                           style: Theme.of(context).textTheme.headlineMedium,
                         ),
-                        Text('$gens generations · $count people', style: Theme.of(context).textTheme.bodySmall),
+                        Text(
+                          '$gens generations · ${view.side == SideFilter.everyone ? '' : '${m.layout.nodes.length} of '}$count people',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                       ],
                     ),
                   ),
@@ -197,6 +221,15 @@ class _TreeScreenState extends ConsumerState<TreeScreen> with SingleTickerProvid
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
+                    if (!isMeFocus)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ActionChip(
+                          avatar: const Icon(Icons.my_location, size: 16, color: Palette.green),
+                          label: const Text('Back to me'),
+                          onPressed: () => ref.read(treeViewProvider.notifier).focusOn(null),
+                        ),
+                      ),
                     for (final (f, label) in [
                       (SideFilter.everyone, 'Everyone'),
                       (SideFilter.father, isMeFocus ? 'Father’s side' : '${focusPerson?.displayName}’s father’s side'),
@@ -210,17 +243,11 @@ class _TreeScreenState extends ConsumerState<TreeScreen> with SingleTickerProvid
                           onSelected: (_) => ref.read(treeViewProvider.notifier).setSide(f),
                         ),
                       ),
-                    if (!isMeFocus)
-                      ActionChip(
-                        avatar: const Icon(Icons.my_location, size: 16, color: Palette.green),
-                        label: const Text('Back to me'),
-                        onPressed: () => ref.read(treeViewProvider.notifier).focusOn(null),
-                      ),
                   ],
                 ),
               ),
               const SizedBox(height: 10),
-              _Legend(owner: isMeFocus ? null : focusPerson?.displayName),
+              _Legend(mine: isMeFocus),
               const _BackupBanner(),
             ],
           ),
@@ -374,10 +401,10 @@ class _RoundIcon extends StatelessWidget {
 }
 
 class _Legend extends StatelessWidget {
-  const _Legend({this.owner});
+  const _Legend({required this.mine});
 
-  /// Whose sides the colours show; null means mine.
-  final String? owner;
+  /// The colours follow the person named in the heading.
+  final bool mine;
 
   @override
   Widget build(BuildContext context) {
@@ -398,9 +425,9 @@ class _Legend extends StatelessWidget {
     );
     return Wrap(
       children: [
-        dot(Palette.fatherDot, owner == null ? 'Father’s' : '$owner’s father’s'),
-        dot(Palette.motherDot, owner == null ? 'Mother’s' : '$owner’s mother’s'),
-        dot(Palette.ownDot, owner == null ? 'Yours' : '$owner’s own'),
+        dot(Palette.fatherDot, 'Father’s'),
+        dot(Palette.motherDot, 'Mother’s'),
+        dot(Palette.ownDot, mine ? 'Yours' : 'Own'),
         dot(Palette.deceasedDot, 'Passed away'),
       ],
     );

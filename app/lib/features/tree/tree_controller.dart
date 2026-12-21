@@ -6,22 +6,39 @@ import '../../app/providers.dart';
 enum SideFilter { everyone, father, mother }
 
 class TreeViewState {
-  const TreeViewState({this.focusId, this.side = SideFilter.everyone, this.collapsed = const {}});
+  const TreeViewState({this.focusId, this.side = SideFilter.everyone, this.collapsed = const {}, this.history = const []});
 
   /// Null means “me”.
   final String? focusId;
   final SideFilter side;
   final Set<String> collapsed;
 
-  TreeViewState copyWith({String? Function()? focusId, SideFilter? side, Set<String>? collapsed}) =>
-      TreeViewState(focusId: focusId != null ? focusId() : this.focusId, side: side ?? this.side, collapsed: collapsed ?? this.collapsed);
+  /// Earlier centres, for the back button; null entries are “me”.
+  final List<String?> history;
+
+  TreeViewState copyWith({SideFilter? side, Set<String>? collapsed}) =>
+      TreeViewState(focusId: focusId, side: side ?? this.side, collapsed: collapsed ?? this.collapsed, history: history);
 }
 
 class TreeViewController extends Notifier<TreeViewState> {
   @override
   TreeViewState build() => const TreeViewState();
 
-  void focusOn(String? personId) => state = state.copyWith(focusId: () => personId, collapsed: const {});
+  /// Centres the tree on someone and shows everyone again, since sides belong to the old centre.
+  /// Going back to “me” starts afresh.
+  void focusOn(String? personId) {
+    if (personId == null) {
+      state = const TreeViewState();
+    } else if (personId != state.focusId) {
+      state = TreeViewState(focusId: personId, history: [...state.history, state.focusId]);
+    }
+  }
+
+  void back() {
+    if (state.history.isEmpty) return;
+    state = TreeViewState(focusId: state.history.last, history: state.history.sublist(0, state.history.length - 1));
+  }
+
   void setSide(SideFilter s) => state = state.copyWith(side: s);
 
   void toggleCollapsed(String personId) {

@@ -72,7 +72,7 @@ class _WhoAmIScreenState extends ConsumerState<WhoAmIScreen> {
                   ListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 20),
                     leading: PersonAvatar(person: p, side: FamilySide.none, isMe: p.id == picked),
-                    title: Text(p.fullName),
+                    title: Text(p.listName),
                     subtitle: Text(p.id == current ? 'Set as you in this file' : (p.birth?.format() ?? '')),
                     trailing: p.id == picked ? const Icon(Icons.check_circle, color: Palette.green) : null,
                     onTap: () => setState(() => _picked = p.id),

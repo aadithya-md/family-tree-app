@@ -57,12 +57,15 @@ class Person {
 
   String get fullName => [nameInitials, givenName, middleName, familyName].where((s) => s.isNotEmpty).join(' ');
 
+  /// For lists: the name the tree shows is there too when it differs, so search results are recognisable.
+  String get listName => nickname.isEmpty || fullName.toLowerCase().contains(nickname.toLowerCase()) ? fullName : '$nickname · $fullName';
+
   String get displayName => nickname.isNotEmpty ? nickname : givenName;
 
   String get initials {
-    final parts = [givenName, familyName].where((s) => s.trim().isNotEmpty).toList();
-    if (parts.isEmpty) return '?';
-    return parts.take(2).map((s) => s.trim()[0].toUpperCase()).join();
+    // Skips punctuation, so a family name typed as “(Paul)” doesn't show a bracket.
+    final letters = [givenName, familyName].map((s) => RegExp(r'\p{L}', unicode: true).stringMatch(s)).nonNulls;
+    return letters.isEmpty ? '?' : letters.join().toUpperCase();
   }
 
   bool get isDeceased => living == Living.no || death != null;

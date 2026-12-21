@@ -243,6 +243,31 @@ void main() {
     });
 
     test('only the line to the in-laws crosses other families', () => expect(crossings(l), lessThanOrEqualTo(3)));
+
+    test('it stays readable whoever is in the centre', () {
+      final e = TreeLayoutEngine(g);
+      for (final p in g.visiblePeople) {
+        final t = e.layout(p.id);
+        expect(t.nodes.length, g.length, reason: p.id);
+        expect(crossings(t), lessThanOrEqualTo(6), reason: p.id);
+        for (final parent in g.parentsOf(p.id)) {
+          expect(t.node(parent)!.x.abs(), lessThan(2.5 * config.nodeWidth), reason: 'parents of ${p.id} in view');
+        }
+      }
+    });
+
+    test('collapsing one branch leaves the others in the same order', () {
+      final e = TreeLayoutEngine(g);
+      List<String> order(TreeLayout t, Set<String> ids) =>
+          (t.nodes.where((n) => ids.contains(n.personId)).toList()..sort((a, b) => a.x.compareTo(b.x))).map((n) => n.personId).toList();
+      final t = e.layout('a-me', collapsed: {'wpat-0'});
+      final left = t.nodes.map((n) => n.personId).toSet();
+      expect(left.length, lessThan(g.length));
+      for (final y in t.nodes.map((n) => n.y).toSet()) {
+        final row = t.nodes.where((n) => n.y == y).map((n) => n.personId).toSet();
+        expect(order(t, row), order(l, row));
+      }
+    });
   });
 
   test('siblings without dates keep a consistent order around dated ones', () {
