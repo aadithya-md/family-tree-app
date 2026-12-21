@@ -164,3 +164,56 @@ FamilyBuilder twoSidedFamily22() {
   f.children(['brother', 'brotherWife'], ['nephew']);
   return f;
 }
+
+/// About 60 people: “me” with an elder brother, cousins on both sides, and a partner whose own
+/// parents each have several siblings with families. Few people have birth dates.
+FamilyBuilder largeInLawFamily() {
+  final f = FamilyBuilder();
+  var n = 0;
+  String couple(String child, Gender g) {
+    final spouse = f.person('s${n++}', g == Gender.male ? Gender.female : Gender.male);
+    g == Gender.male ? f.marry(child, spouse) : f.marry(spouse, child);
+    return spouse;
+  }
+
+  // One grandparent couple whose first child is given; the others marry and have two children.
+  void grandparents(String key, String child, int siblings) {
+    f.person('$key-gf', Gender.male);
+    f.person('$key-gm', Gender.female);
+    f.marry('$key-gf', '$key-gm');
+    f.children(['$key-gf', '$key-gm'], [child]);
+    for (var i = 0; i < siblings; i++) {
+      final g = i.isEven ? Gender.female : Gender.male;
+      final s = f.person('$key-$i', g);
+      f.children(['$key-gf', '$key-gm'], [s]);
+      final spouse = couple(s, g);
+      final kids = [f.person('$key-$i-a', Gender.male), f.person('$key-$i-b', Gender.female)];
+      f.children([s, spouse], kids);
+      if (i == 0) f.children([kids[0], couple(kids[0], Gender.male)], [f.person('$key-$i-c', Gender.male)]);
+    }
+  }
+
+  // “me” is added first, as in onboarding, so ids can't stand in for birth order.
+  f.person('a-me', Gender.male, born: 1990);
+  f.person('b-brother', Gender.male, born: 1986);
+  f.person('father', Gender.male);
+  f.person('mother', Gender.female);
+  f.marry('father', 'mother');
+  f.children(['father', 'mother'], ['a-me', 'b-brother']);
+  f.person('brotherWife', Gender.female);
+  f.marry('b-brother', 'brotherWife');
+  f.person('brotherWifeFather', Gender.male);
+  f.child('brotherWifeFather', 'brotherWife');
+  f.children(['b-brother', 'brotherWife'], [f.person('nephew', Gender.male)]);
+  f.person('wife', Gender.female);
+  f.marry('a-me', 'wife');
+  f.person('wifeFather', Gender.male);
+  f.person('wifeMother', Gender.female);
+  f.marry('wifeFather', 'wifeMother');
+  f.children(['wifeFather', 'wifeMother'], ['wife', f.person('wifeSister', Gender.female)]);
+  grandparents('pat', 'father', 1);
+  grandparents('mat', 'mother', 1);
+  grandparents('wpat', 'wifeFather', 3);
+  grandparents('wmat', 'wifeMother', 3);
+  return f;
+}

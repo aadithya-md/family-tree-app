@@ -45,6 +45,21 @@ void checkInvariants(FamilyGraph g, TreeLayout l, LayoutConfig c) {
   }
 }
 
+int crossings(TreeLayout l) {
+  final bars = l.edges.where((e) => e.kind == EdgeKind.parentChild && e.points[0].$2 == e.points[1].$2).toList();
+  final drops = l.edges.where((e) => e.kind == EdgeKind.parentChild && e.points[0].$1 == e.points[1].$1).toList();
+  var count = 0;
+  for (final b in bars) {
+    final y = b.points[0].$2;
+    for (final d in drops) {
+      final top = math.min(d.points[0].$2, d.points[1].$2), bottom = math.max(d.points[0].$2, d.points[1].$2);
+      final dx = d.points[0].$1;
+      if (top < y - 0.5 && bottom > y + 0.5 && dx > b.points[0].$1 + 0.5 && dx < b.points[1].$1 - 0.5) count++;
+    }
+  }
+  return count;
+}
+
 void main() {
   const config = LayoutConfig();
 
@@ -191,18 +206,54 @@ void main() {
     });
 
     test('no family’s line crosses another family’s bar', () {
-      final bars = l.edges.where((e) => e.kind == EdgeKind.parentChild && e.points[0].$2 == e.points[1].$2).toList();
-      final drops = l.edges.where((e) => e.kind == EdgeKind.parentChild && e.points[0].$1 == e.points[1].$1).toList();
-      var crossings = 0;
-      for (final b in bars) {
-        final y = b.points[0].$2;
-        for (final d in drops) {
-          final top = math.min(d.points[0].$2, d.points[1].$2), bottom = math.max(d.points[0].$2, d.points[1].$2);
-          final dx = d.points[0].$1;
-          if (top < y - 0.5 && bottom > y + 0.5 && dx > b.points[0].$1 + 0.5 && dx < b.points[1].$1 - 0.5) crossings++;
+      expect(crossings(l), 0);
+    });
+  });
+
+  group('large in-law family', () {
+    late FamilyGraph g;
+    late TreeLayout l;
+    setUp(() {
+      g = largeInLawFamily().build();
+      l = TreeLayoutEngine(g).layout('a-me');
+    });
+
+    test('everyone is placed without overlaps', () {
+      expect(l.nodes.length, g.length);
+      final rows = <double, List<double>>{};
+      for (final n in l.nodes) {
+        rows.putIfAbsent(n.y, () => []).add(n.x);
+      }
+      for (final xs in rows.values) {
+        xs.sort();
+        for (var i = 1; i < xs.length; i++) {
+          expect(xs[i] - xs[i - 1], greaterThanOrEqualTo(config.nodeWidth - 0.01));
         }
       }
-      expect(crossings, 0);
     });
+
+    test('my elder brother stays right beside me, on the left', () {
+      final brother = l.node('b-brother')!.x;
+      expect(brother, lessThan(0));
+      expect(brother, greaterThan(-2 * config.nodeWidth));
+    });
+
+    test('my parents are above us, not pulled towards the in-laws', () {
+      expect(l.node('father')!.x.abs(), lessThan(3 * config.nodeWidth));
+    });
+
+    test('only the line to the in-laws crosses other families', () => expect(crossings(l), lessThanOrEqualTo(3)));
+  });
+
+  test('siblings without dates keep a consistent order around dated ones', () {
+    final f = FamilyBuilder();
+    f.person('b', Gender.male, born: 1986);
+    f.person('m', Gender.female);
+    f.person('a', Gender.male, born: 1990);
+    f.person('c', Gender.male, birthOrder: 2);
+    f.person('z', Gender.male, birthOrder: 1);
+    final e = TreeLayoutEngine(f.build());
+    expect(e.eldestFirst(['a', 'm', 'b']), ['b', 'a', 'm']);
+    expect(e.eldestFirst(['c', 'z']), ['z', 'c']);
   });
 }
