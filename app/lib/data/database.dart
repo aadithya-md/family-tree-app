@@ -242,7 +242,9 @@ class AppDatabase extends _$AppDatabase {
 
   static const fileName = 'family_tree';
 
-  factory AppDatabase.open() => AppDatabase(driftDatabase(name: fileName));
+  /// The daily background backup runs in its own engine; both share one connection, so neither
+  /// waits on a locked file and the open app sees what the backup changed.
+  factory AppDatabase.open() => AppDatabase(driftDatabase(name: fileName, native: const DriftNativeOptions(shareAcrossIsolates: true)));
 
   @override
   int get schemaVersion => 5;

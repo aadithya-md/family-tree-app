@@ -39,13 +39,14 @@ ThemeData buildTheme() {
     onSurface: Palette.ink,
     error: Palette.danger,
   );
-  final base = ThemeData(colorScheme: scheme, useMaterial3: true, scaffoldBackgroundColor: Palette.ground);
+  final base = ThemeData(colorScheme: scheme, useMaterial3: true, scaffoldBackgroundColor: Palette.ground, fontFamily: 'Inter');
+  const display = 'Bricolage Grotesque';
   final text = base.textTheme.apply(bodyColor: Palette.ink, displayColor: Palette.ink);
   return base.copyWith(
     textTheme: text.copyWith(
-      headlineMedium: text.headlineMedium?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.5, fontSize: 28),
-      headlineSmall: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.3, fontSize: 24),
-      titleLarge: text.titleLarge?.copyWith(fontWeight: FontWeight.w700, fontSize: 20),
+      headlineMedium: text.headlineMedium?.copyWith(fontFamily: display, fontWeight: FontWeight.w700, letterSpacing: -0.5, fontSize: 28),
+      headlineSmall: text.headlineSmall?.copyWith(fontFamily: display, fontWeight: FontWeight.w700, letterSpacing: -0.3, fontSize: 24),
+      titleLarge: text.titleLarge?.copyWith(fontFamily: display, fontWeight: FontWeight.w700, fontSize: 20),
       titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w600, fontSize: 16),
       bodyMedium: text.bodyMedium?.copyWith(fontSize: 14),
       bodySmall: text.bodySmall?.copyWith(color: Palette.inkSoft, fontSize: 13),

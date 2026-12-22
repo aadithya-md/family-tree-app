@@ -29,8 +29,19 @@ class ChangeRecorder {
 
   String tick() => _clock.now().toString();
 
-  /// Moves the clock past a value received from another device.
-  void observe(String hlc) => _clock.receive(Hlc.parse(hlc));
+  /// Moves the clock past a value received from another device, and remembers it for the other
+  /// engine (app or background backup) sharing this database.
+  Future<void> observe(String hlc) async {
+    _clock.receive(Hlc.parse(hlc));
+    final now = _clock.now().toString();
+    await db.into(db.appMeta).insertOnConflictUpdate(AppMetaCompanion.insert(key: 'last_hlc', value: now));
+  }
+
+  /// Picks up a clock moved by the other engine since this one started.
+  Future<void> catchUp() async {
+    final last = await _meta(db, 'last_hlc');
+    if (last != null) _clock.receive(Hlc.parse(last));
+  }
 
   Future<void> record(String entity, String rowKey, String op, Map<String, Object?> fields, String hlc) async {
     await db

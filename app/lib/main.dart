@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -9,10 +11,17 @@ import 'data/database.dart';
 import 'data/family_repository.dart';
 import 'platform/photo_storage.dart';
 import 'ui/theme.dart';
+import 'sync/background_sync.dart';
 import 'sync/sync_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await BackgroundBackup.initialize();
+  for (final font in ['Inter', 'BricolageGrotesque']) {
+    LicenseRegistry.addLicense(() async* {
+      yield LicenseEntryWithLineBreaks([font], await rootBundle.loadString('assets/fonts/$font-OFL.txt'));
+    });
+  }
   final db = AppDatabase.open();
   final changes = await ChangeRecorder.open(db);
   final storage = await PhotoStorage.open();

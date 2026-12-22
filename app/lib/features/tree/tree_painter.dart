@@ -162,7 +162,7 @@ class TreePainter extends CustomPainter {
       canvas.drawPath(_dash(Path()..addRRect(pill), on: 3, gap: 3), dotted);
       final label = _text(
         '+${t.node.otherFamily}',
-        const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Palette.inkMid),
+        const TextStyle(fontFamily: 'Inter', fontSize: 11.5, fontWeight: FontWeight.w600, color: Palette.inkMid),
         40,
       );
       label.paint(canvas, t.rect.center - Offset(label.width / 2, label.height / 2));
@@ -199,7 +199,11 @@ class TreePainter extends CustomPainter {
       );
       canvas.restore();
     } else {
-      final t = _text(person.initials, TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: colors.text), config.avatarSize);
+      final t = _text(
+        person.initials,
+        TextStyle(fontFamily: 'Inter', fontSize: 17, fontWeight: FontWeight.w600, color: colors.text),
+        config.avatarSize,
+      );
       t.paint(canvas, c - Offset(t.width / 2, t.height / 2));
     }
     canvas.drawCircle(
@@ -212,7 +216,11 @@ class TreePainter extends CustomPainter {
     );
 
     if (n.hiddenCount > 0) {
-      final badge = _text('+${n.hiddenCount}', const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white), 60);
+      final badge = _text(
+        '+${n.hiddenCount}',
+        const TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white),
+        60,
+      );
       final br = RRect.fromRectAndRadius(
         Rect.fromLTWH(c.dx + r - 14, c.dy + r - 16, badge.width + 14, badge.height + 4),
         const Radius.circular(10),
@@ -225,7 +233,7 @@ class TreePainter extends CustomPainter {
     if (!detailed) return;
     final name = _text(
       person.displayName,
-      const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Palette.ink),
+      const TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w600, color: Palette.ink),
       config.nodeWidth + 8,
     );
     name.paint(canvas, Offset(c.dx - name.width / 2, c.dy + r + 3));
@@ -235,8 +243,8 @@ class TreePainter extends CustomPainter {
         ? (person.lifeSpan ?? kinship.shortLabel(n.personId))
         : kinship.shortLabel(n.personId);
     final subStyle = isMe
-        ? const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Palette.green)
-        : const TextStyle(fontSize: 12, height: 1.15, color: Palette.inkSoft);
+        ? const TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w600, color: Palette.green)
+        : const TextStyle(fontFamily: 'Inter', fontSize: 12, height: 1.15, color: Palette.inkSoft);
     // Relation names such as “Brother’s wife’s father” get a second line rather than an ellipsis.
     final st = _text(sub, subStyle, config.nodeWidth + 2, maxLines: 2);
     st.paint(canvas, Offset(c.dx - st.width / 2, c.dy + r + 3 + name.height + 1));

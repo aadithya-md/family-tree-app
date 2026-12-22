@@ -102,6 +102,26 @@ class SyncEngine {
 
   // ---- Whole run -------------------------------------------------------------------------------
 
+  static const _lockFor = Duration(minutes: 15);
+
+  /// [sync], unless the app or the background backup is already syncing: then null.
+  Future<SyncReport?> syncIfFree({bool forceSnapshot = false}) async {
+    final now = DateTime.now().toUtc();
+    final taken = await db.transaction(() async {
+      final held = await (db.select(db.appMeta)..where((t) => t.key.equals('sync_lock'))).getSingleOrNull();
+      if (held != null && (DateTime.tryParse(held.value)?.isAfter(now) ?? false)) return false;
+      await _setMeta('sync_lock', now.add(_lockFor).toIso8601String());
+      return true;
+    });
+    if (!taken) return null;
+    try {
+      await changes.catchUp();
+      return await sync(forceSnapshot: forceSnapshot);
+    } finally {
+      await (db.delete(db.appMeta)..where((t) => t.key.equals('sync_lock'))).go();
+    }
+  }
+
   Future<SyncReport> sync({bool forceSnapshot = false}) async {
     final pushed = await push();
     final pulled = await pull();
@@ -195,7 +215,7 @@ class SyncEngine {
         await _apply(o);
       }
     });
-    changes.observe(ops.last.hlc);
+    await changes.observe(ops.last.hlc);
   }
 
   Future<void> _apply(SyncOp o) async {

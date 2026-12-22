@@ -127,4 +127,24 @@ void main() {
     expect(g.childrenOf(me), [later]);
     expect(await fresh.repo.watchFriends().first, hasLength(1));
   });
+
+  test('the app and the background backup never sync at the same time', () async {
+    final phone = await Device.open(remote);
+    await phone.add('Aadi', Gender.male, me: true);
+    final background = SyncEngine(db: phone.db, changes: await ChangeRecorder.open(phone.db), remote: remote, storage: phone.sync.storage);
+    final results = await Future.wait([phone.sync.syncIfFree(), background.syncIfFree()]);
+    expect(results.whereType<SyncReport>(), hasLength(1));
+    expect(await phone.sync.syncIfFree(), isNotNull, reason: 'the lock is released afterwards');
+  });
+
+  test('a clock moved by the background backup reaches the app before its next edit', () async {
+    final phone = await Device.open(remote);
+    final app = await ChangeRecorder.open(phone.db);
+    final background = await ChangeRecorder.open(phone.db);
+    // Another device whose clock runs an hour ahead.
+    final ahead = Hlc(DateTime.now().millisecondsSinceEpoch + 3600 * 1000, 0, 'other').toString();
+    await background.observe(ahead);
+    await app.catchUp();
+    expect(Hlc.parse(app.tick()).compareTo(Hlc.parse(ahead)), greaterThan(0));
+  });
 }

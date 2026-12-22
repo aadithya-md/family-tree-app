@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../app/providers.dart';
+import 'background_sync.dart';
 import 'drive_store.dart';
 import 'remote_store.dart';
 import 'sync_engine.dart';
@@ -57,7 +58,7 @@ class SyncController extends Notifier<SyncState> {
   StreamSubscription<void>? _edits;
   bool _running = false;
 
-  static const _connectedKey = 'drive_connected';
+  static const _connectedKey = BackgroundBackup.connectedKey;
   static const editDelay = Duration(minutes: 2);
 
   @override
@@ -96,6 +97,7 @@ class SyncController extends Notifier<SyncState> {
         return;
       }
       if (!await _attach(prompt: false)) return;
+      await BackgroundBackup.schedule();
       _watch();
       await syncNow();
     } on Object catch (e) {
@@ -120,6 +122,7 @@ class SyncController extends Notifier<SyncState> {
       remote: DriveRemoteStore(({bool renew = false}) => renew ? _auth.api(account, renew: true) : Future.value(api)),
       storage: ref.read(photoStorageProvider),
     );
+    await ref.read(preferencesProvider).setString(BackgroundBackup.emailKey, account.email);
     state = state.copyWith(phase: SyncPhase.idle, email: () => _account!.email, error: () => null, errorKind: () => null);
     return true;
   }
@@ -160,6 +163,7 @@ class SyncController extends Notifier<SyncState> {
   /// After [connect]: upload this phone's tree and start syncing.
   Future<void> startSyncing() async {
     await ref.read(preferencesProvider).setBool(_connectedKey, true);
+    await BackgroundBackup.schedule();
     _watch();
     await syncNow(forceSnapshot: true);
   }
@@ -171,6 +175,7 @@ class SyncController extends Notifier<SyncState> {
     try {
       final report = await _engine!.restore();
       await ref.read(preferencesProvider).setBool(_connectedKey, true);
+      await BackgroundBackup.schedule();
       _watch();
       state = state.copyWith(phase: SyncPhase.idle, lastSync: () => DateTime.now(), review: report.review);
     } on Object catch (e) {
@@ -185,7 +190,13 @@ class SyncController extends Notifier<SyncState> {
     _debounce?.cancel();
     state = state.copyWith(phase: SyncPhase.syncing);
     try {
-      final report = await _engine!.sync(forceSnapshot: forceSnapshot);
+      final report = await _engine!.syncIfFree(forceSnapshot: forceSnapshot);
+      if (report == null) {
+        // The background backup is running; show what it last finished.
+        await _loadMeta();
+        state = state.copyWith(phase: SyncPhase.idle);
+        return;
+      }
       final manifest = await _engine!.readManifest();
       state = state.copyWith(
         phase: SyncPhase.idle,
@@ -212,6 +223,8 @@ class SyncController extends Notifier<SyncState> {
 
   Future<void> disconnect() async {
     await ref.read(preferencesProvider).setBool(_connectedKey, false);
+    await ref.read(preferencesProvider).remove(BackgroundBackup.emailKey);
+    await BackgroundBackup.cancel();
     _engine = null;
     _account = null;
     _debounce?.cancel();
