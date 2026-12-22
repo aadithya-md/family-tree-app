@@ -28,8 +28,12 @@ class BackgroundBackup {
     if (supported) await Workmanager().initialize(backgroundBackupDispatcher);
   }
 
+  /// Test builds (--dart-define=BACKUP_TEST=true) also run one backup a few seconds after launch.
+  static const _testRun = bool.fromEnvironment('BACKUP_TEST');
+
   static Future<void> schedule() async {
     if (!supported) return;
+    if (_testRun) await Workmanager().registerOneOffTask('$_task-test', _task, initialDelay: const Duration(seconds: 10));
     await Workmanager().registerPeriodicTask(
       _task,
       _task,
@@ -57,9 +61,14 @@ void backgroundBackupDispatcher() {
 
 /// True when the run is over, even if there was nothing to do; false asks WorkManager to retry later.
 Future<bool> runBackgroundBackup() async {
+  // Shows in the device log (logcat), where a background run is the only trace.
+  void note(String m) => debugPrint('background-backup: $m');
   final prefs = await SharedPreferences.getInstance();
   final email = prefs.getString(BackgroundBackup.emailKey);
-  if (!(prefs.getBool(BackgroundBackup.connectedKey) ?? false) || email == null) return true;
+  if (!(prefs.getBool(BackgroundBackup.connectedKey) ?? false) || email == null) {
+    note('skipped: Drive not connected');
+    return true;
+  }
   final db = AppDatabase.open();
   try {
     final auth = _AccountAccess(email);
@@ -69,12 +78,15 @@ Future<bool> runBackgroundBackup() async {
       remote: DriveRemoteStore(auth.api),
       storage: await PhotoStorage.open(),
     );
-    await engine.syncIfFree();
+    final report = await engine.syncIfFree();
+    note(report == null ? 'skipped: the app was syncing' : 'done: ${report.pushed} sent, ${report.pulled} received');
     return true;
   } on RemoteStoreException catch (e) {
+    note('failed: ${e.kind.name}');
     // Signed out or Drive full: the app says so when it next opens, so retrying won't help.
     return e.kind != RemoteError.network;
-  } on Object {
+  } on Object catch (e) {
+    note('failed, will retry: ${e.runtimeType}');
     return false;
   } finally {
     await db.close();
