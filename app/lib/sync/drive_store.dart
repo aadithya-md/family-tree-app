@@ -19,7 +19,10 @@ const googleServerClientId = String.fromEnvironment(
 
 /// The iOS client ID from the same project, used on iPhone, iPad and Mac. Google's sign-in on
 /// Apple devices stops the app if it is missing, so Drive stays off there until it is set.
-const googleAppleClientId = String.fromEnvironment('GOOGLE_APPLE_CLIENT_ID');
+const googleAppleClientId = String.fromEnvironment(
+  'GOOGLE_APPLE_CLIENT_ID',
+  defaultValue: '620125153531-s3tk1j40pg3b8jranrsu0ap4dnslrq5f.apps.googleusercontent.com',
+);
 
 bool get driveConfigured => googleServerClientId.isNotEmpty && (!(Platform.isIOS || Platform.isMacOS) || googleAppleClientId.isNotEmpty);
 

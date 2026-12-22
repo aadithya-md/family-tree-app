@@ -28,5 +28,20 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>GIDClientID</key>
+	<string>620125153531-s3tk1j40pg3b8jranrsu0ap4dnslrq5f.apps.googleusercontent.com</string>
+	<key>GIDServerClientID</key>
+	<string>620125153531-mlcv61qmqo7fjekn39ngulilfbgkbbrb.apps.googleusercontent.com</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.620125153531-s3tk1j40pg3b8jranrsu0ap4dnslrq5f</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
