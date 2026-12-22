@@ -85,7 +85,7 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
           children: [
             Text('Tag someone', style: Theme.of(c).textTheme.titleLarge),
             const SizedBox(height: 4),
-            const Text('For a face the phone didn’t find.', style: TextStyle(color: Palette.inkSoft)),
+            const Text('For a face the app didn’t find.', style: TextStyle(color: Palette.inkSoft)),
             const SizedBox(height: 12),
             PersonPicker(
               suggestions: [?widget.tagFor],
@@ -163,9 +163,7 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
                   context: context,
                   builder: (c) => AlertDialog(
                     title: const Text('Delete this photo?'),
-                    content: const Text(
-                      'It is removed from this phone’s family tree, with its face tags. The copy in your phone’s gallery stays.',
-                    ),
+                    content: const Text('It is removed from the family tree, with its face tags. The copy in your photo library stays.'),
                     actions: [
                       TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
                       TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Delete')),

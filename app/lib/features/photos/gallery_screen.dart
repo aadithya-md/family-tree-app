@@ -228,7 +228,7 @@ class GalleryScreen extends ConsumerWidget {
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
                   child: Text(
-                    'Import family photos. Faces are found on this phone, and you choose who each one is.',
+                    'Import family photos. Faces are found on this device, and you choose who each one is.',
                     style: TextStyle(color: Palette.inkSoft),
                   ),
                 ),

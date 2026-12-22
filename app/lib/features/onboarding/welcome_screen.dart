@@ -109,7 +109,7 @@ class WelcomeScreen extends ConsumerWidget {
                       OutlinedButton(onPressed: () => _restore(context, ref), child: const Text('Restore from a backup file')),
                     const SizedBox(height: 16),
                     Text(
-                      'Everything stays on this phone. You can save a backup file at any time.',
+                      'Everything stays on this device. You can save a backup file at any time.',
                       textAlign: TextAlign.center,
                       style: t.bodySmall,
                     ),

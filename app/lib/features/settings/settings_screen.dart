@@ -74,9 +74,9 @@ Future<void> restoreBackupFile(BuildContext context, WidgetRef ref) async {
       builder: (c) => AlertDialog(
         title: const Text('Replace and restore?'),
         content: Text(
-          'This replaces the tree on this phone with ${summary.people} people and ${summary.photos} photos '
+          'This replaces the tree on this device with ${summary.people} people and ${summary.photos} photos '
           'saved ${MaterialLocalizations.of(c).formatMediumDate(summary.exportedAt.toLocal())}. '
-          'A safety copy of your current tree is kept on this phone for 7 days.',
+          'A safety copy of your current tree is kept on this device for 7 days.',
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
@@ -144,7 +144,7 @@ class SettingsScreen extends ConsumerWidget {
               ListTile(
                 leading: const Icon(Icons.restore),
                 title: const Text('Restore from a backup file'),
-                subtitle: const Text('Replaces the tree on this phone'),
+                subtitle: const Text('Replaces the tree on this device'),
                 onTap: () => restoreBackupFile(context, ref),
               ),
               const Divider(indent: 16, endIndent: 16),
@@ -246,7 +246,7 @@ class SettingsScreen extends ConsumerWidget {
             const Padding(
               padding: EdgeInsets.fromLTRB(28, 20, 28, 0),
               child: Text(
-                'Your family tree is stored only on this phone. Nothing leaves it unless you save a backup file or share the tree.',
+                'Your family tree is stored only on this device. Nothing leaves it unless you save a backup file or share the tree.',
                 style: TextStyle(fontSize: 13, color: Palette.inkSoft),
               ),
             ),

@@ -46,7 +46,7 @@ Future<void> connectDrive(BuildContext context, WidgetRef ref, {bool fromWelcome
             title: const Text('A backup is already in Drive'),
             content: Text(
               '${found!.people} people and ${found.photos} photos, saved $date.\n\n'
-              'Restore it to replace the tree on this phone, or merge if this phone has edits to keep. '
+              'Restore it to replace the tree on this device, or merge if this device has edits to keep. '
               'Merging two separately started trees can create duplicates.',
             ),
             actions: [
@@ -213,7 +213,7 @@ class BackupScreen extends ConsumerWidget {
                 ListTile(
                   leading: const Icon(Icons.restore),
                   title: const Text('Restore from a backup file'),
-                  subtitle: const Text('Replaces the tree on this phone'),
+                  subtitle: const Text('Replaces the tree on this device'),
                   onTap: () => restoreBackupFile(context, ref),
                 ),
               ],

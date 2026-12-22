@@ -99,7 +99,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
         children: [
-          Text('Your tree stays on this phone. Sharing sends a copy.', style: t.bodyMedium?.copyWith(color: Palette.inkSoft)),
+          Text('Your tree stays on this device. Sharing sends a copy.', style: t.bodyMedium?.copyWith(color: Palette.inkSoft)),
           const SizedBox(height: 16),
           option(ShareFormat.picture, Icons.image_outlined, 'Picture of the tree', 'A PNG image of the whole tree, for chats'),
           option(ShareFormat.pdf, Icons.picture_as_pdf_outlined, 'PDF chart', 'One large page to print or keep'),
@@ -107,7 +107,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
             ShareFormat.treeFile,
             Icons.account_tree_outlined,
             'Copy of the tree file',
-            'Opens in this app on their phone. Their copy doesn’t sync with yours.',
+            'Opens in this app on their device. Their copy doesn’t sync with yours.',
           ),
           option(ShareFormat.gedcom, Icons.description_outlined, 'GEDCOM file', 'Opens in other family tree apps, such as Gramps'),
           const SizedBox(height: 8),

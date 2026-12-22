@@ -120,7 +120,7 @@ class PersonScreen extends ConsumerWidget {
                   builder: (c) => AlertDialog(
                     title: Text('Use the tree as ${person.displayName}?'),
                     content: const Text(
-                      'Relation names are worked out from the person using this phone. Change it if this tree came from a relative.',
+                      'Relation names are worked out from the person using this app. Change it if this tree came from a relative.',
                     ),
                     actions: [
                       TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),

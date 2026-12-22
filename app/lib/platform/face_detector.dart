@@ -1,6 +1,6 @@
 import 'dart:io';
-import 'dart:ui' show Rect;
 
+import 'package:flutter/services.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart' as mlkit;
 
 /// Finds faces on the device. Returns boxes normalized to 0..1 of the image size.
@@ -11,12 +11,35 @@ abstract interface class FaceDetector {
 }
 
 FaceDetector createFaceDetector() {
-  if (Platform.isAndroid || Platform.isIOS) return MlKitFaceDetector();
+  if (Platform.isAndroid) return MlKitFaceDetector();
+  if (Platform.isIOS || Platform.isMacOS) return const VisionFaceDetector();
   return const NoFaceDetector();
 }
 
-/// ML Kit with its bundled model, accurate mode. The plan's own face_detect plugin adds Apple
-/// Vision for macOS in v3; this stays the Android and iOS implementation behind the same interface.
+/// Apple's Vision, on iPhone, iPad and Mac; the code is in the Runner targets.
+class VisionFaceDetector implements FaceDetector {
+  const VisionFaceDetector();
+  static const _channel = MethodChannel('family_tree/faces');
+
+  @override
+  bool get isAvailable => true;
+
+  @override
+  Future<List<Rect>> detect(String imagePath, {required int width, required int height}) async {
+    final faces = await _channel.invokeListMethod<List<Object?>>('detect', {'path': imagePath}) ?? const [];
+    final minSide = 0.03;
+    return [
+      for (final f in faces)
+        if ((f[2] as num) >= minSide && (f[3] as num) >= minSide)
+          Rect.fromLTWH((f[0] as num).toDouble(), (f[1] as num).toDouble(), (f[2] as num).toDouble(), (f[3] as num).toDouble()),
+    ];
+  }
+
+  @override
+  Future<void> close() async {}
+}
+
+/// ML Kit with its bundled model, accurate mode.
 class MlKitFaceDetector implements FaceDetector {
   final _detector = mlkit.FaceDetector(
     options: mlkit.FaceDetectorOptions(performanceMode: mlkit.FaceDetectorMode.accurate, minFaceSize: 0.05, enableLandmarks: true),
