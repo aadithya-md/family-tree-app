@@ -96,7 +96,7 @@ Future<void> restoreBackupFile(BuildContext context, WidgetRef ref) async {
 }
 
 String syncSubtitle(BuildContext context, SyncState s) => switch (s.phase) {
-  SyncPhase.unavailable => 'Not switched on in this build yet',
+  SyncPhase.unavailable => 'Not available on this device yet',
   SyncPhase.notConnected || SyncPhase.connecting => 'Not set up',
   SyncPhase.syncing => 'Backing up…',
   SyncPhase.failed => s.error ?? 'Backup didn’t finish',
@@ -210,13 +210,6 @@ class SettingsScreen extends ConsumerWidget {
             ]),
             const SectionTitle('Privacy'),
             group(const [
-              ListTile(
-                enabled: false,
-                leading: Icon(Icons.lock_outline),
-                title: Text('App lock'),
-                subtitle: Text('Coming in the next update'),
-              ),
-              Divider(indent: 16, endIndent: 16),
               ListTile(
                 enabled: false,
                 leading: Icon(Icons.contacts_outlined),

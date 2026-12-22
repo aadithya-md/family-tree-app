@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:extension_google_sign_in_as_googleapis_auth/extension_google_sign_in_as_googleapis_auth.dart';
@@ -16,7 +17,11 @@ const googleServerClientId = String.fromEnvironment(
   defaultValue: '620125153531-mlcv61qmqo7fjekn39ngulilfbgkbbrb.apps.googleusercontent.com',
 );
 
-bool get driveConfigured => googleServerClientId.isNotEmpty;
+/// The iOS client ID from the same project, used on iPhone, iPad and Mac. Google's sign-in on
+/// Apple devices stops the app if it is missing, so Drive stays off there until it is set.
+const googleAppleClientId = String.fromEnvironment('GOOGLE_APPLE_CLIENT_ID');
+
+bool get driveConfigured => googleServerClientId.isNotEmpty && (!(Platform.isIOS || Platform.isMacOS) || googleAppleClientId.isNotEmpty);
 
 /// Sign-in asks only for drive.appdata: a hidden folder this app can see, and nothing else in Drive.
 class DriveAuth {
@@ -27,7 +32,7 @@ class DriveAuth {
 
   Future<void> _init() async {
     if (_initialized) return;
-    await _gsi.initialize(serverClientId: googleServerClientId);
+    await _gsi.initialize(clientId: Platform.isIOS || Platform.isMacOS ? googleAppleClientId : null, serverClientId: googleServerClientId);
     _initialized = true;
   }
 
