@@ -26,7 +26,14 @@ class LayoutConfig {
 }
 
 class LayoutNode {
-  LayoutNode({required this.personId, required this.x, required this.y, required this.generation, this.hiddenCount = 0});
+  LayoutNode({
+    required this.personId,
+    required this.x,
+    required this.y,
+    required this.generation,
+    this.hiddenCount = 0,
+    this.otherFamily = 0,
+  });
 
   final String personId;
 
@@ -37,6 +44,9 @@ class LayoutNode {
 
   /// People hidden below this node because it is collapsed.
   final int hiddenCount;
+
+  /// For a partner: how many of their own relatives are left out, to be seen by centring on them.
+  final int otherFamily;
 }
 
 enum EdgeKind { partner, parentChild, extra }
@@ -115,12 +125,25 @@ class TreeLayoutEngine {
   final FamilyGraph graph;
   final LayoutConfig config;
 
-  TreeLayout layout(String focusId, {Set<String> collapsed = const {}, bool Function(String personId)? include}) {
+  /// With [inLaws] false, only the focus's blood family is drawn (ancestors and everyone descended
+  /// from them) with their partners; each partner's own family is left for when they are centred.
+  TreeLayout layout(String focusId, {Set<String> collapsed = const {}, bool Function(String personId)? include, bool inLaws = true}) {
     if (graph[focusId] == null) return TreeLayout.empty;
-    bool allowed(String id) {
+    bool listed(String id) {
       final p = graph[id];
       if (p == null || p.status != PersonStatus.active) return false;
       return id == focusId || include == null || include(id);
+    }
+
+    final family = inLaws ? null : _bloodAndPartners(focusId, listed);
+    bool allowed(String id) => listed(id) && (family == null || family.contains(id));
+    final otherFamily = <String, int>{};
+    if (family != null) {
+      final blood = _blood(focusId, listed);
+      for (final id in family.difference(blood)) {
+        final n = _reachable(id, listed, family.difference({id})).length - 1;
+        if (n > 0) otherFamily[id] = n;
+      }
     }
 
     final reachableAll = _reachable(focusId, allowed, const {});
@@ -144,7 +167,7 @@ class TreeLayoutEngine {
 
     // Sides are chosen with everyone shown, so collapsing a branch doesn't move the others.
     final flips = _bestArrangement(focusId, reachableAll);
-    return _arrange(focusId, visible, badge, flips).$1;
+    return _arrange(focusId, visible, badge, flips, otherFamily).$1;
   }
 
   /// Tries the alternatives the placer leaves open, one at a time, and keeps each that gives fewer
@@ -176,7 +199,7 @@ class TreeLayoutEngine {
 
   double _cost(TreeLayout l) {
     final x = {for (final n in l.nodes) n.personId: n.x};
-    var cost = lineCrossings(l) * 400.0;
+    var cost = lineCrossings(l) * 1500.0;
     for (final e in l.edges) {
       cost += (e.points.first.$1 - e.points.last.$1).abs();
     }
@@ -199,7 +222,43 @@ class TreeLayoutEngine {
     return cost;
   }
 
-  (TreeLayout, Set<String>) _arrange(String focusId, Set<String> visible, Map<String, int> badge, Set<String> flips) {
+  /// The focus, their ancestors, and everyone descended from those ancestors.
+  Set<String> _blood(String focusId, bool Function(String) allowed) {
+    final up = <String>{focusId};
+    final stack = [focusId];
+    while (stack.isNotEmpty) {
+      for (final p in graph.parentsOf(stack.removeLast())) {
+        if (allowed(p) && up.add(p)) stack.add(p);
+      }
+    }
+    final blood = {...up};
+    final down = [...up];
+    while (down.isNotEmpty) {
+      final id = down.removeLast();
+      for (final c in graph.childrenOf(id)) {
+        if (allowed(c) && blood.add(c)) down.add(c);
+      }
+      // Siblings known only as siblings, with no parents entered.
+      for (final s in graph.siblingLinks(id)) {
+        final o = s.other(id);
+        if (allowed(o) && blood.add(o)) down.add(o);
+      }
+    }
+    return blood;
+  }
+
+  Set<String> _bloodAndPartners(String focusId, bool Function(String) allowed) {
+    final blood = _blood(focusId, allowed);
+    return {...blood, for (final id in blood) ...graph.partnersOf(id).where(allowed)};
+  }
+
+  (TreeLayout, Set<String>) _arrange(
+    String focusId,
+    Set<String> visible,
+    Map<String, int> badge,
+    Set<String> flips, [
+    Map<String, int> otherFamily = const {},
+  ]) {
     final (gen, visitIndex) = _generations(focusId, visible);
     final units = _buildUnits(visible, gen, visitIndex);
     final unitOf = <String, _Unit>{
@@ -223,6 +282,7 @@ class TreeLayoutEngine {
             y: (u.generation - focusGen) * config.layerHeight,
             generation: u.generation - focusGen,
             hiddenCount: badge[m] ?? 0,
+            otherFamily: otherFamily[m] ?? 0,
           ),
     ];
     final nodeById = {for (final n in nodes) n.personId: n};
@@ -659,11 +719,12 @@ class _BlockPlacer {
     return block;
   }
 
-  /// A partner whose own parents are in the tree stands on the outer side, towards them.
+  /// A partner with parents of their own stands on the outer side, towards them, or towards the
+  /// tab that leads to them when they aren't drawn.
   void _faceInLaw(_Unit u, String blood, _Side outer) {
     if (u.members.length != 2) return;
     final other = u.members.firstWhere((m) => m != blood);
-    if (_parents(other).isEmpty) return;
+    if (graph.parentsOf(other).isEmpty) return;
     final left = (outer == _Side.left) != _flip('face', u);
     u.members.setAll(0, left ? [other, blood] : [blood, other]);
   }

@@ -104,7 +104,8 @@ class SyncController extends Notifier<SyncState> {
   }
 
   Future<bool> _attach({required bool prompt}) async {
-    final api = await _auth.api(_account!, prompt: prompt);
+    final account = _account!;
+    final api = await _auth.api(account, prompt: prompt);
     if (api == null) {
       state = state.copyWith(
         phase: SyncPhase.failed,
@@ -116,7 +117,7 @@ class SyncController extends Notifier<SyncState> {
     _engine = SyncEngine(
       db: ref.read(databaseProvider),
       changes: ref.read(changeRecorderProvider),
-      remote: DriveRemoteStore(api),
+      remote: DriveRemoteStore(({bool renew = false}) => renew ? _auth.api(account, renew: true) : Future.value(api)),
       storage: ref.read(photoStorageProvider),
     );
     state = state.copyWith(phase: SyncPhase.idle, email: () => _account!.email, error: () => null, errorKind: () => null);

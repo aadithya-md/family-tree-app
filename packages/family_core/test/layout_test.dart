@@ -281,4 +281,47 @@ void main() {
     expect(e.eldestFirst(['a', 'm', 'b']), ['b', 'a', 'm']);
     expect(e.eldestFirst(['c', 'z']), ['z', 'c']);
   });
+
+  group('only the blood family, with partners', () {
+    late FamilyGraph g;
+    late TreeLayout l;
+    setUp(() {
+      g = largeInLawFamily().build();
+      l = TreeLayoutEngine(g).layout('a-me', inLaws: false);
+    });
+    Set<String> shown(TreeLayout t) => t.nodes.map((n) => n.personId).toSet();
+
+    test('my partner and my brother’s wife are shown, their parents are not', () {
+      expect(shown(l), containsAll(['wife', 'brotherWife', 'father', 'pat-gf', 'mat-0-c', 'nephew']));
+      expect(shown(l), isNot(contains('wifeFather')));
+      expect(shown(l), isNot(contains('brotherWifeFather')));
+    });
+
+    test('a partner says how many of their own relatives are left out', () {
+      expect(l.node('brotherWife')!.otherFamily, 1);
+      final wife = l.node('wife')!.otherFamily;
+      expect(wife, g.length - shown(l).length - 1);
+      expect(l.node('father')!.otherFamily, 0);
+      expect(l.node('a-me')!.otherFamily, 0);
+    });
+
+    test('centred on my partner, her family is drawn and mine is behind me', () {
+      final t = TreeLayoutEngine(g).layout('wife', inLaws: false);
+      expect(shown(t), containsAll(['wifeFather', 'wifeSister', 'wpat-gf', 'a-me']));
+      expect(shown(t), isNot(contains('father')));
+      expect(t.node('a-me')!.otherFamily, greaterThan(0));
+      for (final y in t.nodes.map((n) => n.y).toSet()) {
+        final xs = t.nodes.where((n) => n.y == y).map((n) => n.x).toList()..sort();
+        for (var i = 1; i < xs.length; i++) {
+          expect(xs[i] - xs[i - 1], greaterThanOrEqualTo(config.nodeWidth - 0.01));
+        }
+      }
+    });
+
+    test('no lines cross, whoever is in the centre', () {
+      for (final p in g.visiblePeople) {
+        expect(crossings(TreeLayoutEngine(g).layout(p.id, inLaws: false)), 0, reason: p.id);
+      }
+    });
+  });
 }

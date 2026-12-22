@@ -58,6 +58,7 @@ dependencies:
   googleapis: ^19.0.0
   google_sign_in: ^7.2.0
   extension_google_sign_in_as_googleapis_auth: ^3.0.0
+  googleapis_auth: ^2.0.0
   http: ^1.7.0
 
 dev_dependencies:

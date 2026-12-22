@@ -118,6 +118,12 @@ class _TreeScreenState extends ConsumerState<TreeScreen> with SingleTickerProvid
   }
 
   void _onTap(TreeModel m, NodeIndex index, Offset local) {
+    for (final t in OtherFamilyTab.all(m.layout, m.kinship.graph, m.config, index.origin)) {
+      if (t.rect.inflate(8).contains(local)) {
+        ref.read(treeViewProvider.notifier).focusOn(t.node.personId == m.kinship.viewerId ? null : t.node.personId);
+        return;
+      }
+    }
     final n = index.hit(local);
     if (n == null) return;
     final view = ref.read(treeViewProvider);
@@ -205,7 +211,7 @@ class _TreeScreenState extends ConsumerState<TreeScreen> with SingleTickerProvid
                           style: Theme.of(context).textTheme.headlineMedium,
                         ),
                         Text(
-                          '$gens generations · ${view.side == SideFilter.everyone ? '' : '${m.layout.nodes.length} of '}$count people',
+                          '$gens generations · ${m.layout.nodes.length < count ? '${m.layout.nodes.length} of ' : ''}$count people',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],

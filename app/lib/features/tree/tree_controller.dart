@@ -87,7 +87,7 @@ final treeModelProvider = Provider<AsyncValue<TreeModel?>>((ref) {
     final focus = view.focusId != null && k.graph[view.focusId!]?.status == PersonStatus.active ? view.focusId! : me;
     final fromFocus = focus == me ? k.relations : KinshipEngine(k.graph).relationsFrom(focus);
     final include = view.side == SideFilter.everyone ? null : (String id) => inSideView(fromFocus[id], view.side);
-    final layout = TreeLayoutEngine(k.graph, config: treeConfig).layout(focus, collapsed: view.collapsed, include: include);
+    final layout = TreeLayoutEngine(k.graph, config: treeConfig).layout(focus, collapsed: view.collapsed, include: include, inLaws: false);
     return TreeModel(layout: layout, kinship: k, focusId: focus, config: treeConfig, focusRelations: fromFocus);
   });
 });

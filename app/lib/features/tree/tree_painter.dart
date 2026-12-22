@@ -40,6 +40,33 @@ class NodeIndex {
   }
 }
 
+/// The dotted tab above a partner whose own family is left out of this tree; tapping it centres
+/// the tree on them. It leans away from the person they are with.
+class OtherFamilyTab {
+  const OtherFamilyTab(this.node, this.rect, this.anchor);
+  final LayoutNode node;
+  final Rect rect;
+  final Offset anchor;
+
+  static List<OtherFamilyTab> all(TreeLayout layout, FamilyGraph graph, LayoutConfig c, Offset origin) {
+    final xs = {for (final n in layout.nodes) n.personId: n.x};
+    return [
+      for (final n in layout.nodes)
+        if (n.otherFamily > 0) _tab(n, graph.partnersOf(n.personId).where(xs.containsKey).map((p) => xs[p]!), c, origin),
+    ];
+  }
+
+  static OtherFamilyTab _tab(LayoutNode n, Iterable<double> partnerXs, LayoutConfig c, Offset origin) {
+    final mean = partnerXs.isEmpty ? n.x - 1 : partnerXs.reduce((a, b) => a + b) / partnerXs.length;
+    final out = n.x >= mean ? 1.0 : -1.0;
+    final r = c.avatarSize / 2;
+    final centre = origin + Offset(n.x, n.y);
+    final anchor = centre + Offset(out * r * 0.7, -r * 0.7);
+    final tab = Rect.fromCenter(center: centre + Offset(out * (r + 14), -r - 12), width: 40, height: 22);
+    return OtherFamilyTab(n, tab, anchor);
+  }
+}
+
 /// Draws the whole tree in one painter, culled to the viewport, so hundreds of people stay smooth.
 class TreePainter extends CustomPainter {
   TreePainter({
@@ -111,6 +138,34 @@ class TreePainter extends CustomPainter {
         }
       }
       canvas.drawPath(e.dashed || e.kind == EdgeKind.extra ? _dash(path) : path, linePaint);
+    }
+
+    final dotted = Paint()
+      ..color = Palette.inkSoft
+      ..strokeWidth = 1.5
+      ..style = PaintingStyle.stroke;
+    for (final t in OtherFamilyTab.all(layout, kinship.graph, config, origin)) {
+      if (!t.rect.inflate(40).overlaps(cull)) continue;
+      final near = Offset(t.rect.center.dx, t.rect.bottom);
+      canvas.drawPath(
+        _dash(
+          Path()
+            ..moveTo(t.anchor.dx, t.anchor.dy)
+            ..lineTo(near.dx, near.dy),
+          on: 3,
+          gap: 3,
+        ),
+        dotted,
+      );
+      final pill = RRect.fromRectAndRadius(t.rect, const Radius.circular(11));
+      canvas.drawRRect(pill, Paint()..color = Palette.ground);
+      canvas.drawPath(_dash(Path()..addRRect(pill), on: 3, gap: 3), dotted);
+      final label = _text(
+        '+${t.node.otherFamily}',
+        const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Palette.inkMid),
+        40,
+      );
+      label.paint(canvas, t.rect.center - Offset(label.width / 2, label.height / 2));
     }
 
     final detailed = scale >= 0.45;
@@ -187,13 +242,13 @@ class TreePainter extends CustomPainter {
     st.paint(canvas, Offset(c.dx - st.width / 2, c.dy + r + 3 + name.height + 1));
   }
 
-  Path _dash(Path source) {
+  Path _dash(Path source, {double on = 6, double gap = 4}) {
     final out = Path();
     for (final m in source.computeMetrics()) {
       var d = 0.0;
       while (d < m.length) {
-        out.addPath(m.extractPath(d, math.min(d + 6, m.length)), Offset.zero);
-        d += 10;
+        out.addPath(m.extractPath(d, math.min(d + on, m.length)), Offset.zero);
+        d += on + gap;
       }
     }
     return out;
@@ -202,6 +257,20 @@ class TreePainter extends CustomPainter {
   @override
   SemanticsBuilderCallback get semanticsBuilder => (size) {
     final out = <CustomPainterSemantics>[];
+    for (final t in OtherFamilyTab.all(layout, kinship.graph, config, origin)) {
+      if (!viewport.inflate(40).overlaps(t.rect)) continue;
+      final name = kinship.graph[t.node.personId]?.displayName ?? '';
+      out.add(
+        CustomPainterSemantics(
+          rect: t.rect,
+          properties: SemanticsProperties(
+            label: 'Show $name’s family, ${t.node.otherFamily} more people',
+            button: true,
+            textDirection: TextDirection.ltr,
+          ),
+        ),
+      );
+    }
     for (final n in layout.nodes) {
       final c = origin + Offset(n.x, n.y);
       if (!viewport.inflate(40).contains(c)) continue;
