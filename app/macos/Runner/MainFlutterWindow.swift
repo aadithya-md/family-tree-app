@@ -5,9 +5,10 @@ import Vision
 class MainFlutterWindow: NSWindow {
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
-    let windowFrame = self.frame
     self.contentViewController = flutterViewController
+    let windowFrame = self.frame
     self.setFrame(windowFrame, display: true)
+    self.minSize = NSSize(width: 420, height: 600)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
     FlutterMethodChannel(name: "family_tree/faces", binaryMessenger: flutterViewController.engine.binaryMessenger)
